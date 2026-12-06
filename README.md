@@ -16,6 +16,12 @@ A Flutter mobile app for reading and studying the Quran with Malayalam translati
 - **Gemini-assisted audio alignment** for word timings. This uses your own Gemini API key, entered in the app settings.
 - **Mushtabihat** (similar verses) browsing and bookmarks.
 
+## Ask the Quran (AI)
+
+A question-answering service in [`ai/`](ai/README.md): Python, FastAPI, a LangGraph agent over Gemini, keyword
+and optional pgvector search, answers that cite ayahs quoted verbatim, and an evaluation set. Readers use their
+own Gemini key. The app shows it in debug builds, or in release builds given `--dart-define=QURAN_AI_URL`.
+
 ## Tech stack
 
 | Area | Choice |

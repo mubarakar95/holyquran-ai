@@ -1,0 +1,25 @@
+# For your own computer: put GEMINI_API_KEY in ai/.env, then in ai/:  docker compose up --build
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: ai/Dockerfile
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # Safe only because the port below is bound to this computer.
+      USE_SERVER_KEY: "true"
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/quran
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+  db:
+    image: pgvector/pgvector:pg17
+    environment: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: quran }
+    volumes: ["vectors:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 3s
+      retries: 20
+
+volumes:
+  vectors:
