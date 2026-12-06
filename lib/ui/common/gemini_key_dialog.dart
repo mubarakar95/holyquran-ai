@@ -55,7 +55,7 @@ class _GeminiKeyDialogState extends ConsumerState<GeminiKeyDialog> {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: colors.surface.withValues(alpha: 0.98),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(color: colors.border),
           boxShadow: [
             BoxShadow(
@@ -75,7 +75,7 @@ class _GeminiKeyDialogState extends ConsumerState<GeminiKeyDialog> {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: const Color(0xFF10B981).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(18),
                   ),
                   child: const Icon(
                     Icons.auto_awesome_rounded,
@@ -138,15 +138,15 @@ class _GeminiKeyDialogState extends ConsumerState<GeminiKeyDialog> {
                 filled: true,
                 fillColor: colors.background,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(18),
                   borderSide: BorderSide(color: colors.border),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(18),
                   borderSide: BorderSide(color: colors.border),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(18),
                   borderSide: const BorderSide(color: Color(0xFF10B981), width: 1.5),
                 ),
                 prefixIcon: const Icon(Icons.key_rounded, size: 18),
@@ -233,7 +233,7 @@ class _GeminiKeyDialogState extends ConsumerState<GeminiKeyDialog> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF10B981),
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     elevation: 0,
                   ),

@@ -25,6 +25,8 @@ dependencies:
   flutter_svg: ^2.0.17
   vector_graphics: ^1.1.13
   cached_network_image: ^3.4.1
+  webview_flutter: ^4.14.1
+  record: ^6.2.1
 
 dev_dependencies:
   flutter_test:
@@ -45,6 +47,7 @@ flutter:
     - assets/ornaments/page-frames/
     - assets/ornaments/surah-headers/
     - assets/ornaments/ayah-markers/
+    - assets/recite/
 
   fonts:
     - family: QCF4_QBSML
