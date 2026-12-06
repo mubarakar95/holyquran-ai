@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/models/quran_types.dart';
+import '../../core/models/recitation.dart';
 import '../../core/models/qvp_models.dart';
 import '../../core/models/quran_dressing_catalog.dart';
 import '../../core/models/qvp_dress.dart';
@@ -11,6 +12,7 @@ import '../../core/utils/wbw_bundle_helper.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/audio_player_provider.dart';
 import '../../providers/quran_page_provider.dart';
+import '../../providers/recite_provider.dart';
 import '../../providers/settings_provider.dart';
 import 'madani_frame_widget.dart';
 
@@ -18,14 +20,71 @@ class MushafPageView extends ConsumerStatefulWidget {
   final int pageNumber;
   final bool isSinglePage;
 
+  /// False when a [PageTurner] around the page handles swipes.
+  final bool turnsOnSwipe;
+
+  /// Draws the mushaf page itself whatever the reading options say, for previews.
+  final bool pageOnly;
+
   const MushafPageView({
     super.key,
     required this.pageNumber,
     this.isSinglePage = true,
+    this.turnsOnSwipe = true,
+    this.pageOnly = false,
   });
 
   @override
   ConsumerState<MushafPageView> createState() => _MushafPageViewState();
+}
+
+/// The top of a page, drawn without any gestures, for the Practice card.
+class MushafPagePreview extends ConsumerWidget {
+  final int pageNumber;
+
+  const MushafPagePreview({super.key, required this.pageNumber});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(qvpPageProvider(pageNumber)).value;
+    if (data == null || data.width <= 0) return const SizedBox.shrink();
+    final settings = ref.watch(settingsProvider);
+
+    return IgnorePointer(
+      child: ClipRect(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth - 32;
+            return OverflowBox(
+              alignment: Alignment.topCenter,
+              maxHeight: double.infinity,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: CustomPaint(
+                  size: Size(width, width * (data.height + 1.6) / (data.width + 1.0)),
+                  painter: _QvpPagePainter(
+                    page: data,
+                    dress: ref.watch(ayahDressProvider).value,
+                    surahHeaderDress: ref.watch(surahHeaderDressProvider).value,
+                    pageState: QuranPageState(
+                      currentPage: pageNumber,
+                      showWordByWord: false,
+                      showTranslation: false,
+                      twoPageMode: false,
+                      simpleMode: false,
+                    ),
+                    settings: settings,
+                    colors: AppColors.fromMode(settings.theme),
+                    wbwMap: const {},
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
 }
 
 class _FloatingMeaningData {
@@ -180,6 +239,16 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
     }
   }
 
+  /// A tap that is not on a word closes the meaning popup, or else shows and
+  /// hides the bars around the page.
+  void _tapAway() {
+    if (_selectedWordNotifier.value != null || _tooltipNotifier.value != null) {
+      _dismissTooltip(clearSelection: true);
+    } else {
+      ref.read(quranPageProvider.notifier).toggleFullScreen();
+    }
+  }
+
   void _onWordSelected(
     HighlightWord? highlightWord,
     Offset screenCenter,
@@ -201,7 +270,8 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
     int hoverFontSize,
   ) {
     if (!mounted) return;
-    if (meaning.trim().isEmpty) {
+    // The finger lifting after a long press must not cover the ayah sheet.
+    if (meaning.trim().isEmpty || ref.read(quranPageProvider).activeAyahSheetKey != null) {
       _tooltipNotifier.value = null;
       return;
     }
@@ -242,14 +312,26 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
 
   @override
   Widget build(BuildContext context) {
-    final showTranslation = ref.watch(quranPageProvider.select((s) => s.showTranslation));
-    final showWordByWord = ref.watch(quranPageProvider.select((s) => s.showWordByWord));
+    ref.listen(quranPageProvider.select((s) => s.activeAyahSheetKey), (_, key) {
+      if (key != null) _tooltipNotifier.value = null;
+    });
+    // Cleared from outside, e.g. before the reader opens a sheet over the page.
+    ref.listen(quranPageProvider.select((s) => s.selectedWord), (_, word) {
+      if (word != null) return;
+      _tooltipNotifier.value = null;
+      _selectedWordNotifier.value = null;
+    });
+    final showTranslation =
+        ref.watch(quranPageProvider.select((s) => s.showTranslation)) && !widget.pageOnly;
+    final showWordByWord =
+        ref.watch(quranPageProvider.select((s) => s.showWordByWord)) && !widget.pageOnly;
     final twoPageMode = ref.watch(quranPageProvider.select((s) => s.twoPageMode));
     final simpleMode = ref.watch(quranPageProvider.select((s) => s.simpleMode));
     final highlightVerseKey = ref.watch(quranPageProvider.select((s) => s.highlightVerseKey));
     final highlightWord = ref.watch(quranPageProvider.select((s) => s.highlightWord));
     final settings = ref.watch(settingsProvider);
     final colors = AppColors.fromMode(settings.theme);
+    final recitation = ref.watch(reciteProvider);
 
     final pageState = QuranPageState(
       currentPage: widget.pageNumber,
@@ -270,8 +352,9 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
     final frameDressAsync = ref.watch(frameDressProvider);
     final frameDressData = frameDressAsync.value;
     final wbwAsync = ref.watch(wbwDataProvider);
-    final uthmaniAsync = ref.watch(uthmaniPageProvider(widget.pageNumber));
-    final translationAsync = ref.watch(translationPageProvider(widget.pageNumber));
+    // A preview needs no text from the network.
+    final uthmaniAsync = widget.pageOnly ? null : ref.watch(uthmaniPageProvider(widget.pageNumber));
+    final translationAsync = widget.pageOnly ? null : ref.watch(translationPageProvider(widget.pageNumber));
 
     return qvpAsync.when(
       loading: () => const Center(
@@ -303,13 +386,13 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
         final juzTitle = juzObj.name;
 
         final wbwMap = wbwAsync.value ?? {};
-        final translationMap = translationAsync.value ?? {};
+        final translationMap = translationAsync?.value ?? {};
 
         // If Ayah-by-Ayah Translation mode is active
-        if (pageState.showTranslation && !pageState.showWordByWord && uthmaniAsync.hasValue) {
+        if (pageState.showTranslation && !pageState.showWordByWord && (uthmaniAsync?.hasValue ?? false)) {
           return _buildAyahByAyahView(
             context,
-            uthmaniAsync.value!,
+            uthmaniAsync!.value!,
             translationMap,
             wbwMap,
             pageState,
@@ -326,7 +409,7 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
           themeMode: settings.theme,
           frameDress: settings.frameDress,
           frameDressData: frameDressData,
-          onBackgroundTap: () => _dismissTooltip(clearSelection: true),
+          onBackgroundTap: _tapAway,
           builder: (context, frameWidth, frameHeight) {
               final frameMeta = QuranDressingCatalog.getFrameMeta(settings.frameDress);
               final double slotWidth = frameWidth *
@@ -346,6 +429,7 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
                   settings: settings,
                   colors: colors,
                   wbwMap: wbwMap,
+                  recitation: recitation.marking ? recitation : null,
                   isPlaying: ref.watch(audioPlayerProvider.select((s) => s.isPlaying)),
                   activePlayingVerseKey: ref.watch(audioPlayerProvider.select((s) => s.currentVerseKey)) ?? pageState.highlightVerseKey,
                   onWordSelect: (highlightWord, screenCenter, meaning) {
@@ -356,7 +440,7 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
                       settings.hoverFontSize,
                     );
                   },
-                  onPageSwipe: (isNext) {
+                  onPageSwipe: !widget.turnsOnSwipe ? null : (isNext) {
                     _dismissTooltip(clearSelection: true);
                     if (isNext) {
                       ref.read(quranPageProvider.notifier).nextPage();
@@ -379,9 +463,8 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
                     _dismissTooltip(clearSelection: true);
                     ref.read(quranPageProvider.notifier).toggleFullScreen();
                   },
-                  onEmptyTap: () {
-                    _dismissTooltip(clearSelection: true);
-                  },
+                  onEmptyTap: _tapAway,
+                  onScrubbing: (scrubbing) => ref.read(pageTurnLockProvider.notifier).state = scrubbing,
                   onWordLongPress: (word) {
                     ref.read(quranPageProvider.notifier).openAyahSheet(word.verseKey);
                   },
@@ -519,6 +602,7 @@ class _QvpMushafCanvas extends StatefulWidget {
   final AppColors colors;
   final Map<String, List<String>> wbwMap;
   final bool isPlaying;
+  final RecitationState? recitation;
   final String? activePlayingVerseKey;
   final void Function(HighlightWord highlightWord, Offset screenCenter, String meaning) onWordSelect;
   final void Function(String verseKey, int wordIndex)? onWordDoubleTap;
@@ -530,6 +614,9 @@ class _QvpMushafCanvas extends StatefulWidget {
   final VoidCallback? onEmptyTap;
   final void Function(bool isNext)? onPageSwipe;
 
+  /// Told while a finger drags the highlighted word, so the page stays put.
+  final void Function(bool scrubbing)? onScrubbing;
+
   const _QvpMushafCanvas({
     required this.page,
     this.dress,
@@ -540,6 +627,7 @@ class _QvpMushafCanvas extends StatefulWidget {
     required this.colors,
     required this.wbwMap,
     this.isPlaying = false,
+    this.recitation,
     this.activePlayingVerseKey,
     required this.onWordSelect,
     this.onWordDoubleTap,
@@ -550,6 +638,7 @@ class _QvpMushafCanvas extends StatefulWidget {
     required this.onAyahMarkerTap,
     this.onEmptyTap,
     this.onPageSwipe,
+    this.onScrubbing,
   });
 
   @override
@@ -638,7 +727,6 @@ class _QvpMushafCanvasState extends State<_QvpMushafCanvas> {
   ) {
     _lastSelectedWord = word;
 
-    final origin = box.localToGlobal(Offset.zero);
 
     // Find all words in this bundle present on the current page
     final bundleWords = widget.page.words
@@ -663,10 +751,11 @@ class _QvpMushafCanvasState extends State<_QvpMushafCanvas> {
     final bundleCenterX = (minX + maxX) / 2.0;
     final bundleCenterY = word.centerY;
 
-    final screenCenter = Offset(
-      origin.dx + offsetX + (bundleCenterX + shiftX) * scale,
-      origin.dy + offsetY + bundleCenterY * scale,
-    );
+    // Through the box, so a shrunk page still puts the popup on the word.
+    final screenCenter = box.localToGlobal(Offset(
+      offsetX + (bundleCenterX + shiftX) * scale,
+      offsetY + bundleCenterY * scale,
+    ));
 
     final hl = HighlightWord(
       verseKey: word.verseKey,
@@ -719,6 +808,7 @@ class _QvpMushafCanvasState extends State<_QvpMushafCanvas> {
       // User touched the highlighted box directly -> allow dragging that box!
       _isDraggingHighlight = true;
       _wasAlreadySelectedOnDown = true;
+      widget.onScrubbing?.call(true);
       return;
     }
 
@@ -814,6 +904,7 @@ class _QvpMushafCanvasState extends State<_QvpMushafCanvas> {
 
     if (_isDraggingHighlight) {
       _isDraggingHighlight = false;
+      widget.onScrubbing?.call(false);
       if (!isDrag) {
         _handleTapRelease(box, offsetX, offsetY, scale, shiftX, local, isTappedWord: true);
       }
@@ -824,10 +915,8 @@ class _QvpMushafCanvasState extends State<_QvpMushafCanvas> {
     if (isDrag) {
       final dx = delta.dx;
       if (dx.abs() >= 40.0) {
-        // RTL Mushaf navigation:
-        // Dragging Left (dx < 0, finger moves right to left): flip forward to nextPage
-        // Dragging Right (dx > 0, finger moves left to right): flip back to prevPage
-        widget.onPageSwipe?.call(dx < 0);
+        // The mushaf reads right to left: dragging to the right goes forward.
+        widget.onPageSwipe?.call(dx > 0);
       }
       _pendingTappedWord = null;
       _pendingBundle = null;
@@ -873,8 +962,6 @@ class _QvpMushafCanvasState extends State<_QvpMushafCanvas> {
         } else {
           widget.onFullScreenToggle?.call();
         }
-      } else {
-        widget.onFullScreenToggle?.call();
       }
       _tappedAyahMarkerKey = null;
       _pendingTappedWord = null;
@@ -966,6 +1053,7 @@ class _QvpMushafCanvasState extends State<_QvpMushafCanvas> {
           onPointerCancel: (event) {
             _longPressTimer?.cancel();
             _longPressTimer = null;
+            if (_isDraggingHighlight) widget.onScrubbing?.call(false);
             _isDraggingHighlight = false;
           },
           child: CustomPaint(
@@ -980,6 +1068,8 @@ class _QvpMushafCanvasState extends State<_QvpMushafCanvas> {
               colors: widget.colors,
               wbwMap: widget.wbwMap,
               shiftX: shiftX,
+              isPlaying: widget.isPlaying,
+              recitation: widget.recitation,
             ),
           ),
         );
@@ -999,6 +1089,13 @@ class _QvpPagePainter extends CustomPainter {
   final Map<String, List<String>> wbwMap;
   final double shiftX;
 
+  /// While true the page follows the recitation: other ayahs fade back and the
+  /// words already heard take the accent colour.
+  final bool isPlaying;
+
+  /// Marks from the recitation check: words heard, mistakes and hidden text.
+  final RecitationState? recitation;
+
   _QvpPagePainter({
     required this.page,
     this.dress,
@@ -1009,6 +1106,8 @@ class _QvpPagePainter extends CustomPainter {
     required this.colors,
     required this.wbwMap,
     this.shiftX = 0.0,
+    this.isPlaying = false,
+    this.recitation,
   }) : super(repaint: selectedWordListenable);
 
   @override
@@ -1045,9 +1144,19 @@ class _QvpPagePainter extends CustomPainter {
       }
     }
 
+    // Which ayah is being recited, when it is on this page.
+    final recitingKey = isPlaying
+        ? (pageState.highlightWord?.verseKey ?? pageState.highlightVerseKey)
+        : null;
+    final following = recitingKey != null && page.words.any((w) => w.verseKey == recitingKey);
+
+    final take = recitation;
+    bool wrong(WordRef at) => take?.mistakes.values.any((m) => m.includes(at)) ?? false;
+    WordRef refOf(QvpWordData w) => WordRef(w.surah, w.ayah, w.word);
+
     // 1. Ayah Highlight Background
     final hlVerse = pageState.highlightVerseKey;
-    if (hlVerse != null) {
+    if (hlVerse != null && !following && take == null) {
       final ayahHighlightPaint = Paint()
         ..color = settings.theme == AppThemeMode.dark
             ? const Color(0xFFFDE68A).withValues(alpha: 0.20)
@@ -1071,22 +1180,26 @@ class _QvpPagePainter extends CustomPainter {
     }
 
     // 2. Active Word Highlight Background (Recitation Audio Sync)
-    final hlWord = pageState.highlightWord;
+    final hlWord = take == null ? pageState.highlightWord : null;
     if (hlWord != null) {
       final isBundle = hlWord.bundle;
       final isDark = settings.theme == AppThemeMode.dark;
 
       final wordHighlightPaint = Paint()
-        ..color = isBundle
+        ..color = following
+            ? colors.accent.withValues(alpha: isDark ? 0.22 : 0.16)
+            : isBundle
             ? (isDark
                 ? const Color(0xFF3B82F6).withValues(alpha: 0.35)
                 : const Color(0xFF3B82F6).withValues(alpha: 0.25))
             : const Color(0xFFF59E0B).withValues(alpha: 0.45)
         ..style = PaintingStyle.fill;
 
-      final wordBorderPaint = isBundle
+      final wordBorderPaint = isBundle || following
           ? (Paint()
-            ..color = isDark
+            ..color = following
+                ? colors.accent.withValues(alpha: 0.65)
+                : isDark
                 ? const Color(0xFF60A5FA).withValues(alpha: 0.65)
                 : const Color(0xFF2563EB).withValues(alpha: 0.55)
             ..style = PaintingStyle.stroke
@@ -1117,12 +1230,37 @@ class _QvpPagePainter extends CustomPainter {
 
         final rrect = RRect.fromRectAndRadius(
           Rect.fromLTRB(minX - 1.8, minY - 1.5, maxX + 1.8, maxY + 1.5),
-          const Radius.circular(3.5),
+          Radius.circular(following ? 8 : 3.5),
         );
         canvas.drawRRect(rrect, wordHighlightPaint);
         if (wordBorderPaint != null) {
           canvas.drawRRect(rrect, wordBorderPaint);
         }
+      }
+    }
+
+    // 2a. Recitation check: the word just heard and any mistakes.
+    if (take != null) {
+      for (final word in page.words) {
+        final at = refOf(word);
+        final isWrong = wrong(at);
+        final isCurrent = take.active && at == take.current;
+        if (!isWrong && !isCurrent) continue;
+        final tint = isWrong ? const Color(0xFFE5484D) : colors.accent;
+        final bounds = lineBounds[word.lineIndex];
+        final capsule = RRect.fromRectAndRadius(
+          Rect.fromLTRB(word.x0 - 1.8, (bounds?.minY ?? word.y0) - 1.5, word.x1 + 1.8,
+              (bounds?.maxY ?? word.y1) + 1.5),
+          const Radius.circular(8),
+        );
+        canvas.drawRRect(capsule, Paint()..color = tint.withValues(alpha: 0.2));
+        canvas.drawRRect(
+          capsule,
+          Paint()
+            ..color = tint.withValues(alpha: 0.7)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = (1.2 / scale).clamp(0.6, 1.8),
+        );
       }
     }
 
@@ -1251,6 +1389,52 @@ class _QvpPagePainter extends CustomPainter {
       }
     }
 
+    // Ink for words that are not being recited right now.
+    final followPaints = <int, Paint>{};
+    if (following) {
+      final faded = Paint()
+        ..color = colors.foreground.withValues(alpha: 0.38)
+        ..isAntiAlias = true;
+      final heard = Paint()
+        ..color = colors.accent
+        ..isAntiAlias = true;
+      final current = pageState.highlightWord;
+      final currentFirst = current != null && current.verseKey == recitingKey
+          ? (current.wordIndices ?? [current.wordIndex]).reduce(math.min)
+          : 0;
+      for (final word in page.words) {
+        final paint = word.verseKey != recitingKey
+            ? faded
+            : word.word - 1 < currentFirst
+                ? heard
+                : null;
+        if (paint == null) continue;
+        for (var p = word.firstPath; p < word.firstPath + word.nPaths; p++) {
+          followPaints[p] = paint;
+        }
+      }
+    }
+
+    if (take != null) {
+      Paint ink(Color color) => Paint()
+        ..color = color
+        ..isAntiAlias = true;
+      final heard = ink(colors.accent);
+      final mistaken = ink(const Color(0xFFE5484D));
+      final waiting = ink(colors.foreground.withValues(alpha: take.hideText ? 0.0 : 0.38));
+      for (final word in page.words) {
+        final at = refOf(word);
+        final paint = wrong(at)
+            ? mistaken
+            : take.recited(at)
+                ? heard
+                : waiting;
+        for (var p = word.firstPath; p < word.firstPath + word.nPaths; p++) {
+          followPaints[p] = paint;
+        }
+      }
+    }
+
     final uiPaths = page.getUiPaths();
     for (var i = 0; i < uiPaths.length; i++) {
       if (replacedRingPaths.contains(i)) {
@@ -1273,7 +1457,7 @@ class _QvpPagePainter extends CustomPainter {
           canvas.drawPath(uiPaths[i], decPaint);
         }
       } else {
-        canvas.drawPath(uiPaths[i], inkPaint);
+        canvas.drawPath(uiPaths[i], followPaints[i] ?? inkPaint);
       }
     }
 
@@ -1341,6 +1525,8 @@ class _QvpPagePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _QvpPagePainter oldDelegate) {
     return oldDelegate.page != page ||
+        oldDelegate.isPlaying != isPlaying ||
+        oldDelegate.recitation != recitation ||
         oldDelegate.dress != dress ||
         oldDelegate.surahHeaderDress != surahHeaderDress ||
         oldDelegate.shiftX != shiftX ||

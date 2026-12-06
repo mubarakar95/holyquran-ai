@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/services/ask_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../../providers/app_tab_provider.dart';
 import '../../providers/quran_page_provider.dart';
 import '../../providers/service_providers.dart';
 import '../../providers/settings_provider.dart';
+import '../common/app_ui.dart';
 import '../common/gemini_key_dialog.dart';
 
 final askServiceProvider = Provider<AskService>((ref) => AskService());
@@ -77,7 +79,7 @@ class _AskScreenState extends ConsumerState<AskScreen> {
     final page = pages[verseKey];
     if (page == null || !mounted) return;
     final mushaf = ref.read(quranPageProvider.notifier);
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    ref.read(appTabProvider.notifier).state = AppTab.mushaf;
     mushaf.goToPage(page);
     mushaf.openAyahSheet(verseKey);
   }
@@ -88,12 +90,18 @@ class _AskScreenState extends ConsumerState<AskScreen> {
     final colors = AppColors.fromMode(settings.theme);
     final hasKey = settings.geminiApiKey.isNotEmpty;
 
-    return Scaffold(
-      backgroundColor: colors.background,
-      appBar: AppBar(title: const Text('Ask the Quran'), backgroundColor: colors.surface),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+    final padding = MediaQuery.paddingOf(context);
+
+    return Material(
+      color: colors.background,
+      child: ListView(
+        // Bottom padding clears the floating tab bar.
+        padding: EdgeInsets.fromLTRB(20, padding.top + 24, 20, padding.bottom + 24),
         children: [
+          Text('Ask the Quran', style: AppText.display(colors.foreground, size: 34)),
+          const SizedBox(height: 6),
+          Text('Answers that cite their ayahs.', style: TextStyle(fontSize: 16, color: colors.muted)),
+          const SizedBox(height: 22),
           if (!hasKey) ...[
             const Text('Add your own Gemini API key to ask questions.'),
             const SizedBox(height: 8),
@@ -111,7 +119,6 @@ class _AskScreenState extends ConsumerState<AskScreen> {
               onSubmitted: (_) => _ask(),
               decoration: const InputDecoration(
                 labelText: 'Your question (English or Malayalam)',
-                border: OutlineInputBorder(),
               ),
             ),
             FilledButton(onPressed: _running == null ? _ask : null, child: const Text('Ask')),
@@ -145,13 +152,17 @@ class _AskScreenState extends ConsumerState<AskScreen> {
       Text(answer.notice, style: TextStyle(fontSize: 12, color: colors.muted)),
       const SizedBox(height: 12),
       for (final ayah in answer.ayahs)
-        Card(
-          color: colors.surface,
-          child: ListTile(
-            title: Text('${ayah.surahName} ${ayah.key}', style: const TextStyle(fontWeight: FontWeight.bold)),
-            subtitle: Text(_inMalayalam ? ayah.ml : ayah.en),
-            trailing: const Icon(Icons.menu_book_rounded),
-            onTap: () => _openInMushaf(ayah.key),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: AppCard(
+            colors: colors,
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: ListTile(
+              title: Text('${ayah.surahName} ${ayah.key}', style: const TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: Text(_inMalayalam ? ayah.ml : ayah.en),
+              trailing: Icon(Icons.menu_book_rounded, color: colors.accent),
+              onTap: () => _openInMushaf(ayah.key),
+            ),
           ),
         ),
     ];

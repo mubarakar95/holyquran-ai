@@ -188,6 +188,9 @@ class QuranPageNotifier extends StateNotifier<QuranPageState> {
   }
 }
 
+/// True while a finger is dragging the highlighted word, so the page must not turn.
+final pageTurnLockProvider = StateProvider<bool>((ref) => false);
+
 final quranPageProvider = StateNotifierProvider<QuranPageNotifier, QuranPageState>((ref) {
   return QuranPageNotifier(ref);
 });

@@ -7,7 +7,7 @@ import 'core/services/supabase_service.dart';
 import 'core/theme/app_theme.dart';
 import 'providers/service_providers.dart';
 import 'providers/settings_provider.dart';
-import 'ui/home/home_screen.dart';
+import 'ui/shell/app_shell.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,13 +17,6 @@ void main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.dark,
-    systemNavigationBarColor: Colors.transparent,
-    systemNavigationBarIconBrightness: Brightness.dark,
-  ));
 
   // Initialize Local Storage
   final localStorage = await LocalStorageService.create();
@@ -64,7 +57,7 @@ class QuranEasyApp extends ConsumerWidget {
       title: 'Quran Easy Malayalam',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.getTheme(settings.theme),
-      home: const HomeScreen(),
+      home: const AppShell(),
     );
   }
 }

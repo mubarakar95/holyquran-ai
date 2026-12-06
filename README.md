@@ -16,6 +16,23 @@ A Flutter mobile app for reading and studying the Quran with Malayalam translati
 - **Gemini-assisted audio alignment** for word timings. This uses your own Gemini API key, entered in the app settings.
 - **Mushtabihat** (similar verses) browsing and bookmarks.
 
+## Recitation check
+
+Tap **Recite** in the reader and read aloud. Words are marked as they are heard; wrong, missed and extra words
+and skipped passages are flagged. It runs on the phone, and audio is not saved or sent anywhere.
+
+It checks words only, not tajweed or pronunciation, and it can be wrong. It needs iOS 16.4 or later.
+
+The model and engine are about 90 MB and are not in this repository. Build them once, and again before a
+release (needs Node.js and npm):
+
+```bash
+sh tool/fetch_recite_assets.sh
+```
+
+Without them the app still builds, and Recite says the checker is not part of the build. Credits are in
+[`assets/recite/README.md`](assets/recite/README.md).
+
 ## Ask the Quran (AI)
 
 A question-answering service in [`ai/`](ai/README.md): Python, FastAPI, a LangGraph agent over Gemini, keyword
@@ -42,6 +59,7 @@ lib/
   ui/          screens and widgets (mushaf, audio, learn, downloads, settings, ...)
 assets/        fonts, page data, ornaments, images
 scripts/       Python helpers for precomputing audio segments
+tool/          builds the recitation checker
 test/          unit and widget tests
 ```
 
