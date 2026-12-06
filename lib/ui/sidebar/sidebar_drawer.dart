@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/models/quran_dressing_catalog.dart';
 import '../../core/models/quran_types.dart';
 import '../../core/models/qcf4_models.dart';
+import '../../core/services/ask_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/quran_page_provider.dart';
 import '../../providers/settings_provider.dart';
+import '../ask/ask_screen.dart';
 import '../downloads/download_manager_screen.dart';
 import '../learn/learn_screen.dart';
 import '../mushtabihat/mushtabihat_screen.dart';
@@ -170,6 +172,20 @@ class _SidebarDrawerState extends ConsumerState<SidebarDrawer> {
               ),
               child: Column(
                 children: [
+                  if (AskService.enabled) ...[
+                    _buildNavFeatureTile(
+                      context,
+                      title: 'Ask the Quran',
+                      subtitle: 'Answers with cited ayahs',
+                      icon: Icons.question_answer_rounded,
+                      color: const Color(0xFFB45309),
+                      onTap: () {
+                        Navigator.pop(context);
+                        Navigator.push(context, MaterialPageRoute(builder: (_) => const AskScreen()));
+                      },
+                    ),
+                    const SizedBox(height: 6),
+                  ],
                   _buildNavFeatureTile(
                     context,
                     title: 'Download Audio Manager',

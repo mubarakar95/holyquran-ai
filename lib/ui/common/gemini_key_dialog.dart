@@ -8,14 +8,18 @@ import '../../providers/audio_player_provider.dart';
 class GeminiKeyDialog extends ConsumerStatefulWidget {
   final AppColors colors;
 
-  const GeminiKeyDialog({super.key, required this.colors});
+  /// False when only the key is wanted (Ask the Quran): the wording changes and
+  /// saving does not turn on segmented audio.
+  final bool audioSync;
 
-  static void show(BuildContext context, WidgetRef ref) {
+  const GeminiKeyDialog({super.key, required this.colors, this.audioSync = true});
+
+  static void show(BuildContext context, WidgetRef ref, {bool audioSync = true}) {
     final settings = ref.read(settingsProvider);
     final colors = AppColors.fromMode(settings.theme);
     showDialog(
       context: context,
-      builder: (ctx) => GeminiKeyDialog(colors: colors),
+      builder: (ctx) => GeminiKeyDialog(colors: colors, audioSync: audioSync),
     );
   }
 
@@ -93,7 +97,7 @@ class _GeminiKeyDialogState extends ConsumerState<GeminiKeyDialog> {
                         ),
                       ),
                       Text(
-                        'Clause Synchronization',
+                        widget.audioSync ? 'Clause Synchronization' : 'Ask the Quran',
                         style: TextStyle(
                           fontSize: 11,
                           color: colors.muted,
@@ -113,7 +117,9 @@ class _GeminiKeyDialogState extends ConsumerState<GeminiKeyDialog> {
             ),
             const SizedBox(height: 14),
             Text(
-              'To enable intelligent audio segmentation and clause-by-clause synchronization, connect your Google Gemini API key.',
+              widget.audioSync
+                  ? 'To enable intelligent audio segmentation and clause-by-clause synchronization, connect your Google Gemini API key.'
+                  : 'To ask questions, connect your own Google Gemini API key.',
               style: TextStyle(
                 fontSize: 12,
                 color: colors.foreground.withValues(alpha: 0.8),
@@ -183,12 +189,14 @@ class _GeminiKeyDialogState extends ConsumerState<GeminiKeyDialog> {
                 children: [
                   const Icon(Icons.link_rounded, size: 14, color: Color(0xFF10B981)),
                   const SizedBox(width: 4),
-                  Text(
-                    'Get free key at aistudio.google.com (tap to copy)',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: const Color(0xFF10B981).withValues(alpha: 0.9),
-                      decoration: TextDecoration.underline,
+                  Flexible(
+                    child: Text(
+                      'Get free key at aistudio.google.com (tap to copy)',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: const Color(0xFF10B981).withValues(alpha: 0.9),
+                        decoration: TextDecoration.underline,
+                      ),
                     ),
                   ),
                 ],
@@ -207,7 +215,7 @@ class _GeminiKeyDialogState extends ConsumerState<GeminiKeyDialog> {
                   onPressed: () {
                     final key = _controller.text.trim();
                     ref.read(settingsProvider.notifier).setGeminiApiKey(key);
-                    if (key.isNotEmpty) {
+                    if (key.isNotEmpty && widget.audioSync) {
                       // Also enable segmented mode if it was off
                       if (!ref.read(audioPlayerProvider).segmentedMode) {
                         ref.read(audioPlayerProvider.notifier).toggleSegmentedMode();

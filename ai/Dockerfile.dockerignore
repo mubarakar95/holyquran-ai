@@ -1,0 +1,7 @@
+**
+!ai/pyproject.toml
+!ai/uv.lock
+!ai/src
+!ai/scripts
+!assets/data/quran-text.json
+**/__pycache__

@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Run by hand to score the AI against Gemini (needs the GEMINI_API_KEY secret).
+  workflow_dispatch:
 
 jobs:
   analyze-and-test:
@@ -24,3 +26,51 @@ jobs:
 
       - name: Tests
         run: flutter test
+
+  ai-test:
+    runs-on: ubuntu-latest
+    services:
+      pgvector:
+        image: pgvector/pgvector:pg17
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 20
+    defaults:
+      run:
+        working-directory: ai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked
+      - run: uv run pytest -q
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+      - run: uv run python scripts/fetch_translations.py
+      - name: Keyword search evaluation
+        run: uv run python -m quran_ai.evaluate --search-only
+
+  ai-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f ai/Dockerfile -t holyquran-ai-service .
+      - name: Start the container and check /health
+        run: |
+          docker run -d --name ai -p 8000:8000 holyquran-ai-service
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/health && exit 0; sleep 1; done
+          docker logs ai; exit 1
+
+  ai-eval:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked
+      - run: uv run python scripts/fetch_translations.py
+      - run: uv run python -m quran_ai.evaluate
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
