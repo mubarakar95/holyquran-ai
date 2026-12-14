@@ -24,8 +24,6 @@ class LearnVocabularyScreen extends ConsumerWidget {
         backgroundColor: colors.background,
         appBar: AppBar(
           title: const Text('Learn Vocabulary'),
-          backgroundColor: colors.surface,
-          foregroundColor: colors.foreground,
         ),
         body: const Center(
           child: CircularProgressIndicator(color: Color(0xFF059669)),
@@ -37,9 +35,6 @@ class LearnVocabularyScreen extends ConsumerWidget {
       backgroundColor: colors.background,
       appBar: AppBar(
         title: const Text('Learn Vocabulary'),
-        backgroundColor: colors.surface,
-        foregroundColor: colors.foreground,
-        elevation: 0,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -49,7 +44,7 @@ class LearnVocabularyScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: colors.surface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(22),
               border: Border.all(color: colors.border),
             ),
             child: Column(
@@ -69,7 +64,7 @@ class LearnVocabularyScreen extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         decoration: BoxDecoration(
                           color: colors.background,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: colors.border),
                         ),
                         child: DropdownButtonHideUnderline(
@@ -102,7 +97,7 @@ class LearnVocabularyScreen extends ConsumerWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                           decoration: BoxDecoration(
                             color: colors.background,
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(14),
                             border: Border.all(color: colors.border),
                           ),
                           child: DropdownButtonHideUnderline(
@@ -157,7 +152,7 @@ class LearnVocabularyScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: colors.surface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(22),
               border: Border.all(color: colors.border),
             ),
             child: Column(
@@ -213,7 +208,7 @@ class LearnVocabularyScreen extends ConsumerWidget {
                     backgroundColor: colors.accent,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
                   ),
                 ),
               ),
@@ -234,7 +229,7 @@ class LearnVocabularyScreen extends ConsumerWidget {
                     foregroundColor: colors.accent,
                     side: BorderSide(color: colors.accent),
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
                   ),
                 ),
               ),
@@ -256,7 +251,7 @@ class LearnVocabularyScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: colors.surface,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: colors.border),
               ),
               child: Column(
@@ -300,7 +295,7 @@ class LearnVocabularyScreen extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
           color: accentColor.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
           children: [

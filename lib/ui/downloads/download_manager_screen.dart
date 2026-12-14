@@ -70,13 +70,7 @@ class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
     return Scaffold(
       backgroundColor: colors.background,
       appBar: AppBar(
-        title: const Text(
-          'Offline Audio Manager',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        backgroundColor: colors.surface,
-        foregroundColor: colors.foreground,
-        elevation: 0,
+        title: const Text('Offline Audio Manager'),
         actions: [
           IconButton(
             tooltip: 'Refresh Status',
@@ -93,7 +87,7 @@ class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: colors.surface,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(22),
               border: Border.all(color: colors.border),
             ),
             child: Row(
@@ -131,7 +125,7 @@ class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
                               color: colors.accent.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(18),
                             ),
                             child: Text(
                               '$totalDownloadedCount / 114 Surahs',
@@ -282,7 +276,7 @@ class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
                   color: colors.surface,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: colors.border),
                 ),
                 child: DropdownButtonHideUnderline(
@@ -336,7 +330,7 @@ class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
                 color: colors.surface,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(18),
                 border: Border.all(
                   color: downloadState.isBatchDownloading
                       ? colors.accent.withValues(alpha: 0.5)
@@ -444,7 +438,7 @@ class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
                               minimumSize: Size.zero,
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(14),
                               ),
                             ),
                           ),
@@ -464,7 +458,7 @@ class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
                     height: 38,
                     decoration: BoxDecoration(
                       color: colors.surface,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: colors.border),
                     ),
                     child: TextField(
@@ -526,7 +520,7 @@ class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: Colors.red.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
               ),
               child: Row(
@@ -567,7 +561,7 @@ class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
                     color: colors.surface,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(18),
                     border: Border.all(
                       color: isComplete
                           ? colors.accent.withValues(alpha: 0.35)

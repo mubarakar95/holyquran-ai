@@ -59,9 +59,6 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
       backgroundColor: colors.background,
       appBar: AppBar(
         title: const Text('Mushtabihat (Similar Verses)'),
-        backgroundColor: colors.surface,
-        foregroundColor: colors.foreground,
-        elevation: 0,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(48),
           child: Container(
@@ -109,7 +106,7 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
           padding: const EdgeInsets.symmetric(vertical: 6),
           decoration: BoxDecoration(
             color: isSel ? colors.foreground : colors.background,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(color: isSel ? colors.foreground : colors.border),
           ),
           child: Center(
@@ -169,7 +166,7 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
                 backgroundColor: colors.accent,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
               ),
             ),
           ],
@@ -246,7 +243,7 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 40),
                       decoration: BoxDecoration(
                         color: colors.surface,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(22),
                         border: Border.all(color: colors.border),
                       ),
                       child: Column(
@@ -263,7 +260,7 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: colors.accent,
                               foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                             ),
                             child: const Text('Reveal Matching Verse'),
                           ),
@@ -324,7 +321,7 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(color: colors.border),
       ),
       child: Column(
@@ -382,7 +379,7 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
         final pair = bookmarkedPairs[idx];
         return ListTile(
           tileColor: colors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           title: Text('${pair.ayah1} ↔ ${pair.ayah2}', style: const TextStyle(fontWeight: FontWeight.bold)),
           subtitle: Text('Category: ${pair.category} • Juz ${pair.juz1} & ${pair.juz2}'),
           trailing: IconButton(
@@ -415,7 +412,7 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
         final pair = hiddenPairs[idx];
         return ListTile(
           tileColor: colors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           title: Text('${pair.ayah1} ↔ ${pair.ayah2}'),
           trailing: TextButton(
             onPressed: () => notifier.toggleHidden(pair),
@@ -438,7 +435,7 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
               hintText: 'Search Arabic phrase (e.g. إِنَّ الَّذِينَ كَفَرُوا)',
               hintTextDirection: TextDirection.rtl,
               prefixIcon: const Icon(Icons.search_rounded),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)),
             ),
             onSubmitted: _onSearch,
           ),
@@ -457,7 +454,7 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: colors.surface,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(18),
                     border: Border.all(color: colors.border),
                   ),
                   child: Column(

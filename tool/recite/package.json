@@ -1,0 +1,13 @@
+{
+  "name": "quran-easy-recite",
+  "private": true,
+  "type": "module",
+  "description": "Builds the on-device recitation checker that runs inside the app.",
+  "dependencies": {
+    "@tilawa/core": "2.1.0",
+    "onnxruntime-web": "1.30.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

@@ -21,6 +21,26 @@ class WordGroup {
 
 final RegExp _quranAnnotationRegex = RegExp(r'^[\u0656-\u065C\u06D6-\u06ED]+$');
 
+final RegExp _arabicMarks = RegExp(r'[ـً-ٰٟۖ-ۭ﻿]');
+const List<String> _basmalaLetters = ['بسم', 'الله', 'الرحمن', 'الرحيم'];
+
+/// The page text puts the Basmala in front of ayah 1, but the word meanings
+/// (and the mushaf word positions) start at the ayah itself. Returns the text
+/// without it. In Al-Fatiha the Basmala is ayah 1, so it stays.
+String textWithoutBasmala(String text, String verseKey) {
+  final parts = verseKey.split(':');
+  if (parts.length != 2 || parts[1] != '1' || parts[0] == '1' || parts[0] == '9') {
+    return text;
+  }
+  final tokens = text.trim().split(RegExp(r'\s+'));
+  if (tokens.length <= _basmalaLetters.length) return text;
+  for (int i = 0; i < _basmalaLetters.length; i++) {
+    final letters = tokens[i].replaceAll(_arabicMarks, '').replaceAll('ٱ', 'ا');
+    if (letters != _basmalaLetters[i]) return text;
+  }
+  return tokens.sublist(_basmalaLetters.length).join(' ');
+}
+
 List<WordGroup> groupAyahWords(String arabicText, List<String> meanings) {
   final tokens = arabicText.trim().split(RegExp(r'\s+'));
   final groups = <WordGroup>[];
@@ -243,7 +263,7 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
                           color: colors.accent.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(18),
                         ),
                         child: Text(
                           'Ayah ${currentAyah.numberInSurah}',
@@ -293,7 +313,7 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
                   final vk = a.verseKey;
                   final meanings = wbwMap[vk] ?? [];
                   final fullTranslation = translationMap[vk] ?? '';
-                  final groups = groupAyahWords(a.text, meanings);
+                  final groups = groupAyahWords(textWithoutBasmala(a.text, vk), meanings);
 
                   return _buildAyahCard(
                     context,
@@ -310,6 +330,7 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
 
             // 3. Bottom Ayah Indicator Dots & Page info
             Container(
+              width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               decoration: BoxDecoration(
                 color: colors.surface,
@@ -370,7 +391,7 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
             child: Material(
               color: Colors.transparent,
               elevation: 4,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(14),
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
@@ -378,7 +399,7 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
                           ? const Color(0xFF18181B)
                           : const Color(0xFFFFFFFF))
                       .withValues(alpha: 0.95),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: colors.border),
                   boxShadow: [
                     BoxShadow(
@@ -481,7 +502,7 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: colors.surface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(22),
               border: Border.all(
                 color: hlVerse == vk ? colors.accent.withValues(alpha: 0.5) : colors.border,
                 width: hlVerse == vk ? 1.5 : 1.0,
@@ -572,7 +593,7 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
                         ? (isDark ? const Color(0xFF1E3A8A).withValues(alpha: 0.45) : const Color(0xFFDBEAFE))
                         : (isDark ? const Color(0xFF78350F).withValues(alpha: 0.45) : const Color(0xFFFEF3C7)))
                     : colors.surface,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(18),
                 border: Border.all(
                   color: isGrpActive
                       ? (hlWord.bundle
