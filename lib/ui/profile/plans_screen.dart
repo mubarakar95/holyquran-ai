@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/access/free_access.dart';
 import '../../core/theme/app_theme.dart';
+import '../../providers/access_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../common/app_ui.dart';
 import '../recite/recite_panel.dart';
@@ -12,7 +14,9 @@ const plusPrice = 'AED 14.99';
 const _standard = [
   'Mushaf with page frames and page turning',
   'Recitation check on your phone: wrong, missed and extra words, skipped passages',
+  'Tajweed hints on your phone: madd lengths, ghunna, qalqala and letter sounds',
   'Hide the text while you recite from memory',
+  'Journey: learn Juz Amma step by step, with reviews',
   'Listening, word meanings and translation',
   'Daily goal and streak',
 ];
@@ -20,7 +24,6 @@ const _standard = [
 /// None of these exist yet.
 const _plus = [
   'Higher-accuracy checking with larger models',
-  'Tajweed and pronunciation feedback',
   'Mistake history across sessions',
   'Memorisation plans and revision reminders',
 ];
@@ -105,6 +108,10 @@ class PlansScreen extends ConsumerWidget {
                   const SizedBox(height: 6),
                   for (final text in _plus) feature(text, ready: false),
                   const SizedBox(height: 18),
+                  // The licence of the tajweed model wants the free route shown
+                  // before any payment is asked for, so it sits above the button.
+                  _FreeRoute(colors: colors),
+                  const SizedBox(height: 14),
                   FilledButton(
                     onPressed: () => showDialog<void>(
                       context: context,
@@ -126,9 +133,58 @@ class PlansScreen extends ConsumerWidget {
           Text(reciteLimits, style: TextStyle(fontSize: 12, height: 1.4, color: colors.muted)),
           const SizedBox(height: 10),
           Text(
-            'Recitation check: Tilawa model (CC BY 4.0). Quran reference text: Tanzil.net.',
+            'Recitation check: Tilawa model (CC BY 4.0). Tajweed hints: Quran Muaalem model (QML 1.0). '
+            'Quran reference text: Tanzil.net.',
             style: TextStyle(fontSize: 12, height: 1.4, color: colors.muted),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Plus at no cost: automatic in Low and Lower-middle income economies, and
+/// for anyone who says they can't afford it.
+class _FreeRoute extends ConsumerWidget {
+  final AppColors colors;
+  const _FreeRoute({required this.colors});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final reason = ref.watch(freeAccessProvider);
+    final text = switch (reason) {
+      FreeAccessReason.region => 'Plus is free in your country. Nothing to ask for.',
+      FreeAccessReason.declared => 'Plus is free for you. Thank you for telling us.',
+      FreeAccessReason.none =>
+        'Can\'t afford Plus? Use it free. There is nothing to prove, and it is free automatically '
+            'in low and lower-middle income countries.',
+    };
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: colors.accent.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.volunteer_activism_rounded, size: 20, color: colors.accent),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(text, style: TextStyle(fontSize: 14, height: 1.35, color: colors.foreground)),
+              ),
+            ],
+          ),
+          if (reason == FreeAccessReason.none) ...[
+            const SizedBox(height: 10),
+            OutlinedButton(
+              onPressed: () => ref.read(freeAccessProvider.notifier).declare(),
+              child: const Text('I can\'t afford it, use Plus free'),
+            ),
+          ],
         ],
       ),
     );

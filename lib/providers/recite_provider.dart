@@ -30,12 +30,14 @@ class ReciteController extends StateNotifier<RecitationState> {
 
   static bool get supported => !kIsWeb && (Platform.isIOS || Platform.isAndroid);
 
-  /// Listens from [fromAyah] to [toAyah].
+  /// Listens from [fromAyah] to [toAyah]. With [tajweed] the tajweed model
+  /// listens too; it must be downloaded first.
   Future<void> start({
     required int surah,
     required int fromAyah,
     required int toAyah,
     ReciteSource source = ReciteSource.reader,
+    bool tajweed = false,
   }) async {
     final take = ++_take;
     await _stopAudio();
@@ -44,6 +46,8 @@ class ReciteController extends StateNotifier<RecitationState> {
       from: WordRef(surah, fromAyah, 1),
       hideText: state.hideText,
       source: source,
+      toAyah: toAyah,
+      tajweed: tajweed ? TajweedStatus.listening : TajweedStatus.off,
     );
     try {
       if (!supported) throw const _ReciteError('Recitation check needs an iPhone or Android phone.');
@@ -56,7 +60,7 @@ class ReciteController extends StateNotifier<RecitationState> {
       if (!await recorder.hasPermission()) {
         throw const _ReciteError('Allow the microphone in Settings to check your recitation.');
       }
-      await _run('window.recite.start($surah, $fromAyah, $toAyah)');
+      await _run('window.recite.start($surah, $fromAyah, $toAyah, $tajweed)');
       final stream = await recorder.startStream(
         const RecordConfig(encoder: AudioEncoder.pcm16bits, sampleRate: 16000, numChannels: 1),
       );

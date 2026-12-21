@@ -10,6 +10,8 @@ import '../../core/models/recitation.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/journey_provider.dart';
 import '../../providers/recite_provider.dart';
+import '../../providers/tajweed_provider.dart';
+import '../tajweed/tajweed_hints_view.dart';
 import '../../providers/settings_provider.dart';
 import '../common/app_ui.dart';
 
@@ -391,7 +393,10 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
             nothingHeard: _nothingHeard,
             onStart: () => _startReciting(e),
             onStop: () => _recite.stop(),
-          ),
+          )
+        else if (take.source == ReciteSource.journey && _recited != null)
+          // Hints only: tajweed never changes the lesson's score, as the model can be wrong.
+          TajweedHintsView(colors: colors),
       ],
     );
   }
@@ -440,6 +445,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
       fromAyah: e.fromAyah,
       toAyah: e.toAyah,
       source: ReciteSource.journey,
+      tajweed: await ref.read(tajweedProvider.notifier).shouldRun(),
     );
   }
 

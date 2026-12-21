@@ -26,8 +26,8 @@ Taken on the iPhone 17 simulator. Full-size versions are not stored in the repos
 | <img src="docs/screenshots/13-reader-dark.jpg" width="240"> | <img src="docs/screenshots/14-reader-tabbar-hidden.jpg" width="240"> | |
 | **Journey (path)** | **Journey (lesson)** | **What comes next?** |
 | <img src="docs/screenshots/15-journey-path.jpg" width="240"> | <img src="docs/screenshots/16-journey-lesson.jpg" width="240"> | <img src="docs/screenshots/17-journey-recite-next.jpg" width="240"> |
-| **Recite from memory** | | |
-| <img src="docs/screenshots/18-journey-recite-memory.jpg" width="240"> | | |
+| **Recite from memory** | **Tajweed hints** | |
+| <img src="docs/screenshots/18-journey-recite-memory.jpg" width="240"> | <img src="docs/screenshots/19-tajweed-notice.jpg" width="240"> | |
 
 ## Features
 
@@ -53,6 +53,14 @@ Taken on the iPhone 17 simulator. Full-size versions are not stored in the repos
 - Tap **Recite** and read aloud. Words tint as they are heard. Wrong, missing and extra words and skipped
   passages are flagged, and a review sheet lists them afterwards. **Hide text** mode helps recall.
 - Runs entirely on the phone; audio is not saved or sent anywhere. See [Recitation check](#recitation-check).
+
+**Tajweed hints (on-device AI)**
+
+- A second model listens to how each letter sounds. After a take it points out **madd held too short or too long**
+  (with the count heard and the count expected), a **missing qalqala or ghunna**, **ikhfa, idgham and iqlab**
+  not applied, and **wrong vowels**, each tied to its word. Works in the Mushaf reader and in Journey lessons.
+- Hints only: they never change a lesson's score. Free for everyone. The 121 MB model downloads once, from the
+  Tajweed hints screen, and then works offline. See [Tajweed hints](#tajweed-hints).
 
 **Journey (guided learning)**
 
@@ -103,8 +111,8 @@ flowchart LR
   srv[Loopback HTTP server<br/>serves model files] --> web
 ```
 
-- It checks **words only**: wrong, omitted and added words and skipped passages. It does not judge tajweed or
-  pronunciation, and it can be wrong. The model authors report 91.9% precision and 81.4% recall on 388 learner
+- It checks **words**: wrong, omitted and added words and skipped passages. Tajweed is the separate model's
+  job (see [Tajweed hints](#tajweed-hints)). It can be wrong. The model authors report 91.9% precision and 81.4% recall on 388 learner
   clips; that is their figure, not one measured here.
 - Tested on the iOS simulator with test audio. Not yet tried with a real voice on a physical phone or on Android.
   Needs iOS 16.4 or later.
@@ -116,6 +124,54 @@ sh tool/fetch_recite_assets.sh
 
 Without them the app still builds, and Recite says the checker is not part of the build. Credits and licences are
 in [`assets/recite/README.md`](assets/recite/README.md).
+
+## Tajweed hints
+
+The model is [Quran Muaalem](https://huggingface.co/obadx/muaalem-fastconformer-base-v1) by obadx, a streaming
+FastConformer that writes down what it hears in a phonetic alphabet built for Quran recitation (43 symbols, with
+letters for madd length, qalqala, ikhfa and the like). Its int8 LiteRT build runs through LiteRT.js in the same
+hidden WebView as the word checker, fed the same microphone audio, about half a second at a time.
+
+```mermaid
+flowchart LR
+  mic[Microphone] --> web[Hidden WebView]
+  web --> tilawa[Tilawa: which words]
+  web --> muaalem[Muaalem: which sounds]
+  muaalem -->|phonemes heard| dart[Dart: compare with<br/>expected sounds]
+  ref[tajweed-reference.json<br/>6,236 ayahs] --> dart
+  tilawa -->|words marked wrong| dart
+  dart --> hints[Hints by word and rule]
+```
+
+- **What a correct recitation should sound like** is worked out ahead of time for every ayah by
+  [quran-transcript](https://pypi.org/project/quran-transcript/) (MIT, same author) and stored in
+  `assets/data/tajweed-reference.json` (5 MB). Settings: Hafs, moderate pace, 4-count madd for munfasil,
+  muttasil and aarid, stopping at the end of each ayah. Rebuild with
+  `python tool/tajweed/build_reference.py` (Python 3.10+, `quran-transcript==0.11.0`).
+- **The comparison** is a Dart port of quran-transcript's `explain_error`: sounds are grouped, aligned by
+  Levenshtein distance and each difference is named after the tajweed rule at that place. A test runs it on 715
+  made-up slips across Juz Amma and requires the same answer as the Python original for every one
+  (`tool/tajweed/build_test_cases.py` makes them). quran-transcript's extra noon and meem patterns are not ported.
+- Words the word checker already marked, and anything past where the reciter stopped, get no tajweed hints.
+- **Accuracy:** the model's author reports a phoneme error rate of about 6% on their benchmark. The ten letter
+  quality outputs (sifat) are not trained in this release, so the app does not use them.
+- **Speed:** on a Mac, through the iPhone simulator's web engine, it loads in about 3 s and finishes 0.2 s after
+  the reciter stops. Not yet measured on a phone.
+
+**Licence and AI notice.** The model is under the Quran Muaalem License (QML) 1.0: Apache 2.0 with added
+conditions. This app meets them as follows:
+
+- The AI notice is shown before first use (the model can't be downloaded until it is accepted) and stays reachable
+  from **You → AI notice**. It appears in the phone's language when the licensor has a translation (22 languages),
+  plus English, Malayalam (the app's own translation) and always Arabic, which controls. In short: this is an AI
+  model that may make mistakes, it is for help only and must not be relied on, and it does not replace a
+  proficient, authorised teacher, because the Quran is received by oral transmission (mushafahah). The full text
+  is in [`assets/tajweed/NOTICE`](assets/tajweed/NOTICE) and the licence in
+  [`assets/tajweed/LICENSE`](assets/tajweed/LICENSE).
+- No advertising or ad tracking anywhere in the app.
+- If a paid plan is ever charged, Plus is free automatically in World Bank Low and Lower-middle income economies
+  (judged from the phone's region) and for anyone who says they can't afford it, with nothing to prove. Both are
+  shown above the payment button. The country list is in `lib/core/access/free_access.dart`; update it each July.
 
 ## Ask the Quran (AI)
 
@@ -145,6 +201,7 @@ flowchart TD
 | Framework | Flutter (Dart 3), Riverpod |
 | Audio | just_audio, audio_session |
 | Recitation check | Tilawa v2 ONNX, onnxruntime-web, webview, `record` |
+| Tajweed hints | Quran Muaalem (LiteRT int8), LiteRT.js, quran-transcript (build time) |
 | AI service | Python, FastAPI, LangGraph, Gemini, optional pgvector |
 | Backend | Supabase |
 | Local storage | sqflite, shared_preferences |
@@ -155,6 +212,8 @@ flowchart TD
 lib/
   core/        models, services (incl. recite_server), theme, utils
     journey/   curriculum, review engine and question builder (pure Dart)
+    tajweed/   tajweed comparison, hints and AI notice (pure Dart)
+    access/    free route to paid features
   providers/   Riverpod providers (audio, pages, settings, downloads, recite, progress, tabs)
   ui/
     shell/     app shell and floating tab bar
@@ -162,11 +221,12 @@ lib/
     journey/   the Juz Amma path and its lessons
     mushaf/    reader, page turner, book page, pages and ornaments
     recite/    recite host and panel
+    tajweed/   tajweed screen, AI notice and hints list
     audio/ downloads/ learn/ mushtabihat/ settings/ common/
 ai/            Ask the Quran service (own README)
 assets/        fonts, page data, ornaments, images; recite/ is built locally
 scripts/       Python helpers for precomputing audio segments
-tool/          builds the recitation checker
+tool/          builds the recitation checker; tajweed/ builds the tajweed reference
 docs/          screenshots
 test/          unit and widget tests
 ```
@@ -190,8 +250,11 @@ backend, replace the URL and publishable key there.
 ## Known limits
 
 - Recitation check: word level only, simulator-tested, iOS 16.4 or later, about 90 MB of extra files.
-- Journey covers Juz Amma only. Its recitation steps check **words, not tajweed**: the checker hears which words
-  you said, not how you pronounced them. Grading of real recitation has only been tested with silence on the
+- Tajweed hints have only been run on the simulator: with synthetic speech in the browser, and with room noise in
+  the app. They need trying with real recitation on a phone, and their 6% phoneme error rate means some hints will
+  be wrong. Expected sounds assume Hafs at a moderate pace with 4-count madd; a reciter using 2 or 6 counts for
+  munfasil will be told it is off.
+- Journey covers Juz Amma only. Grading of real recitation has only been tested with silence on the
   simulator, which has no microphone input; it needs checking on a phone. The word-by-word data folds particles
   into the word beside them, so meaning questions skip those words and a few pairings are looser than a teacher
   would make them.

@@ -14,6 +14,7 @@ import '../../providers/audio_player_provider.dart';
 import '../../providers/quran_page_provider.dart';
 import '../../providers/reading_progress_provider.dart';
 import '../../providers/recite_provider.dart';
+import '../../providers/tajweed_provider.dart';
 import '../../providers/service_providers.dart';
 import '../../providers/settings_provider.dart';
 import '../audio/audio_player_widget.dart';
@@ -161,7 +162,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     quran.setSelectedWord(null);
     quran.setHighlightVerseKey(null);
     _setBarsHidden(true);
-    await _recite.start(surah: at.surah, fromAyah: at.ayah, toAyah: lastAyah);
+    await _recite.start(
+      surah: at.surah,
+      fromAyah: at.ayah,
+      toAyah: lastAyah,
+      tajweed: await ref.read(tajweedProvider.notifier).shouldRun(),
+    );
   }
 
   /// Opens the page holding a word.

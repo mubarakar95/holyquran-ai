@@ -70,6 +70,10 @@ enum ReciteStatus { off, loading, listening, finishing, done, failed }
 /// Journey lessons; each only follows its own takes.
 enum ReciteSource { reader, journey }
 
+/// The tajweed model's part in a take: it runs only when downloaded and
+/// switched on, and reports after the word checker, once the take ends.
+enum TajweedStatus { off, listening, checking, done, failed }
+
 class RecitationState {
   final ReciteStatus status;
   final String? error;
@@ -89,6 +93,13 @@ class RecitationState {
 
   final ReciteSource source;
 
+  /// Last ayah of the take.
+  final int? toAyah;
+  final TajweedStatus tajweed;
+
+  /// What the tajweed model heard, in quran-transcript's phonetic letters.
+  final String? heardSounds;
+
   const RecitationState({
     this.status = ReciteStatus.off,
     this.error,
@@ -98,6 +109,9 @@ class RecitationState {
     this.mistakes = const {},
     this.hideText = false,
     this.source = ReciteSource.reader,
+    this.toAyah,
+    this.tajweed = TajweedStatus.off,
+    this.heardSounds,
   });
 
   bool get active =>
@@ -125,6 +139,9 @@ class RecitationState {
     Map<String, Mistake>? mistakes,
     bool? hideText,
     ReciteSource? source,
+    int? toAyah,
+    TajweedStatus? tajweed,
+    String? heardSounds,
   }) {
     return RecitationState(
       status: status ?? this.status,
@@ -135,6 +152,9 @@ class RecitationState {
       mistakes: mistakes ?? this.mistakes,
       hideText: hideText ?? this.hideText,
       source: source ?? this.source,
+      toAyah: toAyah ?? this.toAyah,
+      tajweed: tajweed ?? this.tajweed,
+      heardSounds: heardSounds ?? this.heardSounds,
     );
   }
 
@@ -172,7 +192,17 @@ class RecitationState {
           finals[id] =
               Mistake(id: id, kind: item['kind'].toString(), at: at, to: WordRef.fromChecker(item['end']));
         }
-        return copyWith(status: ReciteStatus.done, mistakes: finals);
+        return copyWith(
+          status: ReciteStatus.done,
+          mistakes: finals,
+          tajweed: tajweed == TajweedStatus.listening ? TajweedStatus.checking : tajweed,
+        );
+      case 'tajweed':
+        if (tajweed == TajweedStatus.off) return this;
+        final heard = message['heard'];
+        return heard is String
+            ? copyWith(tajweed: TajweedStatus.done, heardSounds: heard)
+            : copyWith(tajweed: TajweedStatus.failed);
       case 'error':
         return copyWith(status: ReciteStatus.failed, error: message['message']?.toString());
     }

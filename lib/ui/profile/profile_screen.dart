@@ -12,6 +12,7 @@ import '../downloads/download_manager_screen.dart';
 import '../mushaf/reader_settings_sheet.dart';
 import '../practice/goal_sheet.dart';
 import '../settings/quran_dressing_screen.dart';
+import '../tajweed/tajweed_screen.dart';
 import 'plans_screen.dart';
 
 /// Progress and preferences. There is no account: everything stays on the device.
@@ -61,6 +62,20 @@ class ProfileScreen extends ConsumerWidget {
               title: 'Plans',
               subtitle: 'Standard, free',
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PlansScreen())),
+            ),
+            AppRow(
+              colors: colors,
+              icon: Icons.graphic_eq_rounded,
+              title: 'Tajweed hints',
+              subtitle: 'On-device AI, free',
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TajweedScreen())),
+            ),
+            AppRow(
+              colors: colors,
+              icon: Icons.info_outline_rounded,
+              title: 'AI notice',
+              subtitle: 'In 23 languages',
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiNoticeScreen())),
             ),
           ],
         ),

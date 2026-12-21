@@ -4,14 +4,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/models/qcf4_models.dart';
 import '../../core/models/recitation.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/tajweed/tajweed_hints.dart';
 import '../../providers/recite_provider.dart';
+import '../../providers/tajweed_provider.dart';
 import '../common/app_ui.dart';
+import '../tajweed/tajweed_hints_view.dart';
 
 /// What the check can and cannot do, shown wherever results are.
-const reciteLimits =
-    'Checks words only, not tajweed or pronunciation. It can be wrong, so keep reciting to a teacher.';
+const reciteLimits = 'Words are checked by one AI model and tajweed hints come from another. Both run on '
+    'your phone and both can be wrong, so keep reciting to a teacher.';
 
 String _surahName(int number) => SURAH_NAMES[number]?.englishName ?? 'Surah $number';
+
+String _tajweedLine(RecitationState state, List<TajweedHint>? hints) => switch (state.tajweed) {
+      TajweedStatus.off => 'Words checked',
+      TajweedStatus.listening || TajweedStatus.checking => 'Checking tajweed…',
+      TajweedStatus.failed => 'Tajweed check did not run',
+      TajweedStatus.done => hints == null || hints.isEmpty
+          ? 'No tajweed hints'
+          : '${hints.length} tajweed ${hints.length == 1 ? 'hint' : 'hints'}',
+    };
 
 String _count(int mistakes) =>
     mistakes == 0 ? 'No mistakes found' : '$mistakes ${mistakes == 1 ? 'place' : 'places'} to check';
@@ -27,6 +39,7 @@ class RecitePanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(readerRecitationProvider);
+    final hints = state.source == ReciteSource.reader ? ref.watch(takeHintsProvider) : null;
     final controller = ref.read(reciteProvider.notifier);
     final from = state.from;
 
@@ -34,14 +47,12 @@ class RecitePanel extends ConsumerWidget {
       ReciteStatus.loading => ('Getting ready…', 'Loading the checker on this phone'),
       ReciteStatus.listening => (
           state.current == null ? 'Recite now' : 'Listening',
-          state.current == null
-              ? 'From ${_surahName(from!.surah)}, ayah ${from.ayah}'
-              : _count(state.mistakes.length),
+          state.current == null ? 'From ${_surahName(from!.surah)}, ayah ${from.ayah}' : _count(state.mistakes.length),
         ),
       ReciteStatus.finishing => ('Checking…', 'Reading the last words'),
       ReciteStatus.done => (
           state.furthest == null ? 'Nothing heard' : _count(state.mistakes.length),
-          state.furthest == null ? 'Check the microphone and try again' : 'Words only, not tajweed',
+          state.furthest == null ? 'Check the microphone and try again' : _tajweedLine(state, hints),
         ),
       _ => ('Recitation check', state.error ?? ''),
     };
@@ -77,8 +88,7 @@ class RecitePanel extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: colors.foreground)),
+                  Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: colors.foreground)),
                   if (detail.isNotEmpty)
                     Text(detail,
                         maxLines: 2,
@@ -89,7 +99,8 @@ class RecitePanel extends ConsumerWidget {
             ),
             const SizedBox(width: 8),
             if (state.status == ReciteStatus.done) ...[
-              if (state.mistakes.isNotEmpty) TextButton(onPressed: onReview, child: const Text('Review')),
+              if (state.mistakes.isNotEmpty || (hints?.isNotEmpty ?? false))
+                TextButton(onPressed: onReview, child: const Text('Review')),
               _RoundButton(colors: colors, icon: Icons.mic_rounded, label: 'Recite again', onTap: onAgain),
             ] else if (state.status == ReciteStatus.failed)
               TextButton(onPressed: onAgain, child: const Text('Try again'))
@@ -178,22 +189,25 @@ Future<void> showReciteReview(
           const SizedBox(height: 6),
           Text(reciteLimits, style: TextStyle(fontSize: 13, color: colors.muted)),
           const SizedBox(height: 18),
-          AppGroup(
-            colors: colors,
-            children: [
-              for (final mistake in sorted)
-                AppRow(
-                  colors: colors,
-                  icon: Icons.error_outline_rounded,
-                  title: mistake.label,
-                  subtitle: '${_surahName(mistake.at.surah)} · ${mistake.where}',
-                  onTap: () {
-                    Navigator.of(sheet).pop();
-                    onOpen(mistake.at);
-                  },
-                ),
-            ],
-          ),
+          if (sorted.isNotEmpty)
+            AppGroup(
+              colors: colors,
+              children: [
+                for (final mistake in sorted)
+                  AppRow(
+                    colors: colors,
+                    icon: Icons.error_outline_rounded,
+                    title: mistake.label,
+                    subtitle: '${_surahName(mistake.at.surah)} · ${mistake.where}',
+                    onTap: () {
+                      Navigator.of(sheet).pop();
+                      onOpen(mistake.at);
+                    },
+                  ),
+              ],
+            ),
+          const SizedBox(height: 16),
+          TajweedHintsView(colors: colors, limit: 50),
         ],
       ),
     ),

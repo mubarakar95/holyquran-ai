@@ -2,6 +2,7 @@
 // microphone audio in; word positions and mistakes go back out.
 import { createTilawa } from "@tilawa/core/web";
 import reference from "@tilawa/core/assets/ref-v3.json" with { type: "json" };
+import { loadMuaalem, startTake } from "./muaalem.js";
 
 const post = (message) => window.Recite.postMessage(JSON.stringify(message));
 
@@ -77,11 +78,67 @@ function forward(id, event) {
   }
 }
 
-async function start(surah, fromAyah, toAyah) {
+// Tajweed: the Quran Muaalem model listens to the same audio, when the app
+// has downloaded it. It loads once, alongside the word checker, and a take's
+// audio waits in `early` until it is ready.
+let muaalem = null;
+let muaalemLoading = null;
+let take = null;
+let early = null;
+
+function loadTajweed() {
+  muaalemLoading ??= (async () => {
+    const started = performance.now();
+    const vocab = await (await fetch(`${location.origin}/vocab.json`)).json();
+    muaalem = await loadMuaalem({
+      wasm: `${location.origin}/`,
+      processor: `${location.origin}/muaalem/processor.tflite`,
+      model: `${location.origin}/muaalem/model.tflite`,
+      vocab,
+    });
+    console.log(`Tajweed model ready in ${Math.round(performance.now() - started)} ms`);
+  })().catch((error) => {
+    muaalemLoading = null;
+    post({ type: "tajweed", error: String(error?.message ?? error) });
+  });
+  return muaalemLoading;
+}
+
+function beginTajweed(id) {
+  take = null;
+  early = [];
+  loadTajweed().then(() => {
+    if (id !== sessionId || !early) return;
+    if (!muaalem) return void (early = null);
+    take = startTake(muaalem);
+    for (const samples of early) take.push(samples);
+    early = null;
+  });
+}
+
+async function finishTajweed(id) {
+  await muaalemLoading;
+  if (id !== sessionId) return;
+  if (!take) return post({ type: "tajweed", error: "The tajweed model did not load." });
+  try {
+    const started = performance.now();
+    const heard = await take.finish();
+    console.log(`Tajweed take finished ${Math.round(performance.now() - started)} ms after stop`);
+    post({ type: "tajweed", heard });
+  } catch (error) {
+    post({ type: "tajweed", error: String(error?.message ?? error) });
+  }
+  take = null;
+}
+
+async function start(surah, fromAyah, toAyah, tajweed = false) {
   await load();
   if (!tilawa) return;
   session?.dispose();
   const id = ++sessionId;
+  take = null;
+  early = null;
+  if (tajweed) beginTajweed(id);
   session = tilawa.startMemorization({ surah, fromAyah, toAyah }, { confirm: { after: "next-word" } });
   session.subscribe((event) => forward(id, event));
   post({ type: "listening" });
@@ -94,12 +151,15 @@ function push(base64) {
   const pcm = new Int16Array(bytes.buffer, 0, bytes.length >> 1);
   const samples = new Float32Array(pcm.length);
   for (let i = 0; i < pcm.length; i++) samples[i] = pcm[i] / 32768;
+  if (take) take.push(samples);
+  else early?.push(samples);
   session.pushAudio(samples, 16000).catch((error) => post({ type: "error", message: String(error) }));
 }
 
 async function stop() {
   if (!session) return post({ type: "done", mistakes: [] });
   const ending = session;
+  const tajweed = take || early ? finishTajweed(sessionId) : null;
   await ending.end();
   post({
     type: "done",
@@ -110,7 +170,8 @@ async function stop() {
       end: lastWord(m.location, m.expected),
     })),
   });
+  await tajweed;
 }
 
-window.recite = { load, start, push, stop };
+window.recite = { load, start, push, stop, loadTajweed };
 post({ type: "loaded" });
