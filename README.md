@@ -24,6 +24,8 @@ Taken on the iPhone 17 simulator. Full-size versions are not stored in the repos
 | <img src="docs/screenshots/08-ornaments-page-frame.jpg" width="240"> | <img src="docs/screenshots/09-ornaments-surah-header.jpg" width="240"> | <img src="docs/screenshots/10-ornaments-ayah-marker.jpg" width="240"> |
 | **Dark theme** | **Tab bar hidden** | |
 | <img src="docs/screenshots/13-reader-dark.jpg" width="240"> | <img src="docs/screenshots/14-reader-tabbar-hidden.jpg" width="240"> | |
+| **Journey (path)** | **Journey (lesson)** | |
+| <img src="docs/screenshots/15-journey-path.jpg" width="240"> | <img src="docs/screenshots/16-journey-lesson.jpg" width="240"> | |
 
 ## Features
 
@@ -49,6 +51,19 @@ Taken on the iPhone 17 simulator. Full-size versions are not stored in the repos
 - Tap **Recite** and read aloud. Words tint as they are heard. Wrong, missing and extra words and skipped
   passages are flagged, and a review sheet lists them afterwards. **Hide text** mode helps recall.
 - Runs entirely on the phone; audio is not saved or sent anywhere. See [Recitation check](#recitation-check).
+
+**Journey (guided learning)**
+
+- A path through **Juz Amma**, 124 lessons long, running the way the juz is usually learned: An-Nas first, then
+  backwards towards An-Naba. Surahs of seven ayahs or fewer are one lesson; longer ones are split evenly, so no
+  lesson is a single stray ayah.
+- Each lesson is about six questions built from the app's own data, with wrong answers drawn from the same
+  surah: **fill the missing word**, **match the word to its Malayalam meaning**, **put the ayah in order**.
+- **Mastery, not hearts.** Every lesson carries a level from 0 to 5 that decides when it comes back
+  (1, 3, 7, 16 then 35 days, scaled by an SM-2-style ease). A shaky lesson simply returns sooner — nothing is
+  ever locked after a mistake, and there are no points that could imply religious reward.
+- Progress is kept on the device only. See [`lib/core/journey/`](lib/core/journey) — the curriculum, the review
+  engine and the question builder are pure Dart with no Flutter imports, and are covered by 24 tests.
 
 **Practice and progress**
 
@@ -128,10 +143,12 @@ flowchart TD
 ```
 lib/
   core/        models, services (incl. recite_server), theme, utils
+    journey/   curriculum, review engine and question builder (pure Dart)
   providers/   Riverpod providers (audio, pages, settings, downloads, recite, progress, tabs)
   ui/
     shell/     app shell and floating tab bar
     explore/ practice/ profile/ ask/    the five tabs (profile holds Plans)
+    journey/   the Juz Amma path and its lessons
     mushaf/    reader, page turner, book page, pages and ornaments
     recite/    recite host and panel
     audio/ downloads/ learn/ mushtabihat/ settings/ common/
@@ -162,6 +179,9 @@ backend, replace the URL and publishable key there.
 ## Known limits
 
 - Recitation check: word level only, simulator-tested, iOS 16.4 or later, about 90 MB of extra files.
+- Journey covers Juz Amma only, and its questions are built from text rather than sound: no exercise listens to
+  you yet. The word-by-word data folds particles into the word beside them, so meaning questions skip those
+  words and a few pairings are looser than a teacher would make them.
 - Plans screen is a preview; nothing is charged.
 - Ask the Quran is not hosted; release builds hide it unless a service URL is given.
 - On iOS simulators with Xcode 27.x, build with `xcodebuild` rather than `flutter build ios --simulator`.

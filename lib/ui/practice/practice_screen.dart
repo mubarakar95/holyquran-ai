@@ -5,10 +5,13 @@ import '../../core/models/qcf4_models.dart';
 import '../../core/models/surah_pages.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/app_tab_provider.dart';
+import '../../providers/journey_provider.dart';
 import '../../providers/quran_page_provider.dart';
 import '../../providers/reading_progress_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../common/app_ui.dart';
+import '../journey/journey_screen.dart';
+import '../journey/lesson_screen.dart';
 import '../learn/learn_screen.dart';
 import '../mushaf/mushaf_page_view.dart';
 import '../mushtabihat/mushtabihat_screen.dart';
@@ -119,6 +122,8 @@ class PracticeScreen extends ConsumerWidget {
             ],
           ),
         ),
+        SectionTitle(colors: colors, title: 'Learn'),
+        _JourneyCard(colors: colors),
         SectionTitle(colors: colors, title: 'Practice'),
         AppGroup(
           colors: colors,
@@ -152,6 +157,80 @@ class PracticeScreen extends ConsumerWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Entry to the Juz Amma path: what is next, and how much is waiting.
+class _JourneyCard extends ConsumerWidget {
+  final AppColors colors;
+
+  const _JourneyCard({required this.colors});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final journey = ref.watch(journeyProvider);
+    final now = DateTime.now();
+    final due = journey.dueAt(now).length;
+    final next = journey.nextUp(now);
+    final total = journey.allNodes.length;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: AppCard(
+        colors: colors,
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const JourneyScreen()),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.route_rounded, color: colors.accent, size: 20),
+                const SizedBox(width: 8),
+                Text('JUZ AMMA PATH', style: AppText.eyebrow(colors.muted)),
+                const Spacer(),
+                Icon(Icons.chevron_right_rounded, color: colors.muted),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Text(
+              next?.title ?? 'Every lesson done',
+              style: AppText.display(colors.foreground, size: 26),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              due > 0
+                  ? '$due to go over again · ${journey.nodesStarted} of $total done'
+                  : '${journey.nodesStarted} of $total lessons done',
+              style: TextStyle(fontSize: 14, color: colors.muted),
+            ),
+            if (next != null) ...[
+              const SizedBox(height: 16),
+              SizedBox(
+                height: 44,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colors.pill,
+                    foregroundColor: colors.onPill,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                  ),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => LessonScreen(node: next)),
+                  ),
+                  child: Text(
+                    due > 0 ? 'Review' : 'Start',
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
