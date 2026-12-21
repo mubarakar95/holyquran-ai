@@ -96,7 +96,7 @@ class _ReportTimingDialogState extends ConsumerState<ReportTimingDialog> {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: Colors.amber.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(18),
                   ),
                   child: const Icon(
                     Icons.flag_rounded,
@@ -211,7 +211,7 @@ class _ReportTimingDialogState extends ConsumerState<ReportTimingDialog> {
                       color: isSelected
                           ? colors.accent.withValues(alpha: 0.15)
                           : colors.background,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: isSelected ? colors.accent : colors.border,
                         width: isSelected ? 1.5 : 1.0,
@@ -244,15 +244,15 @@ class _ReportTimingDialogState extends ConsumerState<ReportTimingDialog> {
                 fillColor: colors.background,
                 filled: true,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide(color: colors.border),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide(color: colors.border),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide(color: colors.accent),
                 ),
               ),
@@ -307,7 +307,7 @@ class _ReportTimingDialogState extends ConsumerState<ReportTimingDialog> {
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   child: reportState.isSubmitting

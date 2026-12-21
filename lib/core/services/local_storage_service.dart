@@ -18,7 +18,7 @@ class LocalStorageService {
   set currentPage(int page) => _prefs.setInt('quran-page', page);
 
   // Theme
-  String get theme => _prefs.getString('quran-theme') ?? 'light';
+  String get theme => _prefs.getString('quran-theme') ?? 'dark';
   set theme(String val) => _prefs.setString('quran-theme', val);
 
   // Reciter

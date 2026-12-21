@@ -116,8 +116,6 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
         backgroundColor: colors.background,
         appBar: AppBar(
           title: const Text('Vocabulary Quiz'),
-          backgroundColor: colors.surface,
-          foregroundColor: colors.foreground,
         ),
         body: Center(
           child: Text(
@@ -134,8 +132,6 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
       backgroundColor: colors.background,
       appBar: AppBar(
         title: const Text('Vocabulary Quiz'),
-        backgroundColor: colors.surface,
-        foregroundColor: colors.foreground,
       ),
       body: SafeArea(
         child: isFinished
@@ -171,7 +167,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                           backgroundColor: colors.accent,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                         ),
                         child: const Text('Back to Vocabulary'),
                       ),
@@ -206,7 +202,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 36),
                       decoration: BoxDecoration(
                         color: colors.surface,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(24),
                         border: Border.all(color: colors.border),
                       ),
                       child: Center(
@@ -250,13 +246,13 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                         padding: const EdgeInsets.only(bottom: 12),
                         child: InkWell(
                           onTap: () => _handleSelectOption(optIdx),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(22),
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 200),
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                             decoration: BoxDecoration(
                               color: tileBg,
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(22),
                               border: Border.all(color: borderColor, width: isSelected || (_selectedOption != null && isCorrect) ? 2 : 1),
                             ),
                             child: Row(

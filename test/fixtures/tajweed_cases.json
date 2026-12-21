@@ -1,0 +1,13549 @@
+[
+{
+"ayah": "78:21",
+"heard": "ءِننننَجَهَننننَمَكَاانَتمِرصَاادَاا",
+"errors": []
+},
+{
+"ayah": "78:21",
+"heard": "ءِننننَجَهَننننَمَكَاانَتمِرصَاادَاااا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+34,
+36
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "78:21",
+"heard": "ءَننننَجَهَننننَمَكَاانَتمِرصَاادَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "ءِ",
+"heard": "ءَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "78:21",
+"heard": "ءِننننَجَننننَمَكَاانَتمِرصَاادَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+9,
+11
+],
+"expected": "هَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "78:21",
+"heard": "ءِننننَجَهَننننَمَكَاانَتمِفَرصَاادَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+27,
+27
+],
+"expected": "",
+"heard": "فَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "78:21",
+"heard": "ءِننننَجَهَننننَمَتَاانَتمِرصَاادَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+18,
+20
+],
+"expected": "كَ",
+"heard": "تَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "78:10",
+"heard": "وَجَعَلنَللَيلَلِبَااسَاا",
+"errors": []
+},
+{
+"ayah": "78:10",
+"heard": "وَجَعَلنَللَيلَلِبَااااسَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+19,
+21
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "78:10",
+"heard": "وَجَعَلنَللَيلَلُبَااسَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+15,
+17
+],
+"expected": "لِ",
+"heard": "لُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "78:10",
+"heard": "وَعَلنَللَيلَلِبَااسَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+2,
+4
+],
+"expected": "جَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "78:10",
+"heard": "وَجَعَثِلنَللَيلَلِبَااسَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+6,
+6
+],
+"expected": "",
+"heard": "ثِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "78:10",
+"heard": "وَجَعَلنَللَتلَلِبَااسَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+12,
+13
+],
+"expected": "ي",
+"heard": "ت",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "78:26",
+"heard": "جَزَااااءَوووِفَااقَاا",
+"errors": []
+},
+{
+"ayah": "78:26",
+"heard": "جَزَااااءَوووِفَااقَاااا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+20,
+22
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "78:26",
+"heard": "جُزَااااءَوووِفَااقَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "جَ",
+"heard": "جُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "78:26",
+"heard": "زَااااءَوووِفَااقَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+0,
+2
+],
+"expected": "جَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "78:26",
+"heard": "جَزَااااءَوووِفَتَااقَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+16,
+16
+],
+"expected": "",
+"heard": "تَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "78:26",
+"heard": "غَزَااااءَوووِفَااقَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "جَ",
+"heard": "غَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "79:9",
+"heard": "ءَبڇصَاارُهَااخَااشِعَه",
+"errors": []
+},
+{
+"ayah": "79:9",
+"heard": "ءَبڇصَاااارُهَااخَااشِعَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+6,
+8
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "79:9",
+"heard": "ءَبصَاارُهَااخَااشِعَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+2,
+4
+],
+"expected": "بڇ",
+"heard": "ب",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "79:9",
+"heard": "ءَبڇصَاارُهَااخُااشِعَه",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+14,
+16
+],
+"expected": "خَ",
+"heard": "خُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "79:9",
+"heard": "ءَبڇصَاارُهَااخَااعَه",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+18,
+20
+],
+"expected": "شِ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "79:9",
+"heard": "ءَبڇصَااغِرُهَااخَااشِعَه",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+8,
+8
+],
+"expected": "",
+"heard": "غِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "79:9",
+"heard": "ءَبڇجَاارُهَااخَااشِعَه",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+4,
+6
+],
+"expected": "صَ",
+"heard": "جَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "79:19",
+"heard": "وَءَهدِيَكَءِلَاارَببِكَفَتَخشَاا",
+"errors": []
+},
+{
+"ayah": "79:19",
+"heard": "وَءَهدِيَكَءِلَاااارَببِكَفَتَخشَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+15,
+17
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "79:19",
+"heard": "وَءَهدِيَكَءَلَاارَببِكَفَتَخشَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+11,
+13
+],
+"expected": "ءِ",
+"heard": "ءَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "79:19",
+"heard": "وَءَدِيَكَءِلَاارَببِكَفَتَخشَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+4,
+5
+],
+"expected": "ه",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "79:19",
+"heard": "وَقَءَهدِيَكَءِلَاارَببِكَفَتَخشَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+2,
+2
+],
+"expected": "",
+"heard": "قَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "79:19",
+"heard": "وَءَهدِيَكَءِلَاارَببِكَفَتَخلَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+29,
+31
+],
+"expected": "شَ",
+"heard": "لَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "79:27",
+"heard": "ءَءَںںںتُمءَشَددُخَلقَنءَمِسسَمَااااءُبَنَااهَاا",
+"errors": []
+},
+{
+"ayah": "79:27",
+"heard": "ءَءَںںںتُمءَشَددُخَلقَنءَمِسسَمَااااءُبَنَااهَاااا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+46,
+48
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "79:27",
+"heard": "ءَءَنتُمءَشَددُخَلقَنءَمِسسَمَااااءُبَنَااهَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+4,
+7
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "79:27",
+"heard": "ءَءَںںںتُمءَشَددُخَلقَنءَمِسسِمَااااءُبَنَااهَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+27,
+30
+],
+"expected": "سسَ",
+"heard": "سسِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE"
+]
+},
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+27,
+30
+],
+"expected": "سسَ",
+"heard": "سسِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "79:27",
+"heard": "ءَءَںںںتُمءَشَددُخَلقَنءَمِسسَمَااااءُنَااهَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+38,
+40
+],
+"expected": "بَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "79:27",
+"heard": "ءَءَںںںتُمءَشَددُخَلقَنءَمِشُسسَمَااااءُبَنَااهَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+27,
+27
+],
+"expected": "",
+"heard": "شُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "79:27",
+"heard": "ءَءَںںںتُمءَشَودُخَلقَنءَمِسسَمَااااءُبَنَااهَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+14,
+14
+],
+"expected": "",
+"heard": "و",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+14,
+17
+],
+"expected": "ددُ",
+"heard": "دُ",
+"expectedLen": 2,
+"heardLen": 1,
+"rules": [
+"TASHDEED"
+]
+}
+]
+},
+{
+"ayah": "80:12",
+"heard": "فَمَںںںشَااءَذَكَرَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+9,
+13
+],
+"expected": "اااا",
+"heard": "اا",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"MOTTASEL_MADD"
+]
+}
+]
+},
+{
+"ayah": "80:12",
+"heard": "فَمَںںںشَااااااءَذَكَرَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+9,
+13
+],
+"expected": "اااا",
+"heard": "اااااا",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"MOTTASEL_MADD"
+]
+}
+]
+},
+{
+"ayah": "80:12",
+"heard": "فَمَنشَااااءَذَكَرَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+4,
+7
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "80:12",
+"heard": "فَمَںںںشَااااءَذِكَرَه",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+15,
+17
+],
+"expected": "ذَ",
+"heard": "ذِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "80:12",
+"heard": "فَمَںںںشَااااذَكَرَه",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+13,
+15
+],
+"expected": "ءَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "80:12",
+"heard": "فَمَںںںشَااااءَذَزِكَرَه",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+17,
+17
+],
+"expected": "",
+"heard": "زِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "80:12",
+"heard": "فَجَںںںشَااااءَذَكَرَه",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+2,
+4
+],
+"expected": "مَ",
+"heard": "جَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "80:16",
+"heard": "كِرَاامِ۾۾بَرَرَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+8,
+11
+],
+"expected": "۾۾۾",
+"heard": "۾۾",
+"expectedLen": 2,
+"heardLen": 1.5,
+"rules": [
+"IQLAB_NOON"
+]
+}
+]
+},
+{
+"ayah": "80:16",
+"heard": "كِرَاامِ۾۾۾۾۾بَرَرَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+8,
+11
+],
+"expected": "۾۾۾",
+"heard": "۾۾۾۾۾",
+"expectedLen": 2,
+"heardLen": 3.0,
+"rules": [
+"IQLAB_NOON"
+]
+}
+]
+},
+{
+"ayah": "80:16",
+"heard": "كِرِاامِ۾۾۾بَرَرَه",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+2,
+4
+],
+"expected": "رَ",
+"heard": "رِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "80:16",
+"heard": "كِرَمِ۾۾۾بَرَرَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+4,
+6
+],
+"expected": "اا",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "80:16",
+"heard": "كِرَاامِ۾۾۾بَرَضَرَه",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+15,
+15
+],
+"expected": "",
+"heard": "ضَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "80:16",
+"heard": "كِهَاامِ۾۾۾بَرَرَه",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+2,
+4
+],
+"expected": "رَ",
+"heard": "هَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "80:6",
+"heard": "فَءَںںںتَلَهُۥۥتَصَددَاا",
+"errors": []
+},
+{
+"ayah": "80:6",
+"heard": "فَءَںںںتَلَهُۥۥتَصَددَاااا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+22,
+24
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "80:6",
+"heard": "فَءَنتَلَهُۥۥتَصَددَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+4,
+7
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "80:6",
+"heard": "فَءَںںںتَلَهُۥۥتِصَددَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+15,
+17
+],
+"expected": "تَ",
+"heard": "تِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "80:6",
+"heard": "فَءَںںںتَلَۥۥتَصَددَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+11,
+13
+],
+"expected": "هُ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "80:6",
+"heard": "فَءَںںںتَلَهُۥۥتَصَظِددَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+19,
+19
+],
+"expected": "",
+"heard": "ظِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "80:6",
+"heard": "فَءَںںںتَلَهُۥۥثَصَددَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+15,
+17
+],
+"expected": "تَ",
+"heard": "ثَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "81:27",
+"heard": "ءِنهُوَءِللَااذِكرُللِلعَاالَمِۦۦۦۦن",
+"errors": []
+},
+{
+"ayah": "81:27",
+"heard": "ءِنهُوَءِللَااذِكرُللِلعَاااالَمِۦۦۦۦن",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+25,
+27
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "81:27",
+"heard": "ءِنهُوَءِللَااذِكرُللِلعَاالَمَۦۦۦۦن",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+29,
+31
+],
+"expected": "مِ",
+"heard": "مَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "81:27",
+"heard": "ءِهُوَءِللَااذِكرُللِلعَاالَمِۦۦۦۦن",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+2,
+3
+],
+"expected": "ن",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IZHAR_NOON"
+]
+}
+]
+},
+{
+"ayah": "81:27",
+"heard": "ءِنهُوَءِللَااذِككِرُللِلعَاالَمِۦۦۦۦن",
+"errors": [
+{
+"type": "tashkeel",
+"op": "insert",
+"ph": [
+16,
+17
+],
+"expected": "ك",
+"heard": "ككِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "81:27",
+"heard": "ءِنهُوَءِللَااذِكرُللِلعَاازَمِۦۦۦۦن",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+27,
+29
+],
+"expected": "لَ",
+"heard": "زَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "81:3",
+"heard": "وَءِذَلجِبَاالُسُييِرَت",
+"errors": []
+},
+{
+"ayah": "81:3",
+"heard": "وَءِذَلجِبَاااالُسُييِرَت",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+11,
+13
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "81:3",
+"heard": "وَءِذَلجِبَاالَسُييِرَت",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+13,
+15
+],
+"expected": "لُ",
+"heard": "لَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "81:3",
+"heard": "وَءِذَلجِبَااسُييِرَت",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+13,
+15
+],
+"expected": "لُ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "81:3",
+"heard": "وَءِذَلجِخِبَاالُسُييِرَت",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+9,
+9
+],
+"expected": "",
+"heard": "خِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "81:3",
+"heard": "وَظِذَلجِبَاالُسُييِرَت",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+2,
+4
+],
+"expected": "ءِ",
+"heard": "ظِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "81:9",
+"heard": "بِءَييِذَ۾۾بِںںںقُتِلَت",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+9,
+12
+],
+"expected": "۾۾۾",
+"heard": "۾۾",
+"expectedLen": 2,
+"heardLen": 1.5,
+"rules": [
+"IQLAB_NOON"
+]
+}
+]
+},
+{
+"ayah": "81:9",
+"heard": "بِءَييِذَ۾۾۾۾۾بِںںںقُتِلَت",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+9,
+12
+],
+"expected": "۾۾۾",
+"heard": "۾۾۾۾۾",
+"expectedLen": 2,
+"heardLen": 3.0,
+"rules": [
+"IQLAB_NOON"
+]
+}
+]
+},
+{
+"ayah": "81:9",
+"heard": "بِءَييِذَ۾۾۾بِنقُتِلَت",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+14,
+17
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "81:9",
+"heard": "بِءَييِذِ۾۾۾بِںںںقُتِلَت",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+7,
+9
+],
+"expected": "ذَ",
+"heard": "ذِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "81:9",
+"heard": "بِءَذَ۾۾۾بِںںںقُتِلَت",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+4,
+7
+],
+"expected": "ييِ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"TASHDEED"
+]
+}
+]
+},
+{
+"ayah": "81:9",
+"heard": "بِءَييِصُذَ۾۾۾بِںںںقُتِلَت",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+7,
+7
+],
+"expected": "",
+"heard": "صُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "81:9",
+"heard": "بِءَييِذَ۾۾۾بِںںںثُتِلَت",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+17,
+19
+],
+"expected": "قُ",
+"heard": "ثُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "82:6",
+"heard": "يَااااءَييُهَلءِںںںسَاانُمَااغَررَكَبِرَببِكَلكَرِۦۦم",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+50,
+54
+],
+"expected": "ۦۦۦۦ",
+"heard": "ۦۦ",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "82:6",
+"heard": "يَااااءَييُهَلءِںںںسَاانُمَااغَررَكَبِرَببِكَلكَرِۦۦۦۦۦۦم",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+50,
+54
+],
+"expected": "ۦۦۦۦ",
+"heard": "ۦۦۦۦۦۦ",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "82:6",
+"heard": "يَااااءَييُهَلءِنسَاانُمَااغَررَكَبِرَببِكَلكَرِۦۦۦۦم",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+16,
+19
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "82:6",
+"heard": "يَااااءَييُهَلءِںںںسَاانُمَااغُررَكَبِرَببِكَلكَرِۦۦۦۦم",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+29,
+31
+],
+"expected": "غَ",
+"heard": "غُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "82:6",
+"heard": "يَااااءَييُهَلءِںںںسَاانُمَااررَكَبِرَببِكَلكَرِۦۦۦۦم",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+29,
+31
+],
+"expected": "غَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "82:6",
+"heard": "يَااااءَييُهَلءِںںںسَاانُمَااغَررَكَبِرِرَببِكَلكَرِۦۦۦۦم",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+38,
+40
+],
+"expected": "رَ",
+"heard": "رِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+40,
+40
+],
+"expected": "",
+"heard": "رَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "82:6",
+"heard": "يَااااءَييُهَلءِںںںسَاانُمَااشَررَكَبِرَببِكَلكَرِۦۦۦۦم",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+29,
+31
+],
+"expected": "غَ",
+"heard": "شَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "82:15",
+"heard": "يَصلَونَهَاايَومَددِۦۦن",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+20,
+24
+],
+"expected": "ۦۦۦۦ",
+"heard": "ۦۦ",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "82:15",
+"heard": "يَصلَونَهَاايَومَددِۦۦۦۦۦۦن",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+20,
+24
+],
+"expected": "ۦۦۦۦ",
+"heard": "ۦۦۦۦۦۦ",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "82:15",
+"heard": "يَصلُونَهَاايَومَددِۦۦۦۦن",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+3,
+5
+],
+"expected": "لَ",
+"heard": "لُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "82:15",
+"heard": "يَلَونَهَاايَومَددِۦۦۦۦن",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+2,
+3
+],
+"expected": "ص",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "82:15",
+"heard": "يَصحَلَونَهَاايَومَددِۦۦۦۦن",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+3,
+3
+],
+"expected": "",
+"heard": "حَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "82:15",
+"heard": "يَصلَونَهَاايَومَذدِۦۦۦۦن",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+17,
+17
+],
+"expected": "",
+"heard": "ذ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+17,
+20
+],
+"expected": "ددِ",
+"heard": "دِ",
+"expectedLen": 2,
+"heardLen": 1,
+"rules": [
+"IDGHAM_KAMEL",
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "82:13",
+"heard": "ءِننننَلءَبڇرَاارَلَفِۦۦنَعِۦۦۦۦم",
+"errors": []
+},
+{
+"ayah": "82:13",
+"heard": "ءِننننَلءَبڇرَاااارَلَفِۦۦنَعِۦۦۦۦم",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+14,
+16
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "82:13",
+"heard": "ءِننننَلءَبرَاارَلَفِۦۦنَعِۦۦۦۦم",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+10,
+12
+],
+"expected": "بڇ",
+"heard": "ب",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "82:13",
+"heard": "ءِننننَلءَبڇرَاارَلَفِۦۦنُعِۦۦۦۦم",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+24,
+26
+],
+"expected": "نَ",
+"heard": "نُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "82:13",
+"heard": "ءِننننَلءَرَاارَلَفِۦۦنَعِۦۦۦۦم",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+10,
+12
+],
+"expected": "بڇ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "82:13",
+"heard": "ءِننننَلءَبَبڇرَاارَلَفِۦۦنَعِۦۦۦۦم",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+10,
+12
+],
+"expected": "بڇ",
+"heard": "بَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+},
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+12,
+12
+],
+"expected": "",
+"heard": "بڇ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "82:13",
+"heard": "ءِننننَلءَبڇرَغارَلَفِۦۦنَعِۦۦۦۦم",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+14,
+14
+],
+"expected": "",
+"heard": "غ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+14,
+16
+],
+"expected": "اا",
+"heard": "ا",
+"expectedLen": 2,
+"heardLen": 1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "83:24",
+"heard": "تَعرِفُفِۦۦوُجُۥۥهِهِمنَضرَتَننننَعِۦۦم",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+36,
+40
+],
+"expected": "ۦۦۦۦ",
+"heard": "ۦۦ",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "83:24",
+"heard": "تَعرِفُفِۦۦوُجُۥۥهِهِمنَضرَتَننننَعِۦۦۦۦۦۦم",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+36,
+40
+],
+"expected": "ۦۦۦۦ",
+"heard": "ۦۦۦۦۦۦ",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "83:24",
+"heard": "تَعرِفُفِۦۦوُجُۥۥهِهِمنُضرَتَننننَعِۦۦۦۦم",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+22,
+24
+],
+"expected": "نَ",
+"heard": "نُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "83:24",
+"heard": "تَعرِفُفِۦۦوُجُۥۥهِهِمنَضتَننننَعِۦۦۦۦم",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+25,
+27
+],
+"expected": "رَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "83:24",
+"heard": "تَعرِفُفِۦۦوُجُۥۥهِهِمنَضرَتَننننَصُعِۦۦۦۦم",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+34,
+34
+],
+"expected": "",
+"heard": "صُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "83:24",
+"heard": "تَعرِفُفِۦۦوُجُۥۥهِهِمصَضرَتَننننَعِۦۦۦۦم",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+22,
+24
+],
+"expected": "نَ",
+"heard": "صَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "83:21",
+"heard": "يَشهَدُهُلمُقَررَبُۥۥن",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+19,
+23
+],
+"expected": "ۥۥۥۥ",
+"heard": "ۥۥ",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "83:21",
+"heard": "يَشهَدُهُلمُقَررَبُۥۥۥۥۥۥن",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+19,
+23
+],
+"expected": "ۥۥۥۥ",
+"heard": "ۥۥۥۥۥۥ",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "83:21",
+"heard": "يَشهَدُهُلمُقَررَبِۥۥۥۥن",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+17,
+19
+],
+"expected": "بُ",
+"heard": "بِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "83:21",
+"heard": "شهَدُهُلمُقَررَبُۥۥۥۥن",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+0,
+2
+],
+"expected": "يَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "83:21",
+"heard": "يَشهَثَدُهُلمُقَررَبُۥۥۥۥن",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+5,
+5
+],
+"expected": "",
+"heard": "ثَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "83:21",
+"heard": "يَشهَدُهُلمُخَررَبُۥۥۥۥن",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+12,
+14
+],
+"expected": "قَ",
+"heard": "خَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "83:9",
+"heard": "كِتَاابُممممَرقُۥۥۥۥم",
+"errors": []
+},
+{
+"ayah": "83:9",
+"heard": "كِتَاااابُممممَرقُۥۥۥۥم",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+4,
+6
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "83:9",
+"heard": "كِتَاابَممممَرقُۥۥۥۥم",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+6,
+8
+],
+"expected": "بُ",
+"heard": "بَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "83:9",
+"heard": "كِاابُممممَرقُۥۥۥۥم",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+2,
+4
+],
+"expected": "تَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "83:9",
+"heard": "فَكِتَاابُممممَرقُۥۥۥۥم",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+0,
+0
+],
+"expected": "",
+"heard": "فَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "83:9",
+"heard": "كِتَاابُممممَرقُۥۥۥۥج",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+20,
+21
+],
+"expected": "م",
+"heard": "ج",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "84:12",
+"heard": "وَيَصلَااسَعِۦۦرَاا",
+"errors": []
+},
+{
+"ayah": "84:12",
+"heard": "وَيَصلَااااسَعِۦۦرَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+7,
+9
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "84:12",
+"heard": "وَيِصلَااسَعِۦۦرَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+2,
+4
+],
+"expected": "يَ",
+"heard": "يِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "84:12",
+"heard": "وَيَلَااسَعِۦۦرَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+4,
+5
+],
+"expected": "ص",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "84:12",
+"heard": "وَيَصلَشِااسَعِۦۦرَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+7,
+7
+],
+"expected": "",
+"heard": "شِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "84:12",
+"heard": "وَيَصلَااظَعِۦۦرَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+9,
+11
+],
+"expected": "سَ",
+"heard": "ظَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "84:20",
+"heard": "فَمَاالَهُملَاايُءمِنُۥۥۥۥن",
+"errors": []
+},
+{
+"ayah": "84:20",
+"heard": "فَمَاااالَهُملَاايُءمِنُۥۥۥۥن",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+4,
+6
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "84:20",
+"heard": "فَمِاالَهُملَاايُءمِنُۥۥۥۥن",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+2,
+4
+],
+"expected": "مَ",
+"heard": "مِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "84:20",
+"heard": "فَمَاالَهُملَيُءمِنُۥۥۥۥن",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+13,
+15
+],
+"expected": "اا",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "84:20",
+"heard": "فَمَاالَهُملَظُاايُءمِنُۥۥۥۥن",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+13,
+13
+],
+"expected": "",
+"heard": "ظُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "84:20",
+"heard": "فَحَاالَهُملَاايُءمِنُۥۥۥۥن",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+2,
+4
+],
+"expected": "مَ",
+"heard": "حَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "84:1",
+"heard": "ءِذَسسَمَااءُںںںشَققَت",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+9,
+13
+],
+"expected": "اااا",
+"heard": "اا",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"MOTTASEL_MADD"
+]
+}
+]
+},
+{
+"ayah": "84:1",
+"heard": "ءِذَسسَمَااااااءُںںںشَققَت",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+9,
+13
+],
+"expected": "اااا",
+"heard": "اااااا",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"MOTTASEL_MADD"
+]
+}
+]
+},
+{
+"ayah": "84:1",
+"heard": "ءِذَسسَمَااااءُنشَققَت",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+15,
+18
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE",
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "84:1",
+"heard": "ءِذَسسَمَااااءُںںںشِققَت",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+18,
+20
+],
+"expected": "شَ",
+"heard": "شِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "84:1",
+"heard": "ءِذَسسَمَءُںںںشَققَت",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+9,
+13
+],
+"expected": "اااا",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"MOTTASEL_MADD"
+]
+}
+]
+},
+{
+"ayah": "84:1",
+"heard": "ءِذَسسَمَااااءُںںںيِشَققَت",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+18,
+18
+],
+"expected": "",
+"heard": "يِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "84:1",
+"heard": "ءِذَعسَمَااااءُںںںشَققَت",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+4,
+4
+],
+"expected": "",
+"heard": "ع",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+4,
+7
+],
+"expected": "سسَ",
+"heard": "سَ",
+"expectedLen": 2,
+"heardLen": 1,
+"rules": [
+"IDGHAM_KAMEL",
+"DELETE_FIRST_ILTIQAA_SAKENAYN",
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "85:1",
+"heard": "وَسسَمَااااءِذَااتِلبُرُۥۥۥۥجڇ",
+"errors": []
+},
+{
+"ayah": "85:1",
+"heard": "وَسسَمَااااءِذَااااتِلبُرُۥۥۥۥجڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+15,
+17
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "85:1",
+"heard": "وَسسَمَااااءِذَااتِلبُرُۥۥۥۥج",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+28,
+30
+],
+"expected": "جڇ",
+"heard": "ج",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "85:1",
+"heard": "وَسسَمُااااءِذَااتِلبُرُۥۥۥۥجڇ",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+5,
+7
+],
+"expected": "مَ",
+"heard": "مُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "85:1",
+"heard": "وَسسَمَااااءِذَااتِلبُرُۥۥۥۥ",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+28,
+30
+],
+"expected": "جڇ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "85:1",
+"heard": "وَسسَمَااااءِذَااتِزِلبُرُۥۥۥۥجڇ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+19,
+19
+],
+"expected": "",
+"heard": "زِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "85:1",
+"heard": "وَمسَمَااااءِذَااتِلبُرُۥۥۥۥجڇ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+2,
+2
+],
+"expected": "",
+"heard": "م",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+2,
+5
+],
+"expected": "سسَ",
+"heard": "سَ",
+"expectedLen": 2,
+"heardLen": 1,
+"rules": [
+"IDGHAM_KAMEL",
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "85:7",
+"heard": "وَهُمعَلَاامَاايَفعَلُۥۥنَبِلمُءمِنِۦۦنَشُهُۥۥۥۥدڇ",
+"errors": []
+},
+{
+"ayah": "85:7",
+"heard": "وَهُمعَلَاامَاايَفعَلُۥۥۥۥنَبِلمُءمِنِۦۦنَشُهُۥۥۥۥدڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+22,
+24
+],
+"expected": "ۥۥ",
+"heard": "ۥۥۥۥ",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "85:7",
+"heard": "وَهُمعَلَاامَاايَفعَلُۥۥنَبِلمُءمِنِۦۦنَشُهُۥۥۥۥد",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+48,
+50
+],
+"expected": "دڇ",
+"heard": "د",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "85:7",
+"heard": "وَهُمعَلَاامَاايَفعَلُۥۥنَبِلمُءمَنِۦۦنَشُهُۥۥۥۥدڇ",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+32,
+34
+],
+"expected": "مِ",
+"heard": "مَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "85:7",
+"heard": "وَهُمعَلَاامَاايَفعَۥۥنَبِلمُءمِنِۦۦنَشُهُۥۥۥۥدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+20,
+22
+],
+"expected": "لُ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "85:7",
+"heard": "وَهُمعَلَاامَاايَفعَلُۥۥنَبِلمُءمِنِۦۦنَشُهُذِۥۥۥۥدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+44,
+44
+],
+"expected": "",
+"heard": "ذِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "85:7",
+"heard": "وَهُمعَلَاامَاايَفعَلُۥۥنَبِلمُهمِنِۦۦنَشُهُۥۥۥۥدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+31,
+32
+],
+"expected": "ء",
+"heard": "ه",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "85:17",
+"heard": "هَلءَتَااكَحَدِۦۦثُلجُنُۥۥدڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+24,
+28
+],
+"expected": "ۥۥۥۥ",
+"heard": "ۥۥ",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "85:17",
+"heard": "هَلءَتَااكَحَدِۦۦثُلجُنُۥۥۥۥۥۥدڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+24,
+28
+],
+"expected": "ۥۥۥۥ",
+"heard": "ۥۥۥۥۥۥ",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "85:17",
+"heard": "هَلءَتَااكَحَدِۦۦثُلجُنُۥۥۥۥد",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+28,
+30
+],
+"expected": "دڇ",
+"heard": "د",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "85:17",
+"heard": "هَلءَتَااكَحَدَۦۦثُلجُنُۥۥۥۥدڇ",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+13,
+15
+],
+"expected": "دِ",
+"heard": "دَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "85:17",
+"heard": "هَلءَتَااكَحَدِۦۦلجُنُۥۥۥۥدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+17,
+19
+],
+"expected": "ثُ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "85:17",
+"heard": "هَلءَتَااكَحَدِۦۦثُلجُوَنُۥۥۥۥدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+22,
+22
+],
+"expected": "",
+"heard": "وَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "85:17",
+"heard": "هَلءَتَااكَحَدِۦۦثُلجُذُۥۥۥۥدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+22,
+24
+],
+"expected": "نُ",
+"heard": "ذُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "86:13",
+"heard": "ءِننننَهُۥۥلَقَولُںںفَصل",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+18,
+21
+],
+"expected": "ںںں",
+"heard": "ںں",
+"expectedLen": 2,
+"heardLen": 1.5,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "86:13",
+"heard": "ءِننننَهُۥۥلَقَولُںںںںںفَصل",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+18,
+21
+],
+"expected": "ںںں",
+"heard": "ںںںںں",
+"expectedLen": 2,
+"heardLen": 3.0,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "86:13",
+"heard": "ءِننننَهُۥۥلَقَولُنفَصل",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+18,
+21
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "86:13",
+"heard": "ءِننننَهَۥۥلَقَولُںںںفَصل",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+7,
+9
+],
+"expected": "هُ",
+"heard": "هَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "86:13",
+"heard": "ننننَهُۥۥلَقَولُںںںفَصل",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+0,
+2
+],
+"expected": "ءِ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "86:13",
+"heard": "ءِننننَهُۥۥظُلَقَولُںںںفَصل",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+11,
+11
+],
+"expected": "",
+"heard": "ظُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "86:13",
+"heard": "ءِننننَهُمۥلَقَولُںںںفَصل",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+9,
+9
+],
+"expected": "",
+"heard": "م",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+9,
+11
+],
+"expected": "ۥۥ",
+"heard": "ۥ",
+"expectedLen": 2,
+"heardLen": 1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "86:8",
+"heard": "ءِننننَهُۥۥعَلَاارَجڇعِهِۦۦلَقَاادِر",
+"errors": []
+},
+{
+"ayah": "86:8",
+"heard": "ءِننننَهُۥۥعَلَاارَجڇعِهِۦۦۦۦلَقَاادِر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+25,
+27
+],
+"expected": "ۦۦ",
+"heard": "ۦۦۦۦ",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "86:8",
+"heard": "ءِننننَهُۥۥعَلَاارَجعِهِۦۦلَقَاادِر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+19,
+21
+],
+"expected": "جڇ",
+"heard": "ج",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "86:8",
+"heard": "ءِننننَهُۥۥعَلَاارَجڇعِهُۦۦلَقَاادِر",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+23,
+25
+],
+"expected": "هِ",
+"heard": "هُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "86:8",
+"heard": "ءِننننَهُۥۥعَلَاارَجڇعِهِلَقَاادِر",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+25,
+27
+],
+"expected": "ۦۦ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "86:8",
+"heard": "ءِننننَذَهُۥۥعَلَاارَجڇعِهِۦۦلَقَاادِر",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+7,
+7
+],
+"expected": "",
+"heard": "ذَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "86:8",
+"heard": "ءِننننَهُۥۥعَلَااظَجڇعِهِۦۦلَقَاادِر",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+17,
+19
+],
+"expected": "رَ",
+"heard": "ظَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "86:4",
+"heard": "ءِںںںكُللُنَفسِللَممممَااعَلَيهَااحَاافِظ",
+"errors": []
+},
+{
+"ayah": "86:4",
+"heard": "ءِںںںكُللُنَفسِللَممممَااااعَلَيهَااحَاافِظ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+23,
+25
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "86:4",
+"heard": "ءِنكُللُنَفسِللَممممَااعَلَيهَااحَاافِظ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+2,
+5
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "86:4",
+"heard": "ءِںںںكُللُنَفسِللُممممَااعَلَيهَااحَاافِظ",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+15,
+18
+],
+"expected": "للَ",
+"heard": "للُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "86:4",
+"heard": "ءِںںںكُللُنَفسِللَممممَااعَلَيهَاااافِظ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+32,
+34
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+},
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+34,
+36
+],
+"expected": "حَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+36,
+38
+],
+"expected": "اا",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "86:4",
+"heard": "ظِءِںںںكُللُنَفسِللَممممَااعَلَيهَااحَاافِظ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+0,
+0
+],
+"expected": "",
+"heard": "ظِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "86:4",
+"heard": "ءِںںںكُللُنَفسِللَممممَااعَوَيهَااحَاافِظ",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+27,
+29
+],
+"expected": "لَ",
+"heard": "وَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "87:3",
+"heard": "وَللَذِۦۦقَددَرَفَهَدَاا",
+"errors": []
+},
+{
+"ayah": "87:3",
+"heard": "وَللَذِۦۦۦۦقَددَرَفَهَدَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+7,
+9
+],
+"expected": "ۦۦ",
+"heard": "ۦۦۦۦ",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "87:3",
+"heard": "وَللَذِۦۦقَددَرَفَهُدَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+18,
+20
+],
+"expected": "هَ",
+"heard": "هُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "87:3",
+"heard": "وَللَذِۦۦقَددَفَهَدَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+14,
+16
+],
+"expected": "رَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "87:3",
+"heard": "وَللَذِۦۦقَددَرَفَهَدَسَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+22,
+22
+],
+"expected": "",
+"heard": "سَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "87:3",
+"heard": "وَللَذِۦۦقَددَطَفَهَدَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+14,
+16
+],
+"expected": "رَ",
+"heard": "طَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "87:4",
+"heard": "وَللَذِۦۦۦۦءَخرَجَلمَرعَاا",
+"errors": []
+},
+{
+"ayah": "87:4",
+"heard": "وَللَذِۦۦۦۦءَخرَجَلمَرعَاااا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+24,
+26
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "87:4",
+"heard": "وَللُذِۦۦۦۦءَخرَجَلمَرعَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+2,
+5
+],
+"expected": "للَ",
+"heard": "للُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE"
+]
+},
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+2,
+5
+],
+"expected": "للَ",
+"heard": "للُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "87:4",
+"heard": "وَللَۦۦۦۦءَخرَجَلمَرعَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+5,
+7
+],
+"expected": "ذِ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "87:4",
+"heard": "وَللَبَذِۦۦۦۦءَخرَجَلمَرعَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+5,
+5
+],
+"expected": "",
+"heard": "بَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "87:4",
+"heard": "وَللَذِۦۦۦۦءَخرَجَلطَرعَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+19,
+21
+],
+"expected": "مَ",
+"heard": "طَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "87:13",
+"heard": "ثُممممَلَاايَمُۥۥتُفِۦۦهَااوَلَاايَحيَاا",
+"errors": []
+},
+{
+"ayah": "87:13",
+"heard": "ثُممممَلَاايَمُۥۥتُفِۦۦهَااوَلَاايَحيَاااا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+38,
+40
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "87:13",
+"heard": "ثُممممَلِاايَمُۥۥتُفِۦۦهَااوَلَاايَحيَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+7,
+9
+],
+"expected": "لَ",
+"heard": "لِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "87:13",
+"heard": "ثُممممَلَاايَمُۥۥتُفِۦۦهَوَلَاايَحيَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+25,
+27
+],
+"expected": "اا",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "87:13",
+"heard": "ثُممممَلَااغِيَمُۥۥتُفِۦۦهَااوَلَاايَحيَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+11,
+11
+],
+"expected": "",
+"heard": "غِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "87:13",
+"heard": "ثُممممَلَاابَمُۥۥتُفِۦۦهَااوَلَاايَحيَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+11,
+13
+],
+"expected": "يَ",
+"heard": "بَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "88:1",
+"heard": "هَلءَتَااكَحَدِۦۦثُلغَااشِيَه",
+"errors": []
+},
+{
+"ayah": "88:1",
+"heard": "هَلءَتَااكَحَدِۦۦثُلغَااااشِيَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+22,
+24
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "88:1",
+"heard": "هَلءُتَااكَحَدِۦۦثُلغَااشِيَه",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+3,
+5
+],
+"expected": "ءَ",
+"heard": "ءُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "88:1",
+"heard": "هَلءَتَااكَحَدِۦۦثُلغَاايَه",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+24,
+26
+],
+"expected": "شِ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "88:1",
+"heard": "هَلءَتَااكَيَحَدِۦۦثُلغَااشِيَه",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+11,
+11
+],
+"expected": "",
+"heard": "يَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "88:1",
+"heard": "رَلءَتَااكَحَدِۦۦثُلغَااشِيَه",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "هَ",
+"heard": "رَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "88:26",
+"heard": "ثُممممَءِننننَعَلَينَااحِسَاابَهُم",
+"errors": []
+},
+{
+"ayah": "88:26",
+"heard": "ثُممممَءِننننَعَلَينَااااحِسَاابَهُم",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+21,
+23
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "88:26",
+"heard": "ثُممممَءِننننَعُلَينَااحِسَاابَهُم",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+14,
+16
+],
+"expected": "عَ",
+"heard": "عُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "88:26",
+"heard": "ثُممممَءِننننَعَلَينَااحِسَااهُم",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+29,
+31
+],
+"expected": "بَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "88:26",
+"heard": "ثُممممَءِننننَعَلَينَااسُحِسَاابَهُم",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+23,
+23
+],
+"expected": "",
+"heard": "سُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "88:26",
+"heard": "ثُممممَءِننننَعَلَينَضاحِسَاابَهُم",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+21,
+21
+],
+"expected": "",
+"heard": "ض",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+21,
+23
+],
+"expected": "اا",
+"heard": "ا",
+"expectedLen": 2,
+"heardLen": 1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "88:24",
+"heard": "فَيُعَذذِبُهُللَااهُلعَذَاابَلءَكبَر",
+"errors": []
+},
+{
+"ayah": "88:24",
+"heard": "فَيُعَذذِبُهُللَااااهُلعَذَاابَلءَكبَر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+16,
+18
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "88:24",
+"heard": "فِيُعَذذِبُهُللَااهُلعَذَاابَلءَكبَر",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "فَ",
+"heard": "فِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "88:24",
+"heard": "فَيُعَذذِبُهُللَااهُلعَذَاابَءَكبَر",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+29,
+30
+],
+"expected": "ل",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "88:24",
+"heard": "فَيُعَذذِبُهُللَااهُلعَذَاابَلءَكبَيِر",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+35,
+35
+],
+"expected": "",
+"heard": "يِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "88:24",
+"heard": "فَيُعَذذِبُهُللَااهُلعَذَاايَلءَكبَر",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+27,
+29
+],
+"expected": "بَ",
+"heard": "يَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "89:30",
+"heard": "وَدڇخُلِۦۦجَننننَتِۦۦ",
+"errors": []
+},
+{
+"ayah": "89:30",
+"heard": "وَدڇخُلِۦۦۦۦجَننننَتِۦۦ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+8,
+10
+],
+"expected": "ۦۦ",
+"heard": "ۦۦۦۦ",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "89:30",
+"heard": "وَدخُلِۦۦجَننننَتِۦۦ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+2,
+4
+],
+"expected": "دڇ",
+"heard": "د",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH",
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "89:30",
+"heard": "وَدڇخُلِۦۦجَننننُتِۦۦ",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+12,
+17
+],
+"expected": "ننننَ",
+"heard": "ننننُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "89:30",
+"heard": "وَدڇخُلِۦۦجَننننَتِ",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+19,
+21
+],
+"expected": "ۦۦ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "89:30",
+"heard": "وَدڇخُلِۦۦجَننننَتِبُۦۦ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+19,
+19
+],
+"expected": "",
+"heard": "بُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "89:30",
+"heard": "وَدڇقُلِۦۦجَننننَتِۦۦ",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+4,
+6
+],
+"expected": "خُ",
+"heard": "قُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "89:29",
+"heard": "فَدڇخُلِۦۦفِۦۦعِبَاادِۦۦ",
+"errors": []
+},
+{
+"ayah": "89:29",
+"heard": "فَدڇخُلِۦۦۦۦفِۦۦعِبَاادِۦۦ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+8,
+10
+],
+"expected": "ۦۦ",
+"heard": "ۦۦۦۦ",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "89:29",
+"heard": "فَدخُلِۦۦفِۦۦعِبَاادِۦۦ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+2,
+4
+],
+"expected": "دڇ",
+"heard": "د",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH",
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "89:29",
+"heard": "فَدڇخُلِۦۦفِۦۦعِبَاادَۦۦ",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+20,
+22
+],
+"expected": "دِ",
+"heard": "دَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "89:29",
+"heard": "فَدڇلِۦۦفِۦۦعِبَاادِۦۦ",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+4,
+6
+],
+"expected": "خُ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "89:29",
+"heard": "فَدڇظِخُلِۦۦفِۦۦعِبَاادِۦۦ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+4,
+4
+],
+"expected": "",
+"heard": "ظِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "89:29",
+"heard": "فَدڇخُلِۦۦفِۦۦعِبَاادِجۦ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+22,
+22
+],
+"expected": "",
+"heard": "ج",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+22,
+24
+],
+"expected": "ۦۦ",
+"heard": "ۦ",
+"expectedLen": 2,
+"heardLen": 1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "89:17",
+"heard": "كَللَاابَللَااتُكرِمُۥۥنَليَتِۦۦۦۦم",
+"errors": []
+},
+{
+"ayah": "89:17",
+"heard": "كَللَاااابَللَااتُكرِمُۥۥنَليَتِۦۦۦۦم",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+5,
+7
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "89:17",
+"heard": "كَللَاابَللَااتُكرُمُۥۥنَليَتِۦۦۦۦم",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+17,
+19
+],
+"expected": "رِ",
+"heard": "رُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "89:17",
+"heard": "كَللَااللَااتُكرِمُۥۥنَليَتِۦۦۦۦم",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+7,
+9
+],
+"expected": "بَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "89:17",
+"heard": "كَذَللَاابَللَااتُكرِمُۥۥنَليَتِۦۦۦۦم",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+2,
+2
+],
+"expected": "",
+"heard": "ذَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "89:17",
+"heard": "كَللَاابَللَااتُكتِمُۥۥنَليَتِۦۦۦۦم",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+17,
+19
+],
+"expected": "رِ",
+"heard": "تِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "90:4",
+"heard": "لَقَدڇخَلَقڇنَلءِںںںسَاانَفِۦۦكَبَدڇ",
+"errors": []
+},
+{
+"ayah": "90:4",
+"heard": "لَقَدڇخَلَقڇنَلءِںںںسَاانَفِۦۦۦۦكَبَدڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+28,
+30
+],
+"expected": "ۦۦ",
+"heard": "ۦۦۦۦ",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "90:4",
+"heard": "لَقَدخَلَقڇنَلءِںںںسَاانَفِۦۦكَبَدڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+4,
+6
+],
+"expected": "دڇ",
+"heard": "د",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "90:4",
+"heard": "لَقَدڇخَلَقڇنَلءِنسَاانَفِۦۦكَبَدڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+17,
+20
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "90:4",
+"heard": "لُقَدڇخَلَقڇنَلءِںںںسَاانَفِۦۦكَبَدڇ",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "لَ",
+"heard": "لُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "90:4",
+"heard": "لَقَدڇخَلَقڇنَلءِںںںسَاانَفِكَبَدڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+28,
+30
+],
+"expected": "ۦۦ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "90:4",
+"heard": "لَقَدڇخَلَقڇنَلءِںںںقِسَاانَفِۦۦكَبَدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+20,
+20
+],
+"expected": "",
+"heard": "قِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "90:4",
+"heard": "لَقَدڇخَلَقڇنَلءِںںںسَاانَفِۦۦكَدَدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+32,
+34
+],
+"expected": "بَ",
+"heard": "دَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "90:17",
+"heard": "ثُممممَكَاانَمِنَللَذِۦۦنَءَاامَنُۥۥوَتَوَااصَوبِصصَبڇرِوَتَوَااصَوبِلمَرحَمَه",
+"errors": []
+},
+{
+"ayah": "90:17",
+"heard": "ثُممممَكَاانَمِنَللَذِۦۦنَءَاامَنُۥۥوَتَوَااصَوبِصصَبڇرِوَتَوَااااصَوبِلمَرحَمَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+62,
+64
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "90:17",
+"heard": "ثُممممَكَاانَمِنَللَذِۦۦنَءَاامَنُۥۥوَتَوَااصَوبِصصَبرِوَتَوَااصَوبِلمَرحَمَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+52,
+54
+],
+"expected": "بڇ",
+"heard": "ب",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "90:17",
+"heard": "ثُممممَكَاانَمِنَللَذِۦۦنِءَاامَنُۥۥوَتَوَااصَوبِصصَبڇرِوَتَوَااصَوبِلمَرحَمَه",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+24,
+26
+],
+"expected": "نَ",
+"heard": "نِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "90:17",
+"heard": "ثُممممَكَاانَمِنَللَذِۦۦنَءَاامَنُۥۥوَتَوَااصَوبِصصَبڇرِوَتَوَااصَولمَرحَمَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+67,
+69
+],
+"expected": "بِ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"SKOON_MOSTADEER_DELETE"
+]
+}
+]
+},
+{
+"ayah": "90:17",
+"heard": "ثُممممَكَاانَمِنَللَذِۦۦنَءَاامَنُۥۥوَتَوَااصَوبِصصَبڇرِوَتَوَااصَوبِلوُمَرحَمَه",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+70,
+70
+],
+"expected": "",
+"heard": "وُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "90:17",
+"heard": "ثُممممَكَاانَمِنَللَذِۦۦنَءَاامَنُۥۥوَتَوَااصَوبِصصَبڇرِوَتَوَااصَوذِلمَرحَمَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+67,
+69
+],
+"expected": "بِ",
+"heard": "ذِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"SKOON_MOSTADEER_DELETE"
+]
+}
+]
+},
+{
+"ayah": "90:15",
+"heard": "يَتِۦۦمَںںںذَاامَقڇرَبَه",
+"errors": []
+},
+{
+"ayah": "90:15",
+"heard": "يَتِۦۦمَںںںذَاااامَقڇرَبَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+13,
+15
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "90:15",
+"heard": "يَتِۦۦمَںںںذَاامَقرَبَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+17,
+19
+],
+"expected": "قڇ",
+"heard": "ق",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "90:15",
+"heard": "يَتِۦۦمَنذَاامَقڇرَبَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+8,
+11
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "90:15",
+"heard": "يَتِۦۦمَںںںذَاامِقڇرَبَه",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+15,
+17
+],
+"expected": "مَ",
+"heard": "مِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "90:15",
+"heard": "يَتِۦۦمَںںںذَاامَرَبَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+17,
+19
+],
+"expected": "قڇ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "90:15",
+"heard": "يَتِۦۦيُمَںںںذَاامَقڇرَبَه",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+6,
+6
+],
+"expected": "",
+"heard": "يُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "90:15",
+"heard": "يَتِضۦمَںںںذَاامَقڇرَبَه",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+4,
+4
+],
+"expected": "",
+"heard": "ض",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+4,
+6
+],
+"expected": "ۦۦ",
+"heard": "ۦ",
+"expectedLen": 2,
+"heardLen": 1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "91:2",
+"heard": "وَلقَمَرِءِذَااتَلَااهَاا",
+"errors": []
+},
+{
+"ayah": "91:2",
+"heard": "وَلقَمَرِءِذَااتَلَااااهَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+19,
+21
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "91:2",
+"heard": "وَلقُمَرِءِذَااتَلَااهَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+3,
+5
+],
+"expected": "قَ",
+"heard": "قُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "91:2",
+"heard": "وَلقَمَرِءِااتَلَااهَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+11,
+13
+],
+"expected": "ذَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "91:2",
+"heard": "وَدِلقَمَرِءِذَااتَلَااهَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+2,
+2
+],
+"expected": "",
+"heard": "دِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "91:2",
+"heard": "وَلقَمَوِءِذَااتَلَااهَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+7,
+9
+],
+"expected": "رِ",
+"heard": "وِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "91:7",
+"heard": "وَنَفسِوووَمَااسَووَااهَاا",
+"errors": []
+},
+{
+"ayah": "91:7",
+"heard": "وَنَفسِوووَمَااااسَووَااهَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+13,
+15
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "91:7",
+"heard": "وَنَفسُوووَمَااسَووَااهَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+5,
+7
+],
+"expected": "سِ",
+"heard": "سُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "91:7",
+"heard": "وَنَسِوووَمَااسَووَااهَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+4,
+5
+],
+"expected": "ف",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "91:7",
+"heard": "وَنَفسِحُوووَمَااسَووَااهَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+7,
+7
+],
+"expected": "",
+"heard": "حُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "91:7",
+"heard": "وَنَفنِوووَمَااسَووَااهَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+5,
+7
+],
+"expected": "سِ",
+"heard": "نِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "91:8",
+"heard": "فَءَلهَمَهَاافُجُۥۥرَهَااوَتَقڇوَااهَاا",
+"errors": []
+},
+{
+"ayah": "91:8",
+"heard": "فَءَلهَمَهَاااافُجُۥۥرَهَااوَتَقڇوَااهَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+11,
+13
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "91:8",
+"heard": "فَءَلهَمَهَاافُجُۥۥرَهَااوَتَقوَااهَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+29,
+31
+],
+"expected": "قڇ",
+"heard": "ق",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "91:8",
+"heard": "فَءَلهَمَهَاافُجِۥۥرَهَااوَتَقڇوَااهَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+15,
+17
+],
+"expected": "جُ",
+"heard": "جِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "91:8",
+"heard": "فَءَلهَمَاافُجُۥۥرَهَااوَتَقڇوَااهَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+9,
+11
+],
+"expected": "هَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "91:8",
+"heard": "فَءَلهَمَهَااخِفُجُۥۥرَهَااوَتَقڇوَااهَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+13,
+13
+],
+"expected": "",
+"heard": "خِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "91:8",
+"heard": "فَءَلهَمَهَاافُجُۥۥرَهَااعَتَقڇوَااهَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+25,
+27
+],
+"expected": "وَ",
+"heard": "عَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "92:13",
+"heard": "وَءِننننَلَنَاالَلءَااخِرَتَوَلءُۥۥلَاا",
+"errors": []
+},
+{
+"ayah": "92:13",
+"heard": "وَءِننننَلَنَاالَلءَااااخِرَتَوَلءُۥۥلَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+20,
+22
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "92:13",
+"heard": "وَءِننننَلَنَاالِلءَااخِرَتَوَلءُۥۥلَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+15,
+17
+],
+"expected": "لَ",
+"heard": "لِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "92:13",
+"heard": "وَءِلَنَاالَلءَااخِرَتَوَلءُۥۥلَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+4,
+9
+],
+"expected": "ننننَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"MOSHADAD_NOON"
+]
+}
+]
+},
+{
+"ayah": "92:13",
+"heard": "وَءِننننَلَنَاالَلءَااخِبُرَتَوَلءُۥۥلَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+24,
+24
+],
+"expected": "",
+"heard": "بُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "92:13",
+"heard": "وَءِننننَلَنَاالَلءَااخِرَتَوَلءُۥۥطَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+35,
+37
+],
+"expected": "لَ",
+"heard": "طَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "92:11",
+"heard": "وَمَاايُغنِۦۦعَنهُمَاالُهُۥۥءِذَااتَرَددَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+26,
+30
+],
+"expected": "ۥۥۥۥ",
+"heard": "ۥۥ",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"MONFASEL_MADD"
+]
+}
+]
+},
+{
+"ayah": "92:11",
+"heard": "وَمَاايُغنِۦۦعَنهُمَاالُهُۥۥۥۥۥۥءِذَااتَرَددَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+26,
+30
+],
+"expected": "ۥۥۥۥ",
+"heard": "ۥۥۥۥۥۥ",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"MONFASEL_MADD"
+]
+}
+]
+},
+{
+"ayah": "92:11",
+"heard": "وَمَاايُغنِۦۦعَنهُمَاالُهُۥۥۥۥءِذَااتُرَددَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+36,
+38
+],
+"expected": "تَ",
+"heard": "تُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "92:11",
+"heard": "وَمَاايُغنِۦۦعَنهُمَااهُۥۥۥۥءِذَااتَرَددَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+22,
+24
+],
+"expected": "لُ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "92:11",
+"heard": "وَمَاايُغنِۦۦعَنهُعِمَاالُهُۥۥۥۥءِذَااتَرَددَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+18,
+18
+],
+"expected": "",
+"heard": "عِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "92:11",
+"heard": "وَمَاايُغنِۦۦعَنعُمَاالُهُۥۥۥۥءِذَااتَرَددَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+16,
+18
+],
+"expected": "هُ",
+"heard": "عُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "92:14",
+"heard": "فَءَںںذَرتُكُمنَاارَںںںتَلَظظَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+4,
+7
+],
+"expected": "ںںں",
+"heard": "ںں",
+"expectedLen": 2,
+"heardLen": 1.5,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "92:14",
+"heard": "فَءَںںںںںذَرتُكُمنَاارَںںںتَلَظظَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+4,
+7
+],
+"expected": "ںںں",
+"heard": "ںںںںں",
+"expectedLen": 2,
+"heardLen": 3.0,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "92:14",
+"heard": "فَءَنذَرتُكُمنَاارَںںںتَلَظظَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+4,
+7
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "92:14",
+"heard": "فَءُںںںذَرتُكُمنَاارَںںںتَلَظظَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+2,
+4
+],
+"expected": "ءَ",
+"heard": "ءُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "92:14",
+"heard": "فَءَںںںرتُكُمنَاارَںںںتَلَظظَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+7,
+9
+],
+"expected": "ذَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "92:14",
+"heard": "فَءَرُںںںذَرتُكُمنَاارَںںںتَلَظظَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+4,
+4
+],
+"expected": "",
+"heard": "رُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "92:14",
+"heard": "فَهَںںںذَرتُكُمنَاارَںںںتَلَظظَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+2,
+4
+],
+"expected": "ءَ",
+"heard": "هَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "93:3",
+"heard": "مَااوَددَعَكَرَببُكَوَمَااقَلَاا",
+"errors": []
+},
+{
+"ayah": "93:3",
+"heard": "مَااوَددَعَكَرَببُكَوَمَااااقَلَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+24,
+26
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "93:3",
+"heard": "مَااوَددَعَكَرَببُكَوَمَااقِلَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+26,
+28
+],
+"expected": "قَ",
+"heard": "قِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "93:3",
+"heard": "مَااوَددَعَكَببُكَوَمَااقَلَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+13,
+15
+],
+"expected": "رَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "93:3",
+"heard": "مَااغِوَددَعَكَرَببُكَوَمَااقَلَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+4,
+4
+],
+"expected": "",
+"heard": "غِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "93:3",
+"heard": "مَااوَددَعَكَرَببُكَظَمَااقَلَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+20,
+22
+],
+"expected": "وَ",
+"heard": "ظَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "93:5",
+"heard": "وَلَسَوفَيُعطِۦۦكَرَببُكَفَتَرضَاا",
+"errors": []
+},
+{
+"ayah": "93:5",
+"heard": "وَلَسَوفَيُعطِۦۦكَرَببُكَفَتَرضَاااا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+32,
+34
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "93:5",
+"heard": "وَلِسَوفَيُعطِۦۦكَرَببُكَفَتَرضَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+2,
+4
+],
+"expected": "لَ",
+"heard": "لِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "93:5",
+"heard": "وَسَوفَيُعطِۦۦكَرَببُكَفَتَرضَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+2,
+4
+],
+"expected": "لَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "93:5",
+"heard": "وَلَسَوفَضَيُعطِۦۦكَرَببُكَفَتَرضَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+9,
+9
+],
+"expected": "",
+"heard": "ضَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "93:5",
+"heard": "وَلَسَوفَيُعطِبۦكَرَببُكَفَتَرضَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+14,
+14
+],
+"expected": "",
+"heard": "ب",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+14,
+16
+],
+"expected": "ۦۦ",
+"heard": "ۦ",
+"expectedLen": 2,
+"heardLen": 1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "93:11",
+"heard": "وَءَممممَاابِنِعمَتِرَببِكَفَحَددِث",
+"errors": []
+},
+{
+"ayah": "93:11",
+"heard": "وَءَممممَاااابِنِعمَتِرَببِكَفَحَددِث",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+9,
+11
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "93:11",
+"heard": "وَءَممممَاابِنِعمَتِرَببِكَفَحَددُث",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+31,
+34
+],
+"expected": "ددِ",
+"heard": "ددُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "93:11",
+"heard": "وَءَاابِنِعمَتِرَببِكَفَحَددِث",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+4,
+9
+],
+"expected": "ممممَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"MOSHADAD_MEEM"
+]
+}
+]
+},
+{
+"ayah": "93:11",
+"heard": "وَءَممممَاابِنِعثُمَتِرَببِكَفَحَددِث",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+16,
+16
+],
+"expected": "",
+"heard": "ثُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "93:11",
+"heard": "وَءَممممَطابِنِعمَتِرَببِكَفَحَددِث",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+9,
+9
+],
+"expected": "",
+"heard": "ط",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+9,
+11
+],
+"expected": "اا",
+"heard": "ا",
+"expectedLen": 2,
+"heardLen": 1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "94:1",
+"heard": "ءَلَمنَشرَحلَكَصَدرَك",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+17,
+19
+],
+"expected": "دڇ",
+"heard": "د",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "94:1",
+"heard": "ءَلَمنَشرَحلَكَصِدڇرَك",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+15,
+17
+],
+"expected": "صَ",
+"heard": "صِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "94:1",
+"heard": "ءَلَمنَشرَحلَكَدڇرَك",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+15,
+17
+],
+"expected": "صَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "94:1",
+"heard": "ءَلَتِمنَشرَحلَكَصَدڇرَك",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+4,
+4
+],
+"expected": "",
+"heard": "تِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "94:1",
+"heard": "ءَلَمنَشرَحلَكَصَدڇذَك",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+19,
+21
+],
+"expected": "رَ",
+"heard": "ذَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "94:3",
+"heard": "ءَللَذِۦۦءَںںںقَضَظَهرَك",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+7,
+11
+],
+"expected": "ۦۦۦۦ",
+"heard": "ۦۦ",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"MONFASEL_MADD"
+]
+}
+]
+},
+{
+"ayah": "94:3",
+"heard": "ءَللَذِۦۦۦۦۦۦءَںںںقَضَظَهرَك",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+7,
+11
+],
+"expected": "ۦۦۦۦ",
+"heard": "ۦۦۦۦۦۦ",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"MONFASEL_MADD"
+]
+}
+]
+},
+{
+"ayah": "94:3",
+"heard": "ءَللَذِۦۦۦۦءَنقَضَظَهرَك",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+13,
+16
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "94:3",
+"heard": "ءَللَذُۦۦۦۦءَںںںقَضَظَهرَك",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+5,
+7
+],
+"expected": "ذِ",
+"heard": "ذُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "94:3",
+"heard": "للَذِۦۦۦۦءَںںںقَضَظَهرَك",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+0,
+2
+],
+"expected": "ءَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"FATH_ALL_HAMZAT_WASL"
+]
+}
+]
+},
+{
+"ayah": "94:3",
+"heard": "ءَللَدُذِۦۦۦۦءَںںںقَضَظَهرَك",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+5,
+5
+],
+"expected": "",
+"heard": "دُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "94:3",
+"heard": "ءَللَذِۦۦۦۦءَںںںقَضَظَهزَك",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+23,
+25
+],
+"expected": "رَ",
+"heard": "زَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "94:5",
+"heard": "فَءِننننَمَعَلعُسرِيُسرَاا",
+"errors": []
+},
+{
+"ayah": "94:5",
+"heard": "فَءِننننَمَعَلعُسرِيُسرَاااا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+24,
+26
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "94:5",
+"heard": "فَءِننننَمَعِلعُسرِيُسرَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+11,
+13
+],
+"expected": "عَ",
+"heard": "عِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "94:5",
+"heard": "فَءِننننَمَعَلعُسيُسرَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+17,
+19
+],
+"expected": "رِ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "94:5",
+"heard": "فَءِننننَمَعَلعُسرِيُخُسرَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+21,
+21
+],
+"expected": "",
+"heard": "خُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "94:5",
+"heard": "فَءِننننَمَعَوعُسرِيُسرَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+13,
+14
+],
+"expected": "ل",
+"heard": "و",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "95:1",
+"heard": "وَتتِۦۦنِوَززَيتُۥۥۥۥن",
+"errors": []
+},
+{
+"ayah": "95:1",
+"heard": "وَتتِۦۦۦۦنِوَززَيتُۥۥۥۥن",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+5,
+7
+],
+"expected": "ۦۦ",
+"heard": "ۦۦۦۦ",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "95:1",
+"heard": "وُتتِۦۦنِوَززَيتُۥۥۥۥن",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "وَ",
+"heard": "وُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "95:1",
+"heard": "وَتتِۦۦنِوَززَيتُن",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+17,
+21
+],
+"expected": "ۥۥۥۥ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "95:1",
+"heard": "وَتتِۦۦنِوَززَيذُتُۥۥۥۥن",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+15,
+15
+],
+"expected": "",
+"heard": "ذُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "95:1",
+"heard": "وَلتِۦۦنِوَززَيتُۥۥۥۥن",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+2,
+2
+],
+"expected": "",
+"heard": "ل",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+2,
+5
+],
+"expected": "تتِ",
+"heard": "تِ",
+"expectedLen": 2,
+"heardLen": 1,
+"rules": [
+"IDGHAM_KAMEL",
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "95:3",
+"heard": "وَهَااذَلبَلَدِلءَمِۦۦن",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+20,
+24
+],
+"expected": "ۦۦۦۦ",
+"heard": "ۦۦ",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "95:3",
+"heard": "وَهَااذَلبَلَدِلءَمِۦۦۦۦۦۦن",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+20,
+24
+],
+"expected": "ۦۦۦۦ",
+"heard": "ۦۦۦۦۦۦ",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "95:3",
+"heard": "وَهَااذَلبَلَدِلءَمُۦۦۦۦن",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+18,
+20
+],
+"expected": "مِ",
+"heard": "مُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "95:3",
+"heard": "وَهَااذَلبَلَدِءَمِۦۦۦۦن",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+15,
+16
+],
+"expected": "ل",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "95:3",
+"heard": "وَهَااذَمَلبَلَدِلءَمِۦۦۦۦن",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+8,
+8
+],
+"expected": "",
+"heard": "مَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "95:3",
+"heard": "وَهَااسَلبَلَدِلءَمِۦۦۦۦن",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+6,
+8
+],
+"expected": "ذَ",
+"heard": "سَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "95:8",
+"heard": "ءَلَيسَللَااهُبِءَحكَمِلحَااكِمِۦۦۦۦن",
+"errors": []
+},
+{
+"ayah": "95:8",
+"heard": "ءَلَيسَللَااااهُبِءَحكَمِلحَااكِمِۦۦۦۦن",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+10,
+12
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "95:8",
+"heard": "ءَلَيسَللَااهُبِءَحكَمِلحَااكِمَۦۦۦۦن",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+30,
+32
+],
+"expected": "مِ",
+"heard": "مَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "95:8",
+"heard": "ءَلَيسَللَااهُبِءَحكَمِحَااكِمِۦۦۦۦن",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+23,
+24
+],
+"expected": "ل",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "95:8",
+"heard": "ءَلَيسَللَااهُبِءَحكَتَمِلحَااكِمِۦۦۦۦن",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+21,
+21
+],
+"expected": "",
+"heard": "تَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "95:8",
+"heard": "ثَلَيسَللَااهُبِءَحكَمِلحَااكِمِۦۦۦۦن",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "ءَ",
+"heard": "ثَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "96:9",
+"heard": "ءَرَءَيتَللَذِۦۦيَنهَاا",
+"errors": []
+},
+{
+"ayah": "96:9",
+"heard": "ءَرَءَيتَللَذِۦۦۦۦيَنهَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+14,
+16
+],
+"expected": "ۦۦ",
+"heard": "ۦۦۦۦ",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "96:9",
+"heard": "ءَرِءَيتَللَذِۦۦيَنهَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+2,
+4
+],
+"expected": "رَ",
+"heard": "رِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "96:9",
+"heard": "ءَرَءَيتَللَذِۦۦنهَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+16,
+18
+],
+"expected": "يَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "96:9",
+"heard": "ءَرَءَيتَللَذِۦۦيَنزِهَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+19,
+19
+],
+"expected": "",
+"heard": "زِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "96:9",
+"heard": "ءَرَءَمتَللَذِۦۦيَنهَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+6,
+7
+],
+"expected": "ي",
+"heard": "م",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "96:14",
+"heard": "ءَلَميَعلَ۾۾۾بِءَننننَللَااهَيَرَاا",
+"errors": []
+},
+{
+"ayah": "96:14",
+"heard": "ءَلَميَعلَ۾۾۾بِءَننننَللَااااهَيَرَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+25,
+27
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "96:14",
+"heard": "ءِلَميَعلَ۾۾۾بِءَننننَللَااهَيَرَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "ءَ",
+"heard": "ءِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "96:14",
+"heard": "ءَلَميَع۾۾۾بِءَننننَللَااهَيَرَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+8,
+10
+],
+"expected": "لَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "96:14",
+"heard": "ءَلَميَعرُلَ۾۾۾بِءَننننَللَااهَيَرَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+8,
+8
+],
+"expected": "",
+"heard": "رُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "96:14",
+"heard": "رَلَميَعلَ۾۾۾بِءَننننَللَااهَيَرَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "ءَ",
+"heard": "رَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "96:6",
+"heard": "كَللَااااءِننننَلءِںںںسَاانَلَيَطڇغَاا",
+"errors": []
+},
+{
+"ayah": "96:6",
+"heard": "كَللَااااءِننننَلءِںںںسَاااانَلَيَطڇغَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+24,
+26
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "96:6",
+"heard": "كَللَااااءِننننَلءِںںںسَاانَلَيَطغَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+32,
+34
+],
+"expected": "طڇ",
+"heard": "ط",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "96:6",
+"heard": "كَللَااااءِننننَلءِنسَاانَلَيَطڇغَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+19,
+22
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "96:6",
+"heard": "كَللَااااءِننننَلءِںںںسِاانَلَيَطڇغَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+22,
+24
+],
+"expected": "سَ",
+"heard": "سِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "96:6",
+"heard": "كَللَااااءِننننَلءِسَاانَلَيَطڇغَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+19,
+22
+],
+"expected": "ںںں",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "96:6",
+"heard": "كَزَللَااااءِننننَلءِںںںسَاانَلَيَطڇغَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+2,
+2
+],
+"expected": "",
+"heard": "زَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "96:6",
+"heard": "كَللَااااءِننننَلءِںںںسَاانَخَيَطڇغَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+28,
+30
+],
+"expected": "لَ",
+"heard": "خَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "97:1",
+"heard": "ءِننننَااءَںںںزَلنَااهُفِۦۦلَيلَتِلقَدڇر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+7,
+11
+],
+"expected": "اااا",
+"heard": "اا",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"MONFASEL_MADD"
+]
+}
+]
+},
+{
+"ayah": "97:1",
+"heard": "ءِننننَااااااءَںںںزَلنَااهُفِۦۦلَيلَتِلقَدڇر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+7,
+11
+],
+"expected": "اااا",
+"heard": "اااااا",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"MONFASEL_MADD"
+]
+}
+]
+},
+{
+"ayah": "97:1",
+"heard": "ءِننننَااااءَںںںزَلنَااهُفِۦۦلَيلَتِلقَدر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+39,
+41
+],
+"expected": "دڇ",
+"heard": "د",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "97:1",
+"heard": "ءِننننَااااءَنزَلنَااهُفِۦۦلَيلَتِلقَدڇر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+13,
+16
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "97:1",
+"heard": "ءِننننَااااءَںںںزَلنَااهُفِۦۦلِيلَتِلقَدڇر",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+29,
+31
+],
+"expected": "لَ",
+"heard": "لِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "97:1",
+"heard": "ءِننننَااااءَںںںزَلنَااهُفِۦۦلَيلَتِقَدڇر",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+36,
+37
+],
+"expected": "ل",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "97:1",
+"heard": "ءِننننَااااءَںںںزَذِلنَااهُفِۦۦلَيلَتِلقَدڇر",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+18,
+18
+],
+"expected": "",
+"heard": "ذِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "97:1",
+"heard": "ثِننننَااااءَںںںزَلنَااهُفِۦۦلَيلَتِلقَدڇر",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "ءِ",
+"heard": "ثِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "97:3",
+"heard": "لَيلَتُلقَدرِخَيرُممممِنءَلفِشَهر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+10,
+12
+],
+"expected": "دڇ",
+"heard": "د",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "97:3",
+"heard": "لَيلَتُلقَدڇرَخَيرُممممِنءَلفِشَهر",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+12,
+14
+],
+"expected": "رِ",
+"heard": "رَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "97:3",
+"heard": "لَيلَتُقَدڇرِخَيرُممممِنءَلفِشَهر",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+7,
+8
+],
+"expected": "ل",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "97:3",
+"heard": "لَيلَتُلقَدڇرِخَيرُممممِفَنءَلفِشَهر",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+24,
+24
+],
+"expected": "",
+"heard": "فَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "97:3",
+"heard": "لَيلَتُلقَدڇرِخَيرُممممِبءَلفِشَهر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+24,
+25
+],
+"expected": "ن",
+"heard": "ب",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IZHAR_NOON"
+]
+}
+]
+},
+{
+"ayah": "97:2",
+"heard": "وَمَااااءَدڇرَااكَمَاالَيلَتُلقَدڇر",
+"errors": []
+},
+{
+"ayah": "97:2",
+"heard": "وَمَااااءَدڇرَااااكَمَاالَيلَتُلقَدڇر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+14,
+16
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "97:2",
+"heard": "وَمَااااءَدرَااكَمَاالَيلَتُلقَدڇر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+10,
+12
+],
+"expected": "دڇ",
+"heard": "د",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "97:2",
+"heard": "وَمَااااءَدڇرَااكُمَاالَيلَتُلقَدڇر",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+16,
+18
+],
+"expected": "كَ",
+"heard": "كُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "97:2",
+"heard": "وَمَءَدڇرَااكَمَاالَيلَتُلقَدڇر",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+4,
+8
+],
+"expected": "اااا",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"MONFASEL_MADD"
+]
+}
+]
+},
+{
+"ayah": "97:2",
+"heard": "وَمَااااءَدڇرَااكَمَاالَيلَتُلقَهَدڇر",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+32,
+32
+],
+"expected": "",
+"heard": "هَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "97:2",
+"heard": "وَمَااااءَدڇرَااكَمَاالَيهَتُلقَدڇر",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+25,
+27
+],
+"expected": "لَ",
+"heard": "هَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "98:6",
+"heard": "ءِننننَللَذِۦۦنَكَفَرُۥۥمِنءَهلِلكِتَاابِوَلمُشرِكِۦۦنَفِۦۦنَاارِجَهَننننَمَخَاالِدِۦۦنَفِۦۦهَااااءُلَااااءِكَهُمشَررُلبَرِييَه",
+"errors": []
+},
+{
+"ayah": "98:6",
+"heard": "ءِننننَللَذِۦۦنَكَفَرُۥۥمِنءَهلِلكِتَاااابِوَلمُشرِكِۦۦنَفِۦۦنَاارِجَهَننننَمَخَاالِدِۦۦنَفِۦۦهَااااءُلَااااءِكَهُمشَررُلبَرِييَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+37,
+39
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "98:6",
+"heard": "ءِننننَللَذِۦۦنَكَفَرُۥۥمِنءَهلِلكِتَاابِوَلمُشرِكِۦۦنُفِۦۦنَاارِجَهَننننَمَخَاالِدِۦۦنَفِۦۦهَااااءُلَااااءِكَهُمشَررُلبَرِييَه",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+53,
+55
+],
+"expected": "نَ",
+"heard": "نُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "98:6",
+"heard": "ءِننننَذِۦۦنَكَفَرُۥۥمِنءَهلِلكِتَاابِوَلمُشرِكِۦۦنَفِۦۦنَاارِجَهَننننَمَخَاالِدِۦۦنَفِۦۦهَااااءُلَااااءِكَهُمشَررُلبَرِييَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+7,
+10
+],
+"expected": "للَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"TASHDEED",
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "98:6",
+"heard": "ءِننننَللَذِۦۦنَكَفَرُۥۥمِنءَهلِلكِتَاابِوَلمُشرِكِۦۦنَفِۦۦنَاارِجَهَننننَمَخَاالِدِۦۦنَفِۦۦهَااااءُلَااااءِكَيِهُمشَررُلبَرِييَه",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+110,
+110
+],
+"expected": "",
+"heard": "يِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "98:6",
+"heard": "ءِننننَللَذِۦۦنَكَفَرُۥۥمِنءَهلِلكِتَاابِوَلمُشرِكِۦۦنَفِۦۦنَاارِجَهَننننَمَخَاالِدِۦۦنَفِۦۦهَااااءُلَااااءِكَهُمشَررُلعَرِييَه",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+119,
+121
+],
+"expected": "بَ",
+"heard": "عَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "98:8",
+"heard": "جَزَااااءُهُمعِںںںدَرَببِهِمجَننننَااتُعَدڇنِںںںتَجڇرِۦۦمِںںںتَحتِهَلءَنهَاارُخَاالِدِۦۦنَفِۦۦهَااءَبَدَررَضِيَللَااهُعَنهُموَرَضُۥۥعَنهُذَاالِكَلِمَنخَشِيَرَببَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+96,
+100
+],
+"expected": "اااا",
+"heard": "اا",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"MONFASEL_MADD"
+]
+}
+]
+},
+{
+"ayah": "98:8",
+"heard": "جَزَااااءُهُمعِںںںدَرَببِهِمجَننننَااتُعَدڇنِںںںتَجڇرِۦۦمِںںںتَحتِهَلءَنهَاارُخَاالِدِۦۦنَفِۦۦهَااااااءَبَدَررَضِيَللَااهُعَنهُموَرَضُۥۥعَنهُذَاالِكَلِمَنخَشِيَرَببَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+96,
+100
+],
+"expected": "اااا",
+"heard": "اااااا",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"MONFASEL_MADD"
+]
+}
+]
+},
+{
+"ayah": "98:8",
+"heard": "جَزَااااءُهُمعِںںںدَرَببِهِمجَننننَااتُعَدنِںںںتَجڇرِۦۦمِںںںتَحتِهَلءَنهَاارُخَاالِدِۦۦنَفِۦۦهَااااءَبَدَررَضِيَللَااهُعَنهُموَرَضُۥۥعَنهُذَاالِكَلِمَنخَشِيَرَببَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+41,
+43
+],
+"expected": "دڇ",
+"heard": "د",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "98:8",
+"heard": "جَزَااااءُهُمعِندَرَببِهِمجَننننَااتُعَدڇنِںںںتَجڇرِۦۦمِںںںتَحتِهَلءَنهَاارُخَاالِدِۦۦنَفِۦۦهَااااءَبَدَررَضِيَللَااهُعَنهُموَرَضُۥۥعَنهُذَاالِكَلِمَنخَشِيَرَببَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+15,
+18
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "98:8",
+"heard": "جَزَااااءُهُمعِںںںدَرَببِهِمجَننننَااتُعَدڇنِںںںتَجڇرِۦۦمِںںںتَحتِهَلءَنهَاارُخَاالِدِۦۦنَفَۦۦهَااااءَبَدَررَضِيَللَااهُعَنهُموَرَضُۥۥعَنهُذَاالِكَلِمَنخَشِيَرَببَه",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+90,
+92
+],
+"expected": "فِ",
+"heard": "فَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "98:8",
+"heard": "جَزَااااءُهُمعِںںںدَرَببِهِمجَننننَااتُعَدڇنِںںںتَجڇرِۦۦمِںںںتَحتِهَلءَنهَاارُخَاالِدِۦۦنَفِۦۦهَااااءَبَدَررَضِيَللَااهُعَنهُموَرَضُۥۥعَنهُاالِكَلِمَنخَشِيَرَببَه",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+139,
+141
+],
+"expected": "ذَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "98:8",
+"heard": "جَزَااااءُهُمعِںںںدَرَببِهِمجَننننَااتُعَدڇنِںںںتَجڇرِۦۦمِںںںتَحتِهَلءَنهَاارُخَاالِدِۦۦنَفِۦۦهَااااءَبَدَررَضِيَللَااهُعَنهُموَرَضُۥۥفَعَنهُذَاالِكَلِمَنخَشِيَرَببَه",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+134,
+134
+],
+"expected": "",
+"heard": "فَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "98:8",
+"heard": "جَزَااااءُهُمعِںںںدَرَببِهِمجَننننَااتُعَدڇنِںںںتَجڇرِۦۦمِںںںتَحتِهَلءَنهَاارُخَاالِدِۦۦنَفِۦۦهَااااءَبَدَررَضِيَللَااهُعَنهُموَرَضُۥۥعَنهُذَاالِكَلِمَنوَشِيَرَببَه",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+152,
+154
+],
+"expected": "خَ",
+"heard": "وَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "98:4",
+"heard": "وَمَااتَفَررَقَللَذِۦۦنَءُۥۥتُلكِتَاابَءِللَاامِ۾۾۾بَعدِمَااجَااااءَتهُمُلبَييِنَه",
+"errors": []
+},
+{
+"ayah": "98:4",
+"heard": "وَمَااتَفَررَقَللَذِۦۦنَءُۥۥتُلكِتَاااابَءِللَاامِ۾۾۾بَعدِمَااجَااااءَتهُمُلبَييِنَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+35,
+37
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "98:4",
+"heard": "وَمَااتُفَررَقَللَذِۦۦنَءُۥۥتُلكِتَاابَءِللَاامِ۾۾۾بَعدِمَااجَااااءَتهُمُلبَييِنَه",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+6,
+8
+],
+"expected": "تَ",
+"heard": "تُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "98:4",
+"heard": "وَمَتَفَررَقَللَذِۦۦنَءُۥۥتُلكِتَاابَءِللَاامِ۾۾۾بَعدِمَااجَااااءَتهُمُلبَييِنَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+4,
+6
+],
+"expected": "اا",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "98:4",
+"heard": "وَمَااتَفَررَقَللَكُذِۦۦنَءُۥۥتُلكِتَاابَءِللَاامِ۾۾۾بَعدِمَااجَااااءَتهُمُلبَييِنَه",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+18,
+18
+],
+"expected": "",
+"heard": "كُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "98:4",
+"heard": "وَمَااتَفَررَصَللَذِۦۦنَءُۥۥتُلكِتَاابَءِللَاامِ۾۾۾بَعدِمَااجَااااءَتهُمُلبَييِنَه",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+13,
+15
+],
+"expected": "قَ",
+"heard": "صَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "99:8",
+"heard": "وَمَيييَعمَلمِثقَاالَذَررَتِںںںشَررَيييَرَه",
+"errors": []
+},
+{
+"ayah": "99:8",
+"heard": "وَمَيييَعمَلمِثقَاااالَذَررَتِںںںشَررَيييَرَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+17,
+19
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "99:8",
+"heard": "وَمَيييَعمَلمِثقَاالَذَررَتِنشَررَيييَرَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+28,
+31
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "99:8",
+"heard": "وَمَيييَعمَلمِثقَاالَذَررَتِںںںشُررَيييَرَه",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+31,
+33
+],
+"expected": "شَ",
+"heard": "شُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "99:8",
+"heard": "وَمَيييَعمَلمِثقَاالَذَررَتِںںںررَيييَرَه",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+31,
+33
+],
+"expected": "شَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "99:8",
+"heard": "وَمَيييَعمَلمِثبُقَاالَذَررَتِںںںشَررَيييَرَه",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+15,
+15
+],
+"expected": "",
+"heard": "بُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "99:8",
+"heard": "وَمَنييَعمَلمِثقَاالَذَررَتِںںںشَررَيييَرَه",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+4,
+4
+],
+"expected": "",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+4,
+8
+],
+"expected": "يييَ",
+"heard": "ييَ",
+"expectedLen": 2,
+"heardLen": 1.5,
+"rules": [
+"IDGHAM_GONNAH_NOON"
+]
+}
+]
+},
+{
+"ayah": "99:5",
+"heard": "بِءَننننَرَببَكَءَوحَاالَهَاا",
+"errors": []
+},
+{
+"ayah": "99:5",
+"heard": "بِءَننننَرَببَكَءَوحَاااالَهَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+21,
+23
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "99:5",
+"heard": "بِءَننننَرَببَكَءَوحَاالُهَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+23,
+25
+],
+"expected": "لَ",
+"heard": "لُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "99:5",
+"heard": "بِءَننننَرَببَكَءَوحَاالَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+25,
+27
+],
+"expected": "هَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "99:5",
+"heard": "بِءَننننَرَببَكَءَوحَاالَظُهَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+25,
+25
+],
+"expected": "",
+"heard": "ظُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "99:5",
+"heard": "بِءَننننَرَببَكَءَوحَاالَهَثا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+27,
+27
+],
+"expected": "",
+"heard": "ث",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+27,
+29
+],
+"expected": "اا",
+"heard": "ا",
+"expectedLen": 2,
+"heardLen": 1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "99:1",
+"heard": "ءِذَاازُلزِلَتِلءَرضُزِلزَاالَهَاا",
+"errors": []
+},
+{
+"ayah": "99:1",
+"heard": "ءِذَاازُلزِلَتِلءَرضُزِلزَاااالَهَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+26,
+28
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "99:1",
+"heard": "ءِذَاازُلزَلَتِلءَرضُزِلزَاالَهَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+9,
+11
+],
+"expected": "زِ",
+"heard": "زَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "99:1",
+"heard": "ءِذَاازُلزِلَلءَرضُزِلزَاالَهَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+13,
+15
+],
+"expected": "تِ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "99:1",
+"heard": "ءِذَاازُلزِلَتِلءَرضُزِلظُزَاالَهَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+24,
+24
+],
+"expected": "",
+"heard": "ظُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "99:1",
+"heard": "ءِذَظازُلزِلَتِلءَرضُزِلزَاالَهَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+4,
+4
+],
+"expected": "",
+"heard": "ظ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+4,
+6
+],
+"expected": "اا",
+"heard": "ا",
+"expectedLen": 2,
+"heardLen": 1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "100:11",
+"heard": "ءِننننَرَببَهُ۾۾بِهِميَومَءِذِللَخَبِۦۦۦۦر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+14,
+17
+],
+"expected": "۾۾۾",
+"heard": "۾۾",
+"expectedLen": 2,
+"heardLen": 1.5,
+"rules": [
+"IKHFAA_MEEM"
+]
+}
+]
+},
+{
+"ayah": "100:11",
+"heard": "ءِننننَرَببَهُ۾۾۾۾۾بِهِميَومَءِذِللَخَبِۦۦۦۦر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+14,
+17
+],
+"expected": "۾۾۾",
+"heard": "۾۾۾۾۾",
+"expectedLen": 2,
+"heardLen": 3.0,
+"rules": [
+"IKHFAA_MEEM"
+]
+}
+]
+},
+{
+"ayah": "100:11",
+"heard": "ءِننننُرَببَهُ۾۾۾بِهِميَومَءِذِللَخَبِۦۦۦۦر",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+2,
+7
+],
+"expected": "ننننَ",
+"heard": "ننننُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "100:11",
+"heard": "ءِننننَرَببَهُ۾۾۾بِهِميَمَءِذِللَخَبِۦۦۦۦر",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+24,
+25
+],
+"expected": "و",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "100:11",
+"heard": "ءِننننَرَببَهُ۾۾۾بِهِكِميَومَءِذِللَخَبِۦۦۦۦر",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+21,
+21
+],
+"expected": "",
+"heard": "كِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "100:11",
+"heard": "ءِننننَرَببَهُ۾۾۾بِهِمقَومَءِذِللَخَبِۦۦۦۦر",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+22,
+24
+],
+"expected": "يَ",
+"heard": "قَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "100:5",
+"heard": "فَوَسَطڇنَبِهِۦۦجَمعَاا",
+"errors": []
+},
+{
+"ayah": "100:5",
+"heard": "فَوَسَطڇنَبِهِۦۦۦۦجَمعَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+14,
+16
+],
+"expected": "ۦۦ",
+"heard": "ۦۦۦۦ",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "100:5",
+"heard": "فَوَسَطنَبِهِۦۦجَمعَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+6,
+8
+],
+"expected": "طڇ",
+"heard": "ط",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "100:5",
+"heard": "فِوَسَطڇنَبِهِۦۦجَمعَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "فَ",
+"heard": "فِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "100:5",
+"heard": "وَسَطڇنَبِهِۦۦجَمعَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+0,
+2
+],
+"expected": "فَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "100:5",
+"heard": "فَوَسَطڇنَبِهِرِۦۦجَمعَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+14,
+14
+],
+"expected": "",
+"heard": "رِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "100:5",
+"heard": "فَمَسَطڇنَبِهِۦۦجَمعَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+2,
+4
+],
+"expected": "وَ",
+"heard": "مَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "100:1",
+"heard": "وَلعَاادِيَااتِضَبڇحَاا",
+"errors": []
+},
+{
+"ayah": "100:1",
+"heard": "وَلعَاااادِيَااتِضَبڇحَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+5,
+7
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "100:1",
+"heard": "وَلعَاادِيَااتِضَبحَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+17,
+19
+],
+"expected": "بڇ",
+"heard": "ب",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "100:1",
+"heard": "وَلعَاادِيَااتِضِبڇحَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+15,
+17
+],
+"expected": "ضَ",
+"heard": "ضِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "100:1",
+"heard": "وَلعَاايَااتِضَبڇحَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+7,
+9
+],
+"expected": "دِ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "100:1",
+"heard": "وَلعَاادِيَااتِضَبڇحَعُاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+21,
+21
+],
+"expected": "",
+"heard": "عُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "100:1",
+"heard": "وَلعَاادِيَااطِضَبڇحَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+13,
+15
+],
+"expected": "تِ",
+"heard": "طِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "101:8",
+"heard": "وَءَممممَاامَنخَففَتمَوَاازِۦۦنُه",
+"errors": []
+},
+{
+"ayah": "101:8",
+"heard": "وَءَممممَاااامَنخَففَتمَوَاازِۦۦنُه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+9,
+11
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "101:8",
+"heard": "وَءَممممَاامَنخُففَتمَوَاازِۦۦنُه",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+14,
+16
+],
+"expected": "خَ",
+"heard": "خُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "101:8",
+"heard": "وَءَممممَاامَنخَففَتمَوَاازِۦۦنُ",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+32,
+33
+],
+"expected": "ه",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "101:8",
+"heard": "زُوَءَممممَاامَنخَففَتمَوَاازِۦۦنُه",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+0,
+0
+],
+"expected": "",
+"heard": "زُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "101:8",
+"heard": "وَءَيمممَاامَنخَففَتمَوَاازِۦۦنُه",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+4,
+4
+],
+"expected": "",
+"heard": "ي",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+4,
+9
+],
+"expected": "ممممَ",
+"heard": "مممَ",
+"expectedLen": 2,
+"heardLen": 1.5,
+"rules": [
+"MOSHADAD_MEEM"
+]
+}
+]
+},
+{
+"ayah": "101:2",
+"heard": "مَلقَاارِعَه",
+"errors": []
+},
+{
+"ayah": "101:2",
+"heard": "مَلقَاااارِعَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+5,
+7
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "101:2",
+"heard": "مَلقَاارُعَه",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+7,
+9
+],
+"expected": "رِ",
+"heard": "رُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "101:2",
+"heard": "مَقَاارِعَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+2,
+3
+],
+"expected": "ل",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"DELETE_FIRST_ILTIQAA_SAKENAYN",
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "101:2",
+"heard": "مَثِلقَاارِعَه",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+2,
+2
+],
+"expected": "",
+"heard": "ثِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "101:2",
+"heard": "حَلقَاارِعَه",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "مَ",
+"heard": "حَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "101:9",
+"heard": "فَءُممممُهُۥۥهَااوِيَه",
+"errors": []
+},
+{
+"ayah": "101:9",
+"heard": "فَءُممممُهُۥۥهَااااوِيَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+15,
+17
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "101:9",
+"heard": "فَءُممممَهُۥۥهَااوِيَه",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+4,
+9
+],
+"expected": "ممممُ",
+"heard": "ممممَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "101:9",
+"heard": "فَءُممممُهُۥۥهَااوِيَ",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+21,
+22
+],
+"expected": "ه",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "101:9",
+"heard": "فَءُممممُهُۥۥهَااوِرَيَه",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+19,
+19
+],
+"expected": "",
+"heard": "رَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "101:9",
+"heard": "فَءُممممُهُۥۥذَااوِيَه",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+13,
+15
+],
+"expected": "هَ",
+"heard": "ذَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "102:8",
+"heard": "ثُممممَلَتُسءَلُننننَيَومَءِذِنعَنِننننَعِۦۦم",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+42,
+46
+],
+"expected": "ۦۦۦۦ",
+"heard": "ۦۦ",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "102:8",
+"heard": "ثُممممَلَتُسءَلُننننَيَومَءِذِنعَنِننننَعِۦۦۦۦۦۦم",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+42,
+46
+],
+"expected": "ۦۦۦۦ",
+"heard": "ۦۦۦۦۦۦ",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "102:8",
+"heard": "ثُممممَلُتُسءَلُننننَيَومَءِذِنعَنِننننَعِۦۦۦۦم",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+7,
+9
+],
+"expected": "لَ",
+"heard": "لُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "102:8",
+"heard": "ثُممممَلَتُسءَلُننننَيَومَءِذِنعَننننَعِۦۦۦۦم",
+"errors": [
+{
+"type": "tashkeel",
+"op": "insert",
+"ph": [
+33,
+35
+],
+"expected": "نِ",
+"heard": "ننننَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+35,
+40
+],
+"expected": "ننننَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE",
+"IDGHAM_KAMEL",
+"MOSHADAD_NOON"
+]
+}
+]
+},
+{
+"ayah": "102:8",
+"heard": "ثُممممَلَتُسءَلُننننَيَومَءِذِنصُعَنِننننَعِۦۦۦۦم",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+31,
+31
+],
+"expected": "",
+"heard": "صُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "102:8",
+"heard": "ثُممممَلَتُضءَلُننننَيَومَءِذِنعَنِننننَعِۦۦۦۦم",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+11,
+12
+],
+"expected": "س",
+"heard": "ض",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "102:4",
+"heard": "ثُممممَكَللَااسَوفَتَعلَمُۥۥن",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+26,
+30
+],
+"expected": "ۥۥۥۥ",
+"heard": "ۥۥ",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "102:4",
+"heard": "ثُممممَكَللَااسَوفَتَعلَمُۥۥۥۥۥۥن",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+26,
+30
+],
+"expected": "ۥۥۥۥ",
+"heard": "ۥۥۥۥۥۥ",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "102:4",
+"heard": "ثُممممَكَللَااسَوفَتِعلَمُۥۥۥۥن",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+19,
+21
+],
+"expected": "تَ",
+"heard": "تِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "102:4",
+"heard": "ثُكَللَااسَوفَتَعلَمُۥۥۥۥن",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+2,
+7
+],
+"expected": "ممممَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"MOSHADAD_MEEM"
+]
+}
+]
+},
+{
+"ayah": "102:4",
+"heard": "ثُممممَكَللَااسَوفَتَعلَمُۥۥۥۥسَن",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+30,
+30
+],
+"expected": "",
+"heard": "سَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "102:4",
+"heard": "ثُممممَكَللَااهَوفَتَعلَمُۥۥۥۥن",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+14,
+16
+],
+"expected": "سَ",
+"heard": "هَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "102:7",
+"heard": "ثُممممَلَتَرَوُننننَهَااعَينَليَقِۦۦن",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+34,
+38
+],
+"expected": "ۦۦۦۦ",
+"heard": "ۦۦ",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "102:7",
+"heard": "ثُممممَلَتَرَوُننننَهَااعَينَليَقِۦۦۦۦۦۦن",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+34,
+38
+],
+"expected": "ۦۦۦۦ",
+"heard": "ۦۦۦۦۦۦ",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "102:7",
+"heard": "ثُممممَلَتَرَوُننننُهَااعَينَليَقِۦۦۦۦن",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+15,
+20
+],
+"expected": "ننننَ",
+"heard": "ننننُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "102:7",
+"heard": "ثُممممَلَتَرَوُهَااعَينَليَقِۦۦۦۦن",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+15,
+20
+],
+"expected": "ننننَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"MOSHADAD_NOON"
+]
+}
+]
+},
+{
+"ayah": "102:7",
+"heard": "نُثُممممَلَتَرَوُننننَهَااعَينَليَقِۦۦۦۦن",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+0,
+0
+],
+"expected": "",
+"heard": "نُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "102:7",
+"heard": "ثُممممَلَتَرَوُننننَهَشاعَينَليَقِۦۦۦۦن",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+22,
+22
+],
+"expected": "",
+"heard": "ش",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+22,
+24
+],
+"expected": "اا",
+"heard": "ا",
+"expectedLen": 2,
+"heardLen": 1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "103:1",
+"heard": "وِلعَصر",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "وَ",
+"heard": "وِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "103:1",
+"heard": "وَلعَر",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+5,
+6
+],
+"expected": "ص",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "103:1",
+"heard": "وَلتُعَصر",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+3,
+3
+],
+"expected": "",
+"heard": "تُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "103:1",
+"heard": "تَلعَصر",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "وَ",
+"heard": "تَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "103:2",
+"heard": "ءِننننَلءِںںںسَاانَلَفِۦۦخُسر",
+"errors": []
+},
+{
+"ayah": "103:2",
+"heard": "ءِننننَلءِںںںسَاانَلَفِۦۦۦۦخُسر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+23,
+25
+],
+"expected": "ۦۦ",
+"heard": "ۦۦۦۦ",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "103:2",
+"heard": "ءِننننَلءِنسَاانَلَفِۦۦخُسر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+10,
+13
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "103:2",
+"heard": "ءِننننَلءِںںںسَاانُلَفِۦۦخُسر",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+17,
+19
+],
+"expected": "نَ",
+"heard": "نُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "103:2",
+"heard": "ءِننننَلںںںسَاانَلَفِۦۦخُسر",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+8,
+10
+],
+"expected": "ءِ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "103:2",
+"heard": "ءِننننَلءِضِںںںسَاانَلَفِۦۦخُسر",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+10,
+10
+],
+"expected": "",
+"heard": "ضِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "103:2",
+"heard": "ءِننننَلءِںںںدَاانَلَفِۦۦخُسر",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+13,
+15
+],
+"expected": "سَ",
+"heard": "دَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "103:3",
+"heard": "ءِللَللَذِۦۦنَءَاامَنُۥۥوَعَمِلُصصَاالِحَااتِوَتَوَااصَوبِلحَققِوَتَوَااصَوبِصصَبڇر",
+"errors": []
+},
+{
+"ayah": "103:3",
+"heard": "ءِللَللَذِۦۦنَءَاامَنُۥۥوَعَمِلُصصَاالِحَااتِوَتَوَااصَوبِلحَققِوَتَوَااااصَوبِصصَبڇر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+70,
+72
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "103:3",
+"heard": "ءِللَللَذِۦۦنَءَاامَنُۥۥوَعَمِلُصصَاالِحَااتِوَتَوَااصَوبِلحَققِوَتَوَااصَوبِصصَبر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+80,
+82
+],
+"expected": "بڇ",
+"heard": "ب",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "103:3",
+"heard": "ءِللَللَذِۦۦنَءَاامَنُۥۥوَعَمِلِصصَاالِحَااتِوَتَوَااصَوبِلحَققِوَتَوَااصَوبِصصَبڇر",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+30,
+32
+],
+"expected": "لُ",
+"heard": "لِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "103:3",
+"heard": "ءِللَذِۦۦنَءَاامَنُۥۥوَعَمِلُصصَاالِحَااتِوَتَوَااصَوبِلحَققِوَتَوَااصَوبِصصَبڇر",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+5,
+8
+],
+"expected": "للَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"DELETE_FIRST_ILTIQAA_SAKENAYN",
+"TASHDEED",
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "103:3",
+"heard": "ءِللَللَذِۦۦنَءَاامَنُۥۥوَعَمِلُصصَاالِحَااتِوَتَوَااصَوبِلحَققِوَتَوَااصَوبِصصَبڇصِر",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+82,
+82
+],
+"expected": "",
+"heard": "صِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "103:3",
+"heard": "ءِللَللَذِۦۦنَءَاامَنُۥۥوَعَمِلُصصَاالِحَااتِوَتَوَااصَوبِلحَققِوَتَوَاادَوبِصصَبڇر",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+72,
+74
+],
+"expected": "صَ",
+"heard": "دَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "104:2",
+"heard": "ءَللَذِۦۦجَمَعَمَاالَوووَعَددَدَه",
+"errors": []
+},
+{
+"ayah": "104:2",
+"heard": "ءَللَذِۦۦجَمَعَمَاااالَوووَعَددَدَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+17,
+19
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "104:2",
+"heard": "ءَللَذِۦۦجَمَعَمَاالُوووَعَددَدَه",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+19,
+21
+],
+"expected": "لَ",
+"heard": "لُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "104:2",
+"heard": "ءَللَذِۦۦجَمَعَمَاالَعَددَدَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+21,
+25
+],
+"expected": "وووَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IDGHAM_GONNAH_NOON",
+"TANWEEN_FATH_ALIF_MID_DELETE"
+]
+}
+]
+},
+{
+"ayah": "104:2",
+"heard": "ءَللَذِۦۦجَمَعَمَاالَوووَعَددَزُدَه",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+30,
+30
+],
+"expected": "",
+"heard": "زُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "104:2",
+"heard": "غَللَذِۦۦجَمَعَمَاالَوووَعَددَدَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "ءَ",
+"heard": "غَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"FATH_ALL_HAMZAT_WASL"
+]
+}
+]
+},
+{
+"ayah": "104:1",
+"heard": "وَيلُللَكُللِهُمَزَتِللُمَزَه",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+5,
+8
+],
+"expected": "للِ",
+"heard": "للَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "104:1",
+"heard": "وَيلُللِكُللِهُزَتِللُمَزَه",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+15,
+17
+],
+"expected": "مَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "104:1",
+"heard": "وَيلُللِكُللِسُهُمَزَتِللُمَزَه",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+13,
+13
+],
+"expected": "",
+"heard": "سُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "104:1",
+"heard": "وَيلُللِرُللِهُمَزَتِللُمَزَه",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+8,
+10
+],
+"expected": "كُ",
+"heard": "رُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "104:6",
+"heard": "نَاارُللَااهِلمُۥۥقَدَه",
+"errors": []
+},
+{
+"ayah": "104:6",
+"heard": "نَاارُللَااهِلمُۥۥۥۥقَدَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+16,
+18
+],
+"expected": "ۥۥ",
+"heard": "ۥۥۥۥ",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "104:6",
+"heard": "نَاارُللَااهِلمُۥۥقِدَه",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+18,
+20
+],
+"expected": "قَ",
+"heard": "قِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "104:6",
+"heard": "نَاارُللَااهِمُۥۥقَدَه",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+13,
+14
+],
+"expected": "ل",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "104:6",
+"heard": "نَاارُللَااهِلمُۥۥقَذُدَه",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+20,
+20
+],
+"expected": "",
+"heard": "ذُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "104:6",
+"heard": "نَاارُللَااهِلغُۥۥقَدَه",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+14,
+16
+],
+"expected": "مُ",
+"heard": "غُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "105:4",
+"heard": "تَرمِۦۦهِ۾۾بِحِجَاارَتِممممِںںںسِججِۦۦۦۦل",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+9,
+12
+],
+"expected": "۾۾۾",
+"heard": "۾۾",
+"expectedLen": 2,
+"heardLen": 1.5,
+"rules": [
+"IKHFAA_MEEM"
+]
+}
+]
+},
+{
+"ayah": "105:4",
+"heard": "تَرمِۦۦهِ۾۾۾۾۾بِحِجَاارَتِممممِںںںسِججِۦۦۦۦل",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+9,
+12
+],
+"expected": "۾۾۾",
+"heard": "۾۾۾۾۾",
+"expectedLen": 2,
+"heardLen": 3.0,
+"rules": [
+"IKHFAA_MEEM"
+]
+}
+]
+},
+{
+"ayah": "105:4",
+"heard": "تَرمِۦۦهِ۾۾۾بِحِجَاارَتِممممِنسِججِۦۦۦۦل",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+29,
+32
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "105:4",
+"heard": "تَرمَۦۦهِ۾۾۾بِحِجَاارَتِممممِںںںسِججِۦۦۦۦل",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+3,
+5
+],
+"expected": "مِ",
+"heard": "مَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "105:4",
+"heard": "تَرمِۦۦهِ۾۾۾بِحِجَاارَتِممممِںںںسِججِل",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+37,
+41
+],
+"expected": "ۦۦۦۦ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "105:4",
+"heard": "تَرمِۦۦهِ۾۾۾بِحِجَاارَتِممممِںںںسِغَججِۦۦۦۦل",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+34,
+34
+],
+"expected": "",
+"heard": "غَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "105:4",
+"heard": "تَرمِۦۦهِ۾۾۾بِحِجَاارَتِممممِںںںسِججِۦۦۦۦل",
+"errors": []
+},
+{
+"ayah": "105:1",
+"heard": "ءَلَمتَرَكَيفَفَعَلَرَببُكَبِءَصحَاابِلفِۦۦل",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+41,
+45
+],
+"expected": "ۦۦۦۦ",
+"heard": "ۦۦ",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "105:1",
+"heard": "ءَلَمتَرَكَيفَفَعَلَرَببُكَبِءَصحَاابِلفِۦۦۦۦۦۦل",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+41,
+45
+],
+"expected": "ۦۦۦۦ",
+"heard": "ۦۦۦۦۦۦ",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "105:1",
+"heard": "ءَلَمتَرَكَيفَفَعَلَرَببُكَبِءُصحَاابِلفِۦۦۦۦل",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+29,
+31
+],
+"expected": "ءَ",
+"heard": "ءُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "105:1",
+"heard": "ءَلَمتَرَكَيفَفَعَلَرَببُكَبِءَصاابِلفِۦۦۦۦل",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+32,
+34
+],
+"expected": "حَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "105:1",
+"heard": "ءَلَمتَرَكَذَيفَفَعَلَرَببُكَبِءَصحَاابِلفِۦۦۦۦل",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+11,
+11
+],
+"expected": "",
+"heard": "ذَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "105:1",
+"heard": "ءَلَمتَرَسَيفَفَعَلَرَببُكَبِءَصحَاابِلفِۦۦۦۦل",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+9,
+11
+],
+"expected": "كَ",
+"heard": "سَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "105:5",
+"heard": "فَجَعَلَهُمكَعَصفِممممَءكُۥۥل",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+26,
+30
+],
+"expected": "ۥۥۥۥ",
+"heard": "ۥۥ",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "105:5",
+"heard": "فَجَعَلَهُمكَعَصفِممممَءكُۥۥۥۥۥۥل",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+26,
+30
+],
+"expected": "ۥۥۥۥ",
+"heard": "ۥۥۥۥۥۥ",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "105:5",
+"heard": "فَجَعَلَهُمكُعَصفِممممَءكُۥۥۥۥل",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+11,
+13
+],
+"expected": "كَ",
+"heard": "كُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "105:5",
+"heard": "فَجَعَلَهُكَعَصفِممممَءكُۥۥۥۥل",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+10,
+11
+],
+"expected": "م",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IZHAR_MEEM"
+]
+}
+]
+},
+{
+"ayah": "105:5",
+"heard": "فَجَعَلَوِهُمكَعَصفِممممَءكُۥۥۥۥل",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+8,
+8
+],
+"expected": "",
+"heard": "وِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "105:5",
+"heard": "فَجَعَبَهُمكَعَصفِممممَءكُۥۥۥۥل",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+6,
+8
+],
+"expected": "لَ",
+"heard": "بَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "106:4",
+"heard": "ءَللَذِۦۦۦۦءَطڇعَمَهُممممِںںجُۥۥعِوووَءَاامَنَهُممممِنخَوووف",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+26,
+29
+],
+"expected": "ںںں",
+"heard": "ںں",
+"expectedLen": 2,
+"heardLen": 1.5,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "106:4",
+"heard": "ءَللَذِۦۦۦۦءَطڇعَمَهُممممِںںںںںجُۥۥعِوووَءَاامَنَهُممممِنخَوووف",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+26,
+29
+],
+"expected": "ںںں",
+"heard": "ںںںںں",
+"expectedLen": 2,
+"heardLen": 3.0,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "106:4",
+"heard": "ءَللَذِۦۦۦۦءَطعَمَهُممممِںںںجُۥۥعِوووَءَاامَنَهُممممِنخَوووف",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+13,
+15
+],
+"expected": "طڇ",
+"heard": "ط",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "106:4",
+"heard": "ءَللَذِۦۦۦۦءَطڇعَمَهُممممِنجُۥۥعِوووَءَاامَنَهُممممِنخَوووف",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+26,
+29
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "106:4",
+"heard": "ءَللَذِۦۦۦۦءَطڇعَمَهُممممِںںںجُۥۥعِوووَءَاامِنَهُممممِنخَوووف",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+43,
+45
+],
+"expected": "مَ",
+"heard": "مِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "106:4",
+"heard": "ءَللَذِۦۦۦۦءَطڇعَمَهُممممِجُۥۥعِوووَءَاامَنَهُممممِنخَوووف",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+26,
+29
+],
+"expected": "ںںں",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "106:4",
+"heard": "ءَللَذِۦۦۦۦءَطڇعَمَهُممممِںںںجُۥۥعِوووَءَاامَنَهُممممِنخَوووتُف",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+60,
+60
+],
+"expected": "",
+"heard": "تُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "106:4",
+"heard": "ءَللَذِۦۦۦۦءَطڇعَمَفُممممِںںںجُۥۥعِوووَءَاامَنَهُممممِنخَوووف",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+19,
+21
+],
+"expected": "هُ",
+"heard": "فُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "106:2",
+"heard": "ءِۦۦلَاافِهِمرِحلَتَششِتَااااءِوَصصَيييف",
+"errors": []
+},
+{
+"ayah": "106:2",
+"heard": "ءِۦۦلَاااافِهِمرِحلَتَششِتَااااءِوَصصَيييف",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+6,
+8
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "106:2",
+"heard": "ءِۦۦلَاافَهِمرِحلَتَششِتَااااءِوَصصَيييف",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+8,
+10
+],
+"expected": "فِ",
+"heard": "فَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "106:2",
+"heard": "ءِۦۦاافِهِمرِحلَتَششِتَااااءِوَصصَيييف",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+4,
+6
+],
+"expected": "لَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "106:2",
+"heard": "ءِۦۦلَاافِهِمرِذُحلَتَششِتَااااءِوَصصَيييف",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+15,
+15
+],
+"expected": "",
+"heard": "ذُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "106:2",
+"heard": "ءِۦۦلَاافِهِمرِحلَتَششِكَااااءِوَصصَيييف",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+23,
+25
+],
+"expected": "تَ",
+"heard": "كَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "106:3",
+"heard": "فَليَعبُدُۥۥرَببَهَااذَلبَيييت",
+"errors": []
+},
+{
+"ayah": "106:3",
+"heard": "فَليَعبُدُۥۥرَببَهَااااذَلبَيييت",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+19,
+21
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "106:3",
+"heard": "فَليَعبُدُۥۥرَببَهِااذَلبَيييت",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+17,
+19
+],
+"expected": "هَ",
+"heard": "هِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "106:3",
+"heard": "ليَعبُدُۥۥرَببَهَااذَلبَيييت",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+0,
+2
+],
+"expected": "فَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "106:3",
+"heard": "فَليَعتُبُدُۥۥرَببَهَااذَلبَيييت",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+6,
+6
+],
+"expected": "",
+"heard": "تُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "106:3",
+"heard": "فَليَعبُدُۥۥرَببَهَااذَلبَيييف",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+29,
+30
+],
+"expected": "ت",
+"heard": "ف",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "107:4",
+"heard": "فَوَيلُللِلمُصَللِۦۦن",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+18,
+22
+],
+"expected": "ۦۦۦۦ",
+"heard": "ۦۦ",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "107:4",
+"heard": "فَوَيلُللِلمُصَللِۦۦۦۦۦۦن",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+18,
+22
+],
+"expected": "ۦۦۦۦ",
+"heard": "ۦۦۦۦۦۦ",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "107:4",
+"heard": "فَوَيلُللِلمُصَللُۦۦۦۦن",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+15,
+18
+],
+"expected": "للِ",
+"heard": "للُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "107:4",
+"heard": "فَوَيلُللِلمُللِۦۦۦۦن",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+13,
+15
+],
+"expected": "صَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "107:4",
+"heard": "فَوَيوَلُللِلمُصَللِۦۦۦۦن",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+5,
+5
+],
+"expected": "",
+"heard": "وَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "107:4",
+"heard": "فَوَيحُللِلمُصَللِۦۦۦۦن",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+5,
+7
+],
+"expected": "لُ",
+"heard": "حُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "107:1",
+"heard": "ءَرَءَيتَللَذِۦۦيُكَذذِبُبِددِۦۦۦۦن",
+"errors": []
+},
+{
+"ayah": "107:1",
+"heard": "ءَرَءَيتَللَذِۦۦۦۦيُكَذذِبُبِددِۦۦۦۦن",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+14,
+16
+],
+"expected": "ۦۦ",
+"heard": "ۦۦۦۦ",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "107:1",
+"heard": "ءَرَءَيتَللَذِۦۦيُكَذذَبُبِددِۦۦۦۦن",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+20,
+23
+],
+"expected": "ذذِ",
+"heard": "ذذَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "107:1",
+"heard": "ءَرَءَيتَللَذِۦۦيُكَذذِبُبِددِن",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+30,
+34
+],
+"expected": "ۦۦۦۦ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "107:1",
+"heard": "ءَرَغَءَيتَللَذِۦۦيُكَذذِبُبِددِۦۦۦۦن",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+4,
+4
+],
+"expected": "",
+"heard": "غَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "107:1",
+"heard": "وَرَءَيتَللَذِۦۦيُكَذذِبُبِددِۦۦۦۦن",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "ءَ",
+"heard": "وَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "107:6",
+"heard": "ءَللَذِۦۦنَهُميُرَااااءُۥۥۥۥن",
+"errors": []
+},
+{
+"ayah": "107:6",
+"heard": "ءَللَذِۦۦۦۦنَهُميُرَااااءُۥۥۥۥن",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+7,
+9
+],
+"expected": "ۦۦ",
+"heard": "ۦۦۦۦ",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "107:6",
+"heard": "ءَللَذِۦۦنُهُميُرَااااءُۥۥۥۥن",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+9,
+11
+],
+"expected": "نَ",
+"heard": "نُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "107:6",
+"heard": "ءَللَذِۦۦنَهُميُرَااااۥۥۥۥن",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+22,
+24
+],
+"expected": "ءُ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "107:6",
+"heard": "ءَللَذِۦۦنَهُميُرَااااءُزَۥۥۥۥن",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+24,
+24
+],
+"expected": "",
+"heard": "زَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "107:6",
+"heard": "ءَللَذِۦۦنَهُميُرَاااارُۥۥۥۥن",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+22,
+24
+],
+"expected": "ءُ",
+"heard": "رُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "108:3",
+"heard": "ءِننننَشَاانِءَكَهُوَلءَبڇتَر",
+"errors": []
+},
+{
+"ayah": "108:3",
+"heard": "ءِننننَشَاااانِءَكَهُوَلءَبڇتَر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+9,
+11
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "108:3",
+"heard": "ءِننننَشَاانِءَكَهُوَلءَبتَر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+24,
+26
+],
+"expected": "بڇ",
+"heard": "ب",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "108:3",
+"heard": "ءِننننِشَاانِءَكَهُوَلءَبڇتَر",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+2,
+7
+],
+"expected": "ننننَ",
+"heard": "ننننِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "108:3",
+"heard": "ءِننننَشَاانِءَكَهُلءَبڇتَر",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+19,
+21
+],
+"expected": "وَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "108:3",
+"heard": "ءِننننَشَاانِءَكَهُوَدُلءَبڇتَر",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+21,
+21
+],
+"expected": "",
+"heard": "دُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "108:3",
+"heard": "ءِننننَشَااذِءَكَهُوَلءَبڇتَر",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+11,
+13
+],
+"expected": "نِ",
+"heard": "ذِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "108:2",
+"heard": "فُصَللِلِرَببِكَوَنحَر",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "فَ",
+"heard": "فُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "108:2",
+"heard": "فَصَللِلِرَببِكَوَحَر",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+18,
+19
+],
+"expected": "ن",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE",
+"IZHAR_NOON"
+]
+}
+]
+},
+{
+"ayah": "108:2",
+"heard": "فَصَللِلِطُرَببِكَوَنحَر",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+9,
+9
+],
+"expected": "",
+"heard": "طُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "108:2",
+"heard": "فَصَللِلِرَكبِكَوَنحَر",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+11,
+11
+],
+"expected": "",
+"heard": "ك",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+11,
+14
+],
+"expected": "ببِ",
+"heard": "بِ",
+"expectedLen": 2,
+"heardLen": 1,
+"rules": [
+"TASHDEED"
+]
+}
+]
+},
+{
+"ayah": "108:1",
+"heard": "ءِننننَااءَعطَينَااكَلكَوثَر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+7,
+11
+],
+"expected": "اااا",
+"heard": "اا",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"MONFASEL_MADD"
+]
+}
+]
+},
+{
+"ayah": "108:1",
+"heard": "ءِننننَااااااءَعطَينَااكَلكَوثَر",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+7,
+11
+],
+"expected": "اااا",
+"heard": "اااااا",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"MONFASEL_MADD"
+]
+}
+]
+},
+{
+"ayah": "108:1",
+"heard": "ءِننننَااااءَعطَينَااكَلكَوثُر",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+27,
+29
+],
+"expected": "ثَ",
+"heard": "ثُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "108:1",
+"heard": "ءِننننَااااءَعطَينَكَلكَوثَر",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+19,
+21
+],
+"expected": "اا",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "108:1",
+"heard": "ءِننننَاااابُءَعطَينَااكَلكَوثَر",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+11,
+11
+],
+"expected": "",
+"heard": "بُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "108:1",
+"heard": "ءِننننَااااءَعطَينَااكَلكَوثَر",
+"errors": []
+},
+{
+"ayah": "109:3",
+"heard": "وَلَااااءَںںتُمعَاابِدُۥۥنَمَااااءَعبُدڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+10,
+13
+],
+"expected": "ںںں",
+"heard": "ںں",
+"expectedLen": 2,
+"heardLen": 1.5,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "109:3",
+"heard": "وَلَااااءَںںںںںتُمعَاابِدُۥۥنَمَااااءَعبُدڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+10,
+13
+],
+"expected": "ںںں",
+"heard": "ںںںںں",
+"expectedLen": 2,
+"heardLen": 3.0,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "109:3",
+"heard": "وَلَااااءَںںںتُمعَاابِدُۥۥنَمَااااءَعبُد",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+39,
+41
+],
+"expected": "دڇ",
+"heard": "د",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "109:3",
+"heard": "وَلَااااءَنتُمعَاابِدُۥۥنَمَااااءَعبُدڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+10,
+13
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "109:3",
+"heard": "وَلَااااءَںںںتُمعَاابِدُۥۥنِمَااااءَعبُدڇ",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+26,
+28
+],
+"expected": "نَ",
+"heard": "نِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "109:3",
+"heard": "وَلَءَںںںتُمعَاابِدُۥۥنَمَااااءَعبُدڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+4,
+8
+],
+"expected": "اااا",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"MONFASEL_MADD"
+]
+}
+]
+},
+{
+"ayah": "109:3",
+"heard": "وَلَااااءَںںںتُمعَذِاابِدُۥۥنَمَااااءَعبُدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+18,
+18
+],
+"expected": "",
+"heard": "ذِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "109:3",
+"heard": "وَلَااااءَںںںتُمعَاابِدُۥۥنَشَااااءَعبُدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+28,
+30
+],
+"expected": "مَ",
+"heard": "شَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "109:1",
+"heard": "قُليَااءَييُهَلكَاافِرُۥۥۥۥن",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+5,
+9
+],
+"expected": "اااا",
+"heard": "اا",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"MONFASEL_MADD"
+]
+}
+]
+},
+{
+"ayah": "109:1",
+"heard": "قُليَااااااءَييُهَلكَاافِرُۥۥۥۥن",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+5,
+9
+],
+"expected": "اااا",
+"heard": "اااااا",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"MONFASEL_MADD"
+]
+}
+]
+},
+{
+"ayah": "109:1",
+"heard": "قُليَااااءَييُهَلكَاافِرَۥۥۥۥن",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+23,
+25
+],
+"expected": "رُ",
+"heard": "رَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "109:1",
+"heard": "قُليَااااءَييُهَلكَاافِۥۥۥۥن",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+23,
+25
+],
+"expected": "رُ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "109:1",
+"heard": "قُليَااااءَمُييُهَلكَاافِرُۥۥۥۥن",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+11,
+11
+],
+"expected": "",
+"heard": "مُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "109:1",
+"heard": "قُليَااااءَليُهَلكَاافِرُۥۥۥۥن",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+11,
+11
+],
+"expected": "",
+"heard": "ل",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+11,
+14
+],
+"expected": "ييُ",
+"heard": "يُ",
+"expectedLen": 2,
+"heardLen": 1,
+"rules": [
+"TASHDEED"
+]
+}
+]
+},
+{
+"ayah": "109:5",
+"heard": "وَلَااااءَںںںتُمعَاابِدُۥۥنَمَااااءَعبُدڇ",
+"errors": []
+},
+{
+"ayah": "109:5",
+"heard": "وَلَااااءَںںںتُمعَاابِدُۥۥۥۥنَمَااااءَعبُدڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+24,
+26
+],
+"expected": "ۥۥ",
+"heard": "ۥۥۥۥ",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "109:5",
+"heard": "وَلَااااءَںںںتُمعَاابِدُۥۥنَمَااااءَعبُد",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+39,
+41
+],
+"expected": "دڇ",
+"heard": "د",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "109:5",
+"heard": "وَلَااااءَنتُمعَاابِدُۥۥنَمَااااءَعبُدڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+10,
+13
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "109:5",
+"heard": "وَلَااااءَںںںتَمعَاابِدُۥۥنَمَااااءَعبُدڇ",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+13,
+15
+],
+"expected": "تُ",
+"heard": "تَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "109:5",
+"heard": "وَلَااااءَںںںتُمعَاادُۥۥنَمَااااءَعبُدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+20,
+22
+],
+"expected": "بِ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "109:5",
+"heard": "وَلَااااءَںںںتُمعَاابِدُۥۥنَمَااااءَثَعبُدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+36,
+36
+],
+"expected": "",
+"heard": "ثَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "109:5",
+"heard": "وَلَااااءَںںںتُمعَاابِدُۥۥنَمَاااادَعبُدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+34,
+36
+],
+"expected": "ءَ",
+"heard": "دَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "110:2",
+"heard": "وَرَءَيتَننننَااسَيَدڇخُلُۥۥنَفِۦۦدِۦۦنِللَااهِءَفوَااجَاا",
+"errors": []
+},
+{
+"ayah": "110:2",
+"heard": "وَرَءَيتَننننَااسَيَدڇخُلُۥۥنَفِۦۦدِۦۦۦۦنِللَااهِءَفوَااجَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+36,
+38
+],
+"expected": "ۦۦ",
+"heard": "ۦۦۦۦ",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "110:2",
+"heard": "وَرَءَيتَننننَااسَيَدخُلُۥۥنَفِۦۦدِۦۦنِللَااهِءَفوَااجَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+20,
+22
+],
+"expected": "دڇ",
+"heard": "د",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "110:2",
+"heard": "وَرَءَيتَننننَااسَيَدڇخِلُۥۥنَفِۦۦدِۦۦنِللَااهِءَفوَااجَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+22,
+24
+],
+"expected": "خُ",
+"heard": "خِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "110:2",
+"heard": "وَرَءَيتَننننَااسَيَدڇخُلُۥۥنَفِۦۦدِۦۦنِللَااهِءَفااجَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+50,
+52
+],
+"expected": "وَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "110:2",
+"heard": "وَرَءَيتَننننَااسَيَجِدڇخُلُۥۥنَفِۦۦدِۦۦنِللَااهِءَفوَااجَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+20,
+20
+],
+"expected": "",
+"heard": "جِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "110:2",
+"heard": "وَرَءَيتَننننَااسَيَدڇخُلُۥۥنَفِقۦدِۦۦنِللَااهِءَفوَااجَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+32,
+32
+],
+"expected": "",
+"heard": "ق",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+32,
+34
+],
+"expected": "ۦۦ",
+"heard": "ۦ",
+"expectedLen": 2,
+"heardLen": 1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "110:1",
+"heard": "ءِذَااجَااااءَنَصرُللَااهِوَلفَتح",
+"errors": []
+},
+{
+"ayah": "110:1",
+"heard": "ءِذَااااجَااااءَنَصرُللَااهِوَلفَتح",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+4,
+6
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "110:1",
+"heard": "ءِذَااجَااااءِنَصرُللَااهِوَلفَتح",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+12,
+14
+],
+"expected": "ءَ",
+"heard": "ءِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "110:1",
+"heard": "ءِذَااجَااااءَنَصرُللَااهِوَفَتح",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+28,
+29
+],
+"expected": "ل",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "110:1",
+"heard": "ءِقَذَااجَااااءَنَصرُللَااهِوَلفَتح",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+2,
+2
+],
+"expected": "",
+"heard": "قَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "110:1",
+"heard": "ءِذَااجَااااءَنَصرُللَااهِتَلفَتح",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+26,
+28
+],
+"expected": "وَ",
+"heard": "تَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "110:3",
+"heard": "فَسَببِحبِحَمدِرَببِكَوَستَغفِرهُءِننننَهُۥۥكَاانَتَووَاابَاا",
+"errors": []
+},
+{
+"ayah": "110:3",
+"heard": "فَسَببِحبِحَمدِرَببِكَوَستَغفِرهُءِننننَهُۥۥكَاااانَتَووَاابَاا",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+46,
+48
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "110:3",
+"heard": "فُسَببِحبِحَمدِرَببِكَوَستَغفِرهُءِننننَهُۥۥكَاانَتَووَاابَاا",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "فَ",
+"heard": "فُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "110:3",
+"heard": "فَسَببِحبِحَمدِرَببِكَوَسغفِرهُءِننننَهُۥۥكَاانَتَووَاابَاا",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+25,
+27
+],
+"expected": "تَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "110:3",
+"heard": "فَمَسَببِحبِحَمدِرَببِكَوَستَغفِرهُءِننننَهُۥۥكَاانَتَووَاابَاا",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+2,
+2
+],
+"expected": "",
+"heard": "مَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "110:3",
+"heard": "فَسَببِحبِصَمدِرَببِكَوَستَغفِرهُءِننننَهُۥۥكَاانَتَووَاابَاا",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+10,
+12
+],
+"expected": "حَ",
+"heard": "صَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "111:4",
+"heard": "وَمرَءَتُهُۥۥحَممممَاالَتَلحَطَبڇ",
+"errors": []
+},
+{
+"ayah": "111:4",
+"heard": "وَمرَءَتُهُۥۥۥۥحَممممَاالَتَلحَطَبڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+11,
+13
+],
+"expected": "ۥۥ",
+"heard": "ۥۥۥۥ",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "111:4",
+"heard": "وَمرَءَتُهُۥۥحَممممَاالَتَلحَطَب",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+31,
+33
+],
+"expected": "بڇ",
+"heard": "ب",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "111:4",
+"heard": "وَمرُءَتُهُۥۥحَممممَاالَتَلحَطَبڇ",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+3,
+5
+],
+"expected": "رَ",
+"heard": "رُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "111:4",
+"heard": "وَمرَءَتُهُۥۥحَممممَااتَلحَطَبڇ",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+22,
+24
+],
+"expected": "لَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "111:4",
+"heard": "وَمرَءَتُهُخِۥۥحَممممَاالَتَلحَطَبڇ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+11,
+11
+],
+"expected": "",
+"heard": "خِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "111:4",
+"heard": "وَمرَءَتُهُۥۥحَممممَاالَتَلحَتَبڇ",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+29,
+31
+],
+"expected": "طَ",
+"heard": "تَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "111:3",
+"heard": "سَيَصلَاانَاارَںںذَااتَلَهَبڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+15,
+18
+],
+"expected": "ںںں",
+"heard": "ںں",
+"expectedLen": 2,
+"heardLen": 1.5,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "111:3",
+"heard": "سَيَصلَاانَاارَںںںںںذَااتَلَهَبڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+15,
+18
+],
+"expected": "ںںں",
+"heard": "ںںںںں",
+"expectedLen": 2,
+"heardLen": 3.0,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "111:3",
+"heard": "سَيَصلَاانَاارَںںںذَااتَلَهَب",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+28,
+30
+],
+"expected": "بڇ",
+"heard": "ب",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "111:3",
+"heard": "سَيَصلَاانَاارَنذَااتَلَهَبڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+15,
+18
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "111:3",
+"heard": "سَيَصلَاانَاارَںںںذَااتِلَهَبڇ",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+22,
+24
+],
+"expected": "تَ",
+"heard": "تِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "111:3",
+"heard": "سَيَصلَاااارَںںںذَااتَلَهَبڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+7,
+9
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+},
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+9,
+11
+],
+"expected": "نَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+11,
+13
+],
+"expected": "اا",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "111:3",
+"heard": "سَيَصلَاانَااخَرَںںںذَااتَلَهَبڇ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+13,
+13
+],
+"expected": "",
+"heard": "خَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "111:3",
+"heard": "ثَيَصلَاانَاارَںںںذَااتَلَهَبڇ",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "سَ",
+"heard": "ثَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "111:5",
+"heard": "فِۦۦجِۦۦدِهَااحَبڇلُممممِممممَسَدڇ",
+"errors": []
+},
+{
+"ayah": "111:5",
+"heard": "فِۦۦجِۦۦۦۦدِهَااحَبڇلُممممِممممَسَدڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+6,
+8
+],
+"expected": "ۦۦ",
+"heard": "ۦۦۦۦ",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "111:5",
+"heard": "فِۦۦجِۦۦدِهَااحَبلُممممِممممَسَدڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+16,
+18
+],
+"expected": "بڇ",
+"heard": "ب",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "111:5",
+"heard": "فِۦۦجُۦۦدِهَااحَبڇلُممممِممممَسَدڇ",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+4,
+6
+],
+"expected": "جِ",
+"heard": "جُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "111:5",
+"heard": "فِۦۦجِۦۦدِهَحَبڇلُممممِممممَسَدڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+12,
+14
+],
+"expected": "اا",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "111:5",
+"heard": "فِغَۦۦجِۦۦدِهَااحَبڇلُممممِممممَسَدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+2,
+2
+],
+"expected": "",
+"heard": "غَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "111:5",
+"heard": "فِۦۦجِۦۦدِهَشاحَبڇلُممممِممممَسَدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+12,
+12
+],
+"expected": "",
+"heard": "ش",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+12,
+14
+],
+"expected": "اا",
+"heard": "ا",
+"expectedLen": 2,
+"heardLen": 1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "112:3",
+"heard": "لَميَلِدڇوَلَميُۥۥلَدڇ",
+"errors": []
+},
+{
+"ayah": "112:3",
+"heard": "لَميَلِدڇوَلَميُۥۥۥۥلَدڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+16,
+18
+],
+"expected": "ۥۥ",
+"heard": "ۥۥۥۥ",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "112:3",
+"heard": "لَميَلِدوَلَميُۥۥلَدڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+7,
+9
+],
+"expected": "دڇ",
+"heard": "د",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "112:3",
+"heard": "لَميَلِدڇوَلَميِۥۥلَدڇ",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+14,
+16
+],
+"expected": "يُ",
+"heard": "يِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "112:3",
+"heard": "لَميَدڇوَلَميُۥۥلَدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+5,
+7
+],
+"expected": "لِ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "112:3",
+"heard": "لَميَلِدڇغُوَلَميُۥۥلَدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+9,
+9
+],
+"expected": "",
+"heard": "غُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "112:3",
+"heard": "لَميَسِدڇوَلَميُۥۥلَدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+5,
+7
+],
+"expected": "لِ",
+"heard": "سِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "112:2",
+"heard": "ءَللَااهُصصَمَدڇ",
+"errors": []
+},
+{
+"ayah": "112:2",
+"heard": "ءَللَااااهُصصَمَدڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+5,
+7
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "112:2",
+"heard": "ءَللَااهُصصَمَد",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+14,
+16
+],
+"expected": "دڇ",
+"heard": "د",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "112:2",
+"heard": "ءَللَااهُصصُمَدڇ",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+9,
+12
+],
+"expected": "صصَ",
+"heard": "صصُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE"
+]
+},
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+9,
+12
+],
+"expected": "صصَ",
+"heard": "صصُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "112:2",
+"heard": "ءَللَااهُصصَدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+12,
+14
+],
+"expected": "مَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "112:2",
+"heard": "ءَللَااذِهُصصَمَدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+7,
+7
+],
+"expected": "",
+"heard": "ذِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "112:2",
+"heard": "ءَللَااهُصصَمَصڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+14,
+16
+],
+"expected": "دڇ",
+"heard": "صڇ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "112:1",
+"heard": "قُلهُوَللَااهُءَحَدڇ",
+"errors": []
+},
+{
+"ayah": "112:1",
+"heard": "قُلهُوَللَااااهُءَحَدڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+10,
+12
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "112:1",
+"heard": "قُلهُوَللَااهُءَحَد",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+18,
+20
+],
+"expected": "دڇ",
+"heard": "د",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "112:1",
+"heard": "قُلهُوَللُااهُءَحَدڇ",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+7,
+10
+],
+"expected": "للَ",
+"heard": "للُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE"
+]
+},
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+7,
+10
+],
+"expected": "للَ",
+"heard": "للُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "112:1",
+"heard": "قُلهُوَللَااهُحَدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+14,
+16
+],
+"expected": "ءَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "112:1",
+"heard": "قُوَلهُوَللَااهُءَحَدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+2,
+2
+],
+"expected": "",
+"heard": "وَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "112:1",
+"heard": "قُلهُوَدلَااهُءَحَدڇ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+7,
+7
+],
+"expected": "",
+"heard": "د",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+},
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+7,
+10
+],
+"expected": "للَ",
+"heard": "لَ",
+"expectedLen": 2,
+"heardLen": 1,
+"rules": [
+"IDGHAM_KAMEL",
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "113:1",
+"heard": "قُلءَعُۥۥذُبِرَببِلفَلَقڇ",
+"errors": []
+},
+{
+"ayah": "113:1",
+"heard": "قُلءَعُۥۥۥۥذُبِرَببِلفَلَقڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+7,
+9
+],
+"expected": "ۥۥ",
+"heard": "ۥۥۥۥ",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "113:1",
+"heard": "قُلءَعُۥۥذُبِرَببِلفَلَق",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+23,
+25
+],
+"expected": "قڇ",
+"heard": "ق",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "113:1",
+"heard": "قُلءَعُۥۥذُبِرُببِلفَلَقڇ",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+13,
+15
+],
+"expected": "رَ",
+"heard": "رُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "113:1",
+"heard": "قُلءَعُذُبِرَببِلفَلَقڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+7,
+9
+],
+"expected": "ۥۥ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "113:1",
+"heard": "قُلءَعُۥۥذُبِرَببِلفَمِلَقڇ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+21,
+21
+],
+"expected": "",
+"heard": "مِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "113:1",
+"heard": "قُلءَعُۥۥرُبِرَببِلفَلَقڇ",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+9,
+11
+],
+"expected": "ذُ",
+"heard": "رُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "113:3",
+"heard": "وَمِںںںشَررِغَااسِقِنءِذَااوَقَبڇ",
+"errors": []
+},
+{
+"ayah": "113:3",
+"heard": "وَمِںںںشَررِغَااااسِقِنءِذَااوَقَبڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+14,
+16
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "113:3",
+"heard": "وَمِںںںشَررِغَااسِقِنءِذَااوَقَب",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+31,
+33
+],
+"expected": "بڇ",
+"heard": "ب",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "113:3",
+"heard": "وَمِنشَررِغَااسِقِنءِذَااوَقَبڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+4,
+7
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "113:3",
+"heard": "وُمِںںںشَررِغَااسِقِنءِذَااوَقَبڇ",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "وَ",
+"heard": "وُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "113:3",
+"heard": "مِںںںشَررِغَااسِقِنءِذَااوَقَبڇ",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+0,
+2
+],
+"expected": "وَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "113:3",
+"heard": "وَمِںںںشَررِغَااجُسِقِنءِذَااوَقَبڇ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+16,
+16
+],
+"expected": "",
+"heard": "جُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "113:3",
+"heard": "وَمِںںںشَررِغَااسِقِنءِذَااوَهَبڇ",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+29,
+31
+],
+"expected": "قَ",
+"heard": "هَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "113:2",
+"heard": "مِںںںشَررِمَااخَلَقڇ",
+"errors": []
+},
+{
+"ayah": "113:2",
+"heard": "مِںںںشَررِمَااااخَلَقڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+12,
+14
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "113:2",
+"heard": "مِںںںشَررِمَااخَلَق",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+18,
+20
+],
+"expected": "قڇ",
+"heard": "ق",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"QALQALAH"
+]
+}
+]
+},
+{
+"ayah": "113:2",
+"heard": "مِنشَررِمَااخَلَقڇ",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+2,
+5
+],
+"expected": "ںںں",
+"heard": "ن",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"IKHFAA_NOON"
+]
+}
+]
+},
+{
+"ayah": "113:2",
+"heard": "مِںںںشَررُمَااخَلَقڇ",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+7,
+10
+],
+"expected": "ررِ",
+"heard": "ررُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "113:2",
+"heard": "مِںںںشَررِمَااخَقڇ",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+16,
+18
+],
+"expected": "لَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "113:2",
+"heard": "مِںںںظَشَررِمَااخَلَقڇ",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+5,
+5
+],
+"expected": "",
+"heard": "ظَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "113:2",
+"heard": "وِںںںشَررِمَااخَلَقڇ",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "مِ",
+"heard": "وِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "114:6",
+"heard": "مِنَلجِننننَتِوَننننَااس",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+21,
+25
+],
+"expected": "اااا",
+"heard": "اا",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "114:6",
+"heard": "مِنَلجِننننَتِوَننننَااااااس",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+21,
+25
+],
+"expected": "اااا",
+"heard": "اااااا",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "114:6",
+"heard": "مِنَلجُننننَتِوَننننَااااس",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+5,
+7
+],
+"expected": "جِ",
+"heard": "جُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "114:6",
+"heard": "مِنَلجِننننَتِوَااااس",
+"errors": [
+{
+"type": "tajweed",
+"op": "delete",
+"ph": [
+16,
+21
+],
+"expected": "ننننَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE",
+"IDGHAM_KAMEL",
+"MOSHADAD_NOON"
+]
+}
+]
+},
+{
+"ayah": "114:6",
+"heard": "مِنَلجِننننَوِتِوَننننَااااس",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+12,
+12
+],
+"expected": "",
+"heard": "وِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "114:6",
+"heard": "مِعَلجِننننَتِوَننننَااااس",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+2,
+4
+],
+"expected": "نَ",
+"heard": "عَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "114:3",
+"heard": "ءِلَااهِننننَااااس",
+"errors": []
+},
+{
+"ayah": "114:3",
+"heard": "ءِلَااااهِننننَااااس",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+4,
+6
+],
+"expected": "اا",
+"heard": "اااا",
+"expectedLen": 2,
+"heardLen": 4,
+"rules": [
+"NORMAL_MADD"
+]
+}
+]
+},
+{
+"ayah": "114:3",
+"heard": "ءِلَااهِننننُااااس",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+8,
+13
+],
+"expected": "ننننَ",
+"heard": "ننننُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE"
+]
+},
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+8,
+13
+],
+"expected": "ننننَ",
+"heard": "ننننُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE"
+]
+},
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+8,
+13
+],
+"expected": "ننننَ",
+"heard": "ننننُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": [
+"HAMZAT_WASL_DELETE"
+]
+}
+]
+},
+{
+"ayah": "114:3",
+"heard": "ءِااهِننننَااااس",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+2,
+4
+],
+"expected": "لَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "114:3",
+"heard": "ءِلَااثِهِننننَااااس",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+6,
+6
+],
+"expected": "",
+"heard": "ثِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "114:3",
+"heard": "ظِلَااهِننننَااااس",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "ءِ",
+"heard": "ظِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "114:2",
+"heard": "مَلِكِننننَااس",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+11,
+15
+],
+"expected": "اااا",
+"heard": "اا",
+"expectedLen": 4,
+"heardLen": 2,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "114:2",
+"heard": "مَلِكِننننَااااااس",
+"errors": [
+{
+"type": "tajweed",
+"op": "replace",
+"ph": [
+11,
+15
+],
+"expected": "اااا",
+"heard": "اااااا",
+"expectedLen": 4,
+"heardLen": 6,
+"rules": [
+"AARED_MADD"
+]
+}
+]
+},
+{
+"ayah": "114:2",
+"heard": "مَلُكِننننَااااس",
+"errors": [
+{
+"type": "tashkeel",
+"op": "replace",
+"ph": [
+2,
+4
+],
+"expected": "لِ",
+"heard": "لُ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "114:2",
+"heard": "لِكِننننَااااس",
+"errors": [
+{
+"type": "normal",
+"op": "delete",
+"ph": [
+0,
+2
+],
+"expected": "مَ",
+"heard": "",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "114:2",
+"heard": "رِمَلِكِننننَااااس",
+"errors": [
+{
+"type": "normal",
+"op": "insert",
+"ph": [
+0,
+0
+],
+"expected": "",
+"heard": "رِ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+},
+{
+"ayah": "114:2",
+"heard": "دَلِكِننننَااااس",
+"errors": [
+{
+"type": "normal",
+"op": "replace",
+"ph": [
+0,
+2
+],
+"expected": "مَ",
+"heard": "دَ",
+"expectedLen": -1,
+"heardLen": -1,
+"rules": []
+}
+]
+}
+]

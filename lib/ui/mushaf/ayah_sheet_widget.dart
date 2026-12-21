@@ -49,7 +49,7 @@ class _AyahSheetWidgetState extends ConsumerState<AyahSheetWidget> {
         ),
         decoration: BoxDecoration(
           color: colors.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.25),
@@ -101,63 +101,47 @@ class _AyahSheetWidgetState extends ConsumerState<AyahSheetWidget> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            Text(
-                              widget.verseKey,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: colors.foreground,
+                        Expanded(
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                widget.verseKey,
+                                style: AppText.title(colors.foreground, size: 16),
                               ),
-                            ),
-                            const SizedBox(width: 12),
-                            // Play Arabic Button
-                            ElevatedButton.icon(
-                              onPressed: () {
-                                ref.read(audioPlayerProvider.notifier).playAyah(
-                                  widget.verseKey,
-                                  modeOverride: AudioMode.arabic,
-                                );
-                              },
-                              icon: const Icon(Icons.play_arrow_rounded, size: 16, color: Colors.blue),
-                              label: const Text('العربية Audio', style: TextStyle(fontSize: 11)),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: colors.background,
-                                foregroundColor: colors.foreground,
-                                elevation: 0,
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(6),
-                                  side: BorderSide(color: colors.border),
+                              OutlinedButton.icon(
+                                onPressed: () {
+                                  ref.read(audioPlayerProvider.notifier).playAyah(
+                                    widget.verseKey,
+                                    modeOverride: AudioMode.arabic,
+                                  );
+                                },
+                                icon: Icon(Icons.play_arrow_rounded, size: 16, color: colors.accent),
+                                label: const Text('العربية', style: TextStyle(fontSize: 11)),
+                                style: OutlinedButton.styleFrom(
+                                  visualDensity: VisualDensity.compact,
+                                  padding: const EdgeInsets.symmetric(horizontal: 10),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            // Play Malayalam Button
-                            ElevatedButton.icon(
-                              onPressed: () {
-                                ref.read(audioPlayerProvider.notifier).playAyah(
-                                  widget.verseKey,
-                                  modeOverride: AudioMode.malayalam,
-                                );
-                              },
-                              icon: const Icon(Icons.play_arrow_rounded, size: 16, color: Color(0xFF059669)),
-                              label: const Text('മലയാളം Audio', style: TextStyle(fontSize: 11)),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: colors.background,
-                                foregroundColor: colors.foreground,
-                                elevation: 0,
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(6),
-                                  side: BorderSide(color: colors.border),
+                              OutlinedButton.icon(
+                                onPressed: () {
+                                  ref.read(audioPlayerProvider.notifier).playAyah(
+                                    widget.verseKey,
+                                    modeOverride: AudioMode.malayalam,
+                                  );
+                                },
+                                icon: Icon(Icons.play_arrow_rounded, size: 16, color: colors.accent),
+                                label: const Text('മലയാളം', style: TextStyle(fontSize: 11)),
+                                style: OutlinedButton.styleFrom(
+                                  visualDensity: VisualDensity.compact,
+                                  padding: const EdgeInsets.symmetric(horizontal: 10),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                         Row(
                           mainAxisSize: MainAxisSize.min,

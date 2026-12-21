@@ -52,3 +52,11 @@ scripts/telegram-bot/
 scratch/telegram-uploads/
 scratch/
 
+
+# On-device recitation checker (built by tool/fetch_recite_assets.sh)
+assets/recite/*
+!assets/recite/README.md
+tool/recite/node_modules/
+
+# Full-resolution simulator screenshots (local only)
+docs/screenshots-full/

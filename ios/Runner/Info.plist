@@ -11,7 +11,7 @@
 		<string>audio</string>
 	</array>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>This app requires microphone access for audio recitation and recording features.</string>
+	<string>Used to check your recitation on this device. Audio is not saved or sent anywhere.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSAppTransportSecurity</key>

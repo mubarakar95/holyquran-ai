@@ -93,8 +93,6 @@ class _FlashcardGameScreenState extends ConsumerState<FlashcardGameScreen> with 
       backgroundColor: colors.background,
       appBar: AppBar(
         title: const Text('Flashcards'),
-        backgroundColor: colors.surface,
-        foregroundColor: colors.foreground,
       ),
       body: SafeArea(
         child: isFinished
@@ -126,7 +124,7 @@ class _FlashcardGameScreenState extends ConsumerState<FlashcardGameScreen> with 
                           backgroundColor: colors.accent,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                         ),
                         child: const Text('Back to Vocabulary'),
                       ),
@@ -275,7 +273,7 @@ class _FlashcardGameScreenState extends ConsumerState<FlashcardGameScreen> with 
                               foregroundColor: Colors.orange,
                               side: const BorderSide(color: Colors.orange),
                               padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
                             ),
                             child: const Text('Still Learning'),
                           ),
@@ -288,7 +286,7 @@ class _FlashcardGameScreenState extends ConsumerState<FlashcardGameScreen> with 
                               backgroundColor: colors.accent,
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
                             ),
                             child: const Text('I Know It'),
                           ),
