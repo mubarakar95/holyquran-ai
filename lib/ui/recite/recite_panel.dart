@@ -26,7 +26,7 @@ class RecitePanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(reciteProvider);
+    final state = ref.watch(readerRecitationProvider);
     final controller = ref.read(reciteProvider.notifier);
     final from = state.from;
 

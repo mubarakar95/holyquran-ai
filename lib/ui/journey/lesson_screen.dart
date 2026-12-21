@@ -5,12 +5,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/journey/curriculum.dart';
 import '../../core/journey/exercises.dart';
+import '../../core/journey/recitation_score.dart';
+import '../../core/models/recitation.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/journey_provider.dart';
+import '../../providers/recite_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../common/app_ui.dart';
 
 const _arabicStyle = TextStyle(fontFamily: 'Amiri', fontSize: 26, height: 1.9);
+
+/// A recited range counts as right from this share of clean words.
+const _recitedWell = 0.8;
 
 /// Runs one short lesson: a handful of exercises, then the result.
 class LessonScreen extends ConsumerStatefulWidget {
@@ -22,10 +28,12 @@ class LessonScreen extends ConsumerStatefulWidget {
   ConsumerState<LessonScreen> createState() => _LessonScreenState();
 }
 
-class _LessonScreenState extends ConsumerState<LessonScreen> {
+class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBindingObserver {
+  late final ReciteController _recite;
+
   List<Exercise>? _exercises;
+  int? _startLevel;
   int _index = 0;
-  int _right = 0;
   bool _checked = false;
   bool _wasRight = false;
   bool _finished = false;
@@ -34,10 +42,56 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   int? _picked;
   final List<String> _ordered = [];
 
+  // The checker's verdict on the current recitation, once it is in.
+  RecitationResult? _recited;
+  bool _nothingHeard = false;
+
+  // What the lesson adds up to.
+  final List<({double score, double weight})> _results = [];
+  int _questionsRight = 0;
+  int _questions = 0;
+  int _wordsClean = 0;
+  int _wordsRecited = 0;
+  int _recitesSkipped = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _recite = ref.read(reciteProvider.notifier);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // The microphone never stays open behind another app.
+    if (state == AppLifecycleState.paused) _recite.stop();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    final recite = _recite;
+    // Providers can't change while the tree is being taken down.
+    Future.microtask(() {
+      if (recite.mounted) recite.closeIf(ReciteSource.journey);
+    });
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.fromMode(ref.watch(settingsProvider.select((s) => s.theme)));
     final words = ref.watch(nodeWordsProvider(widget.node.id));
+    final canRecite = ref.watch(reciteAvailableProvider);
+
+    ref.listen(reciteProvider, (previous, next) {
+      if (next.source != ReciteSource.journey || _checked) return;
+      final exercise = _exercises == null || _finished ? null : _exercises![_index];
+      if (exercise is! ReciteExercise) return;
+      if (previous?.status != ReciteStatus.done && next.status == ReciteStatus.done) {
+        _grade(exercise, next);
+      }
+    });
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -64,11 +118,18 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                   'so this lesson has nothing to ask.',
             );
           }
+          // Wait to know whether this phone can check recitation, so the
+          // lesson is built once, with or without reciting.
+          if (canRecite.isLoading) {
+            return Center(child: CircularProgressIndicator(color: colors.accent));
+          }
           _exercises ??= buildLesson(
             ayahs: data.ayahs,
             pool: data.pool,
-            // Seeded by node, so going back to a lesson is not a memory test
-            // of the previous shuffle.
+            level: _level,
+            recitation: canRecite.valueOrNull ?? false,
+            // Seeded by node and day, so going back to a lesson is not a
+            // memory test of the previous shuffle.
             random: Random(widget.node.id.hashCode ^ DateTime.now().day),
           );
           final exercises = _exercises!;
@@ -82,8 +143,13 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           if (_finished) {
             return _Result(
               colors: colors,
-              right: _right,
-              total: exercises.length,
+              score: _lessonScore,
+              heldBack: _lessonScore < weightedScore(_results),
+              questionsRight: _questionsRight,
+              questions: _questions,
+              wordsClean: _wordsClean,
+              wordsRecited: _wordsRecited,
+              recitesSkipped: _recitesSkipped,
               onDone: () => Navigator.of(context).pop(),
             );
           }
@@ -96,12 +162,13 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   Widget _exerciseView(AppColors colors, List<Exercise> exercises) {
     final exercise = exercises[_index];
     final padding = MediaQuery.paddingOf(context);
+    final reciting = exercise is ReciteExercise;
     return Column(
       children: [
         _Progress(colors: colors, value: (_index + (_checked ? 1 : 0)) / exercises.length),
         Expanded(
           child: ListView(
-            padding: EdgeInsets.fromLTRB(20, 20, 20, 20),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
             children: [
               Text(exercise.instruction, style: AppText.display(colors.foreground, size: 24)),
               const SizedBox(height: 20),
@@ -109,19 +176,29 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                 ChooseWordExercise e => _chooseWord(colors, e),
                 MatchMeaningExercise e => _matchMeaning(colors, e),
                 OrderWordsExercise e => _orderWords(colors, e),
+                ReciteExercise e => _reciteBody(colors, e),
               },
             ],
           ),
         ),
-        _Footer(
-          colors: colors,
-          checked: _checked,
-          wasRight: _wasRight,
-          canCheck: _canCheck(exercise),
-          isLast: _index == exercises.length - 1,
-          onCheck: () => _check(exercise),
-          onNext: () => _next(exercises.length),
-        ),
+        if (reciting && !_checked)
+          _SkipFooter(colors: colors, onSkip: () => _skipRecitation(exercises.length))
+        else
+          _Footer(
+            colors: colors,
+            checked: _checked,
+            wasRight: _wasRight,
+            canCheck: _canCheck(exercise),
+            isLast: _index == exercises.length - 1,
+            rightText: reciting ? 'Well recited' : 'Right',
+            wrongText: reciting ? 'Some words to go over' : 'Not quite',
+            detail: _recited == null
+                ? null
+                : '${_recited!.words - _recited!.marked.length} of ${_recited!.words} words clean'
+                    '${_recited!.slips > _recited!.marked.length ? ', with extra words' : ''}',
+            onCheck: () => _check(exercise),
+            onNext: () => _next(exercises.length),
+          ),
         SizedBox(height: padding.bottom + 8),
       ],
     );
@@ -264,11 +341,80 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     );
   }
 
+  Widget _reciteBody(AppColors colors, ReciteExercise e) {
+    final take = ref.watch(reciteProvider);
+    final live = take.source == ReciteSource.journey ? take : const RecitationState();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (e.cue != null) ...[
+          Text('AFTER THIS AYAH', style: AppText.eyebrow(colors.muted)),
+          const SizedBox(height: 8),
+          AppCard(
+            colors: colors,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            child: _AyahText(
+              colors: colors,
+              ayahs: [e.cue!],
+              show: (_) => true,
+              tint: (_) => colors.muted,
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+        AppCard(
+          colors: colors,
+          child: _AyahText(
+            colors: colors,
+            ayahs: e.ayahs,
+            show: (word) =>
+                e.mode == ReciteMode.readAlong ||
+                _recited != null ||
+                live.recited(word) ||
+                _mistaken(live, word),
+            tint: (word) {
+              if (_recited != null) {
+                return _recited!.marked.contains(word) ? Colors.redAccent : colors.accent;
+              }
+              if (_mistaken(live, word)) return Colors.redAccent;
+              if (live.recited(word)) return colors.accent;
+              return colors.foreground;
+            },
+          ),
+        ),
+        const SizedBox(height: 28),
+        if (!_checked)
+          _MicControl(
+            colors: colors,
+            status: live.status,
+            error: live.status == ReciteStatus.failed ? live.error : null,
+            nothingHeard: _nothingHeard,
+            onStart: () => _startReciting(e),
+            onStop: () => _recite.stop(),
+          ),
+      ],
+    );
+  }
+
+  static bool _mistaken(RecitationState take, WordRef word) =>
+      take.mistakes.values.any((m) => m.kind != 'added_word' && m.includes(word));
+
+  double get _lessonScore => lessonScore(
+        score: weightedScore(_results),
+        level: _level,
+        recitationSkipped: _recitesSkipped > 0,
+      );
+
+  /// The level the lesson began at; recording the result must not change it.
+  int get _level => _startLevel ??= ref.read(journeyProvider).mastery[widget.node.id]?.level ?? 0;
+
   // ── Answering ────────────────────────────────────────────────────────────
 
   bool _canCheck(Exercise exercise) => switch (exercise) {
         ChooseWordExercise() || MatchMeaningExercise() => _picked != null,
         OrderWordsExercise e => _ordered.length == e.correct.length,
+        // Reciting is checked by the checker, not by a button.
+        ReciteExercise() => false,
       };
 
   void _check(Exercise exercise) {
@@ -276,17 +422,64 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       ChooseWordExercise e => _picked == e.answerIndex,
       MatchMeaningExercise e => _picked == e.answerIndex,
       OrderWordsExercise e => _ordered.join(' ') == e.correct.join(' '),
+      ReciteExercise() => false,
     };
     setState(() {
       _checked = true;
       _wasRight = right;
-      if (right) _right++;
+      _questions++;
+      if (right) _questionsRight++;
+      _results.add((score: right ? 1.0 : 0.0, weight: exercise.weight));
     });
   }
 
+  Future<void> _startReciting(ReciteExercise e) async {
+    setState(() => _nothingHeard = false);
+    await _recite.start(
+      surah: e.surah,
+      fromAyah: e.fromAyah,
+      toAyah: e.toAyah,
+      source: ReciteSource.journey,
+    );
+  }
+
+  void _grade(ReciteExercise exercise, RecitationState take) {
+    final result = scoreRecitation(
+      surah: exercise.surah,
+      wordsPerAyah: exercise.wordsPerAyah,
+      furthest: take.furthest,
+      mistakes: take.mistakes.values,
+    );
+    if (!result.heardAnything) {
+      // A silent take is a microphone or noise problem, not a wrong answer.
+      setState(() => _nothingHeard = true);
+      _recite.closeIf(ReciteSource.journey);
+      return;
+    }
+    setState(() {
+      _checked = true;
+      _recited = result;
+      _wasRight = result.score >= _recitedWell;
+      _wordsRecited += result.words;
+      _wordsClean += result.words - result.marked.length;
+      _results.add((score: result.score, weight: exercise.weight));
+    });
+  }
+
+  /// Moves past a recitation without counting it either way.
+  void _skipRecitation(int total) {
+    _recitesSkipped++;
+    _recite.closeIf(ReciteSource.journey);
+    _next(total);
+  }
+
   void _next(int total) {
+    _recite.closeIf(ReciteSource.journey);
     if (_index == total - 1) {
-      ref.read(journeyProvider.notifier).recordLesson(widget.node.id, _right / total);
+      // A lesson of skipped recitations alone still records its questions.
+      if (_results.isNotEmpty) {
+        ref.read(journeyProvider.notifier).recordLesson(widget.node.id, _lessonScore);
+      }
       setState(() => _finished = true);
       return;
     }
@@ -296,11 +489,154 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       _wasRight = false;
       _picked = null;
       _ordered.clear();
+      _recited = null;
+      _nothingHeard = false;
     });
   }
 }
 
 // ── Pieces ─────────────────────────────────────────────────────────────────
+
+/// Ayahs laid out right to left, word by word, each word shown or hidden and
+/// tinted by the caller. Hidden words keep their width as a soft bar, so the
+/// line does not jump as they appear.
+class _AyahText extends StatelessWidget {
+  final AppColors colors;
+  final List<AyahWords> ayahs;
+  final bool Function(WordRef word) show;
+  final Color Function(WordRef word) tint;
+
+  const _AyahText({
+    required this.colors,
+    required this.ayahs,
+    required this.show,
+    required this.tint,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          for (final ayah in ayahs) ...[
+            for (var w = 0; w < ayah.arabic.length; w++)
+              _word(ayah.arabic[w], WordRef(ayah.surah, ayah.ayah, w + 1)),
+            Container(
+              width: 30,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: colors.accent.withValues(alpha: 0.6), width: 1.2),
+              ),
+              child: Text(
+                _arabicDigits(ayah.ayah),
+                style: TextStyle(fontSize: 14, height: 1, color: colors.accent),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _word(String text, WordRef ref) {
+    final style = _arabicStyle.copyWith(color: tint(ref));
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      child: show(ref)
+          ? Text(text, key: const ValueKey(true), style: style)
+          : Container(
+              key: const ValueKey(false),
+              decoration: BoxDecoration(
+                color: colors.border.withValues(alpha: 0.7),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(text, style: style.copyWith(color: Colors.transparent)),
+            ),
+    );
+  }
+
+  static String _arabicDigits(int n) =>
+      n.toString().split('').map((d) => String.fromCharCode(0x0660 + int.parse(d))).join();
+}
+
+/// The microphone button and what the checker is doing.
+class _MicControl extends StatelessWidget {
+  final AppColors colors;
+  final ReciteStatus status;
+  final String? error;
+  final bool nothingHeard;
+  final VoidCallback onStart;
+  final VoidCallback onStop;
+
+  const _MicControl({
+    required this.colors,
+    required this.status,
+    required this.error,
+    required this.nothingHeard,
+    required this.onStart,
+    required this.onStop,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final listening = status == ReciteStatus.listening;
+    final busy = status == ReciteStatus.loading || status == ReciteStatus.finishing;
+    final note = switch (status) {
+      ReciteStatus.loading => 'Getting the checker ready',
+      ReciteStatus.listening => 'Listening. Tap when you finish.',
+      ReciteStatus.finishing => 'Checking',
+      ReciteStatus.failed => error ?? 'The recitation checker could not start.',
+      _ => nothingHeard ? 'Nothing heard. Check the microphone and try again.' : 'Tap, then recite',
+    };
+
+    return Column(
+      children: [
+        SizedBox(
+          width: 84,
+          height: 84,
+          child: busy
+              ? Padding(
+                  padding: const EdgeInsets.all(22),
+                  child: CircularProgressIndicator(color: colors.accent, strokeWidth: 3),
+                )
+              : Semantics(
+                  button: true,
+                  label: listening ? 'Finish reciting' : 'Start reciting',
+                  child: Material(
+                    color: listening ? colors.pill : colors.accent,
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: listening ? onStop : onStart,
+                      child: Icon(
+                        listening ? Icons.stop_rounded : Icons.mic_rounded,
+                        color: colors.onPill,
+                        size: 38,
+                      ),
+                    ),
+                  ),
+                ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          note,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 15,
+            color: status == ReciteStatus.failed || nothingHeard ? Colors.redAccent : colors.muted,
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 class _Progress extends StatelessWidget {
   final AppColors colors;
@@ -364,9 +700,7 @@ class _OptionTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: selected && correct == null
-            ? colors.accent.withValues(alpha: 0.08)
-            : colors.surface,
+        color: selected && correct == null ? colors.accent.withValues(alpha: 0.08) : colors.surface,
         borderRadius: BorderRadius.circular(AppRadius.tile),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.tile),
@@ -458,6 +792,9 @@ class _Footer extends StatelessWidget {
   final bool wasRight;
   final bool canCheck;
   final bool isLast;
+  final String rightText;
+  final String wrongText;
+  final String? detail;
   final VoidCallback onCheck;
   final VoidCallback onNext;
 
@@ -467,6 +804,9 @@ class _Footer extends StatelessWidget {
     required this.wasRight,
     required this.canCheck,
     required this.isLast,
+    required this.rightText,
+    required this.wrongText,
+    required this.detail,
     required this.onCheck,
     required this.onNext,
   });
@@ -494,9 +834,16 @@ class _Footer extends StatelessWidget {
                     color: wasRight ? colors.accent : Colors.redAccent,
                   ),
                   const SizedBox(width: 10),
-                  Text(
-                    wasRight ? 'Right' : 'Not quite',
-                    style: AppText.title(colors.foreground, size: 17),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(wasRight ? rightText : wrongText,
+                            style: AppText.title(colors.foreground, size: 17)),
+                        if (detail != null)
+                          Text(detail!, style: TextStyle(fontSize: 13, color: colors.muted)),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -508,9 +855,7 @@ class _Footer extends StatelessWidget {
                 backgroundColor: colors.pill,
                 foregroundColor: colors.onPill,
                 disabledBackgroundColor: colors.border,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.pill)),
               ),
               onPressed: checked ? onNext : (canCheck ? onCheck : null),
               child: Text(
@@ -525,27 +870,72 @@ class _Footer extends StatelessWidget {
   }
 }
 
+/// Below a recitation, before it is checked: a way past it for someone who
+/// can't speak aloud right now. A skip counts neither way.
+class _SkipFooter extends StatelessWidget {
+  final AppColors colors;
+  final VoidCallback onSkip;
+
+  const _SkipFooter({required this.colors, required this.onSkip});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+      decoration: BoxDecoration(border: Border(top: BorderSide(color: colors.border))),
+      child: SizedBox(
+        height: 52,
+        child: OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: colors.foreground,
+            side: BorderSide(color: colors.border),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.pill)),
+          ),
+          onPressed: onSkip,
+          child: const Text("Can't recite now", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        ),
+      ),
+    );
+  }
+}
+
 class _Result extends StatelessWidget {
   final AppColors colors;
-  final int right;
-  final int total;
+  final double score;
+  final int questionsRight;
+  final int questions;
+  final int wordsClean;
+  final int wordsRecited;
+  final int recitesSkipped;
+  final bool heldBack;
   final VoidCallback onDone;
 
   const _Result({
     required this.colors,
-    required this.right,
-    required this.total,
+    required this.score,
+    required this.heldBack,
+    required this.questionsRight,
+    required this.questions,
+    required this.wordsClean,
+    required this.wordsRecited,
+    required this.recitesSkipped,
     required this.onDone,
   });
 
   @override
   Widget build(BuildContext context) {
-    final share = total == 0 ? 0.0 : right / total;
-    final (headline, note) = switch (share) {
+    final (headline, note) = switch (score) {
       >= 0.8 => ('Well held', 'This lesson moves up a level and comes back later.'),
+      _ when heldBack => ('Well read', 'To count it as memorised, recite it next time.'),
       >= 0.5 => ('Getting there', 'It stays at the same level and returns soon.'),
       _ => ('Go over it again', 'It will come back right away. Nothing is lost.'),
     };
+    final lines = [
+      if (questions > 0) '$questionsRight of $questions questions right',
+      if (wordsRecited > 0) '$wordsClean of $wordsRecited words recited cleanly',
+      if (recitesSkipped > 0) 'Reciting skipped this time',
+    ];
     return Padding(
       padding: const EdgeInsets.all(28),
       child: Column(
@@ -554,7 +944,11 @@ class _Result extends StatelessWidget {
         children: [
           Text(headline, style: AppText.display(colors.foreground, size: 38)),
           const SizedBox(height: 12),
-          Text('$right of $total right', style: TextStyle(fontSize: 17, color: colors.muted)),
+          for (final line in lines)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(line, style: TextStyle(fontSize: 17, color: colors.muted)),
+            ),
           const SizedBox(height: 8),
           Text(note, style: TextStyle(fontSize: 15, color: colors.muted, height: 1.4)),
           const SizedBox(height: 32),
@@ -564,13 +958,10 @@ class _Result extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: colors.pill,
                 foregroundColor: colors.onPill,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.pill)),
               ),
               onPressed: onDone,
-              child: const Text('Back to the path',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              child: const Text('Back to the path', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             ),
           ),
         ],

@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/journey/curriculum.dart';
 import '../core/journey/exercises.dart';
 import '../core/journey/review.dart';
+import '../core/services/recite_server.dart';
+import 'recite_provider.dart';
 import 'service_providers.dart';
 
 const _masteryKey = 'quran-journey-mastery';
@@ -129,4 +131,11 @@ final nodeWordsProvider = FutureProvider.family<NodeWords, String>((ref, nodeId)
   }
 
   return NodeWords(ayahs: ayahs, pool: pool);
+});
+
+/// Whether lessons can include reciting: a phone whose build has the
+/// recitation checker. Without it, lessons fall back to the text questions.
+final reciteAvailableProvider = FutureProvider<bool>((ref) async {
+  if (!ReciteController.supported) return false;
+  return ReciteServer.installed();
 });

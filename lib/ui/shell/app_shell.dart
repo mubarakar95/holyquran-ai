@@ -19,7 +19,6 @@ import '../mushaf/ayah_sheet_widget.dart';
 import '../mushaf/reader_screen.dart';
 import '../practice/practice_screen.dart';
 import '../profile/profile_screen.dart';
-import '../recite/recite_host.dart';
 import 'floating_tab_bar.dart';
 
 /// The tabs, plus what must stay alive whichever one is showing: the audio
@@ -177,7 +176,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     ];
     final reading = tab == AppTab.mushaf;
     final swipeWords = ref.watch(quranPageProvider.select((s) => s.showSwipeWBW));
-    final reciting = ref.watch(reciteProvider.select((s) => s.status != ReciteStatus.off));
+    final reciting = ref.watch(readerRecitationProvider.select((s) => s.status != ReciteStatus.off));
     // The player and the recitation panel take the tab bar's place.
     final panel = reading && (listening || reciting);
     final barHidden = reading && isFullScreen && !swipeWords;
@@ -190,8 +189,6 @@ class _AppShellState extends ConsumerState<AppShell> {
         onKeyEvent: _handleKey,
         child: Stack(
           children: [
-            // Out of sight behind the app.
-            const Positioned(left: 0, top: 0, child: ReciteHost()),
             Scaffold(
               extendBody: true,
               backgroundColor: colors.background,

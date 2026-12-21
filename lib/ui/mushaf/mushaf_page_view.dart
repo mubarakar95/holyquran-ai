@@ -331,7 +331,7 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
     final highlightWord = ref.watch(quranPageProvider.select((s) => s.highlightWord));
     final settings = ref.watch(settingsProvider);
     final colors = AppColors.fromMode(settings.theme);
-    final recitation = ref.watch(reciteProvider);
+    final recitation = ref.watch(readerRecitationProvider);
 
     final pageState = QuranPageState(
       currentPage: widget.pageNumber,

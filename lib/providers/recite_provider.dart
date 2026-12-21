@@ -30,14 +30,20 @@ class ReciteController extends StateNotifier<RecitationState> {
 
   static bool get supported => !kIsWeb && (Platform.isIOS || Platform.isAndroid);
 
-  /// Listens from [fromAyah] to the end of the surah.
-  Future<void> start({required int surah, required int fromAyah, required int toAyah}) async {
+  /// Listens from [fromAyah] to [toAyah].
+  Future<void> start({
+    required int surah,
+    required int fromAyah,
+    required int toAyah,
+    ReciteSource source = ReciteSource.reader,
+  }) async {
     final take = ++_take;
     await _stopAudio();
     state = RecitationState(
       status: ReciteStatus.loading,
       from: WordRef(surah, fromAyah, 1),
       hideText: state.hideText,
+      source: source,
     );
     try {
       if (!supported) throw const _ReciteError('Recitation check needs an iPhone or Android phone.');
@@ -138,6 +144,12 @@ class ReciteController extends StateNotifier<RecitationState> {
     state = RecitationState(hideText: state.hideText);
   }
 
+  /// Clears the take only if [source] started it, so leaving a lesson never
+  /// ends a take the reader owns.
+  void closeIf(ReciteSource source) {
+    if (state.source == source && state.status != ReciteStatus.off) close();
+  }
+
   void toggleHideText() => state = state.copyWith(hideText: !state.hideText);
 
   @override
@@ -159,3 +171,11 @@ class _ReciteError implements Exception {
 }
 
 final reciteProvider = StateNotifierProvider<ReciteController, RecitationState>((ref) => ReciteController());
+
+/// The take as the Mushaf reader sees it. A Journey lesson's take reads as
+/// "off" here, so the reader (kept alive behind the tabs) never turns pages,
+/// marks words or opens its review sheet for a lesson.
+final readerRecitationProvider = Provider<RecitationState>((ref) {
+  final state = ref.watch(reciteProvider);
+  return state.source == ReciteSource.reader ? state : RecitationState(hideText: state.hideText);
+});

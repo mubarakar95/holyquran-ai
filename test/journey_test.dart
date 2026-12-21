@@ -3,7 +3,9 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_easy_native/core/journey/curriculum.dart';
 import 'package:quran_easy_native/core/journey/exercises.dart';
+import 'package:quran_easy_native/core/journey/recitation_score.dart';
 import 'package:quran_easy_native/core/journey/review.dart';
+import 'package:quran_easy_native/core/models/recitation.dart';
 
 final _now = DateTime(2026, 12, 21, 9);
 
@@ -234,6 +236,8 @@ void main() {
             expect(e.shuffled.toSet(), e.correct.toSet());
             expect(e.shuffled.join(' '), isNot(e.correct.join(' ')),
                 reason: 'the answer must not already be laid out');
+          case ReciteExercise():
+            fail('reciting is off unless asked for');
         }
       }
     });
@@ -279,6 +283,7 @@ void main() {
           ChooseWordExercise e => 'blank:${e.verseKey}:${e.blankIndex}',
           MatchMeaningExercise e => 'mean:${e.verseKey}:${e.arabic}',
           OrderWordsExercise e => 'order:${e.verseKey}',
+          ReciteExercise e => 'recite:${e.verseKey}:${e.mode}',
         };
         expect(seen.add(signature), isTrue, reason: '$signature was asked twice');
       }
@@ -292,6 +297,147 @@ void main() {
       );
       // Two words cannot fill four options, and ordering needs three words.
       expect(made, isEmpty);
+    });
+  });
+
+  group('reciting in a lesson', () {
+    final ayahs = [_ayah('113:1', 4), _ayah('113:2', 3), _ayah('113:3', 4), _ayah('113:4', 4)];
+    final pool = [_ayah('113:5', 5), _ayah('114:1', 4), _ayah('114:2', 3)];
+
+    test('is left out unless the phone can check recitation', () {
+      final made = buildLesson(ayahs: ayahs, pool: pool, random: Random(1));
+      expect(made.whereType<ReciteExercise>(), isEmpty);
+    });
+
+    test('the first time through, the lesson ends by reading it aloud with the text shown', () {
+      final made = buildLesson(ayahs: ayahs, pool: pool, random: Random(1), recitation: true);
+      expect(made.length, 6);
+      final recites = made.whereType<ReciteExercise>().toList();
+      expect(recites.length, 1);
+      final checkpoint = recites.single;
+      expect(identical(made.last, checkpoint), isTrue);
+      expect(checkpoint.checkpoint, isTrue);
+      expect(checkpoint.mode, ReciteMode.readAlong);
+      expect(checkpoint.fromAyah, 1);
+      expect(checkpoint.toAyah, 4);
+      expect(checkpoint.weight, 2);
+      expect(checkpoint.wordsPerAyah, {1: 4, 2: 3, 3: 4, 4: 4});
+    });
+
+    test('once held, it links one ayah to the next and ends from memory', () {
+      final made = buildLesson(ayahs: ayahs, pool: pool, random: Random(4), recitation: true, level: 2);
+      expect(made.length, 6);
+      final recites = made.whereType<ReciteExercise>().toList();
+      expect(recites.length, 2);
+
+      final link = recites.first;
+      expect(link.mode, ReciteMode.continueNext);
+      expect(link.ayahs.length, 1);
+      expect(link.cue!.ayah, link.fromAyah - 1, reason: 'the cue is the ayah just before');
+
+      final checkpoint = recites.last;
+      expect(checkpoint.mode, ReciteMode.fromMemory);
+      expect(checkpoint.checkpoint, isTrue);
+      expect(identical(made.last, checkpoint), isTrue);
+    });
+
+    test('a broken run of ayahs is not sent to the checker', () {
+      final gappy = [_ayah('113:1', 4), _ayah('113:3', 4)];
+      final made = buildLesson(ayahs: gappy, pool: pool, random: Random(1), recitation: true);
+      expect(made.whereType<ReciteExercise>(), isEmpty);
+    });
+  });
+
+  group('recitation score', () {
+    const words = {1: 4, 2: 3}; // Seven words over two ayahs of surah 113.
+
+    test('a clean take of the whole range scores full marks', () {
+      final r = scoreRecitation(
+          surah: 113, wordsPerAyah: words, furthest: const WordRef(113, 2, 3), mistakes: const []);
+      expect(r.score, 1.0);
+      expect(r.marked, isEmpty);
+      expect(r.heardAnything, isTrue);
+    });
+
+    test('the last word counts once the one before it was heard', () {
+      // The checker confirms a word only on hearing the next, so the last
+      // word of a range is never confirmed.
+      final r = scoreRecitation(
+          surah: 113, wordsPerAyah: words, furthest: const WordRef(113, 2, 2), mistakes: const []);
+      expect(r.score, 1.0);
+    });
+
+    test('words never reached count against the take', () {
+      final r = scoreRecitation(
+          surah: 113, wordsPerAyah: words, furthest: const WordRef(113, 1, 4), mistakes: const []);
+      expect(r.marked, {const WordRef(113, 2, 1), const WordRef(113, 2, 2), const WordRef(113, 2, 3)});
+      expect(r.score, closeTo(4 / 7, 1e-9));
+    });
+
+    test('a wrong or left-out word is marked, an extra word costs one', () {
+      final r = scoreRecitation(
+        surah: 113,
+        wordsPerAyah: words,
+        furthest: const WordRef(113, 2, 3),
+        mistakes: const [
+          Mistake(id: 'a', kind: 'wrong_word', at: WordRef(113, 1, 2)),
+          Mistake(id: 'b', kind: 'omitted_word', at: WordRef(113, 2, 1)),
+          Mistake(id: 'c', kind: 'added_word', at: WordRef(113, 1, 3)),
+        ],
+      );
+      expect(r.marked, {const WordRef(113, 1, 2), const WordRef(113, 2, 1)});
+      expect(r.slips, 3);
+      expect(r.score, closeTo(4 / 7, 1e-9));
+    });
+
+    test('a skipped passage marks every word it covers', () {
+      final r = scoreRecitation(
+        surah: 113,
+        wordsPerAyah: words,
+        furthest: const WordRef(113, 2, 3),
+        mistakes: const [
+          Mistake(id: 'a', kind: 'skipped_passage', at: WordRef(113, 1, 3), to: WordRef(113, 2, 1)),
+        ],
+      );
+      expect(r.marked.length, 3);
+    });
+
+    test('mistakes outside the range are ignored', () {
+      final r = scoreRecitation(
+        surah: 113,
+        wordsPerAyah: words,
+        furthest: const WordRef(113, 3, 2),
+        mistakes: const [
+          Mistake(id: 'a', kind: 'wrong_word', at: WordRef(113, 3, 1)),
+          Mistake(id: 'b', kind: 'added_word', at: WordRef(113, 3, 2)),
+        ],
+      );
+      expect(r.score, 1.0);
+    });
+
+    test('silence is not graded: nothing heard is told apart from a poor take', () {
+      final r = scoreRecitation(surah: 113, wordsPerAyah: words, furthest: null, mistakes: const []);
+      expect(r.heardAnything, isFalse);
+    });
+
+    test('skipping the recitation can open the next lesson but not count it as memorised', () {
+      // First pass: reading and understanding are enough to move on.
+      expect(lessonScore(score: 1.0, level: 0, recitationSkipped: true), 1.0);
+      // Later passes: the level can hold, not rise.
+      final held = lessonScore(score: 1.0, level: 2, recitationSkipped: true);
+      expect(const Mastery(level: 2, attempts: 2).afterLesson(held, DateTime(2026)).level, 2);
+      // Reciting lifts the cap.
+      expect(lessonScore(score: 1.0, level: 2, recitationSkipped: false), 1.0);
+      // A poor score is not raised by the cap.
+      expect(lessonScore(score: 0.3, level: 2, recitationSkipped: true), 0.3);
+    });
+
+    test('a lesson weighs each exercise by its weight', () {
+      expect(weightedScore(const []), 0);
+      expect(
+        weightedScore(const [(score: 1.0, weight: 1.0), (score: 1.0, weight: 1.0), (score: 0.5, weight: 2.0)]),
+        closeTo(0.75, 1e-9),
+      );
     });
   });
 }

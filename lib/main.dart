@@ -7,6 +7,7 @@ import 'core/services/supabase_service.dart';
 import 'core/theme/app_theme.dart';
 import 'providers/service_providers.dart';
 import 'providers/settings_provider.dart';
+import 'ui/recite/recite_host.dart';
 import 'ui/shell/app_shell.dart';
 
 void main() async {
@@ -57,6 +58,15 @@ class QuranEasyApp extends ConsumerWidget {
       title: 'Quran Easy Malayalam',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.getTheme(settings.theme),
+      // The recitation checker's page sits out of sight above the navigator,
+      // so it keeps running under any screen pushed over the tabs, such as a
+      // Journey lesson. A web view in a covered route is taken off screen.
+      builder: (context, child) => Stack(
+        children: [
+          const Positioned(left: 0, top: 0, child: ReciteHost()),
+          if (child != null) Positioned.fill(child: child),
+        ],
+      ),
       home: const AppShell(),
     );
   }

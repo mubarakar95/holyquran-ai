@@ -175,7 +175,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
   }
 
   void _review(AppColors colors) {
-    showReciteReview(context, colors, ref.read(reciteProvider).mistakes.values.toList(), onOpen: _showWord);
+    showReciteReview(context, colors, ref.read(readerRecitationProvider).mistakes.values.toList(), onOpen: _showWord);
   }
 
   @override
@@ -189,7 +189,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     final theme = ref.watch(settingsProvider.select((s) => s.theme));
     final colors = AppColors.fromMode(theme);
     final listening = ref.watch(listeningProvider);
-    final reciting = ref.watch(reciteProvider.select((s) => s.status != ReciteStatus.off));
+    final reciting = ref.watch(readerRecitationProvider.select((s) => s.status != ReciteStatus.off));
     // The device's own insets, and those plus the tab bar.
     final device = MediaQuery.viewPaddingOf(context);
     final padding = MediaQuery.paddingOf(context);
@@ -199,11 +199,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     // Turning the page means the reader is reading: get out of the way.
     ref.listen(quranPageProvider.select((s) => s.currentPage), (_, __) => _setBarsHidden(true));
     // Follow the reciter onto the next page.
-    ref.listen(reciteProvider.select((s) => s.current), (_, word) {
+    ref.listen(readerRecitationProvider.select((s) => s.current), (_, word) {
       if (word != null) _showWord(word);
     });
-    ref.listen(reciteProvider.select((s) => s.status), (_, status) {
-      if (status == ReciteStatus.done && ref.read(reciteProvider).mistakes.isNotEmpty) _review(colors);
+    ref.listen(readerRecitationProvider.select((s) => s.status), (_, status) {
+      if (status == ReciteStatus.done && ref.read(readerRecitationProvider).mistakes.isNotEmpty) _review(colors);
     });
 
     final panel = listening || reciting;

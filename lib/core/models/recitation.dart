@@ -66,6 +66,10 @@ class Mistake {
 
 enum ReciteStatus { off, loading, listening, finishing, done, failed }
 
+/// Who started a take. There is one checker, shared by the Mushaf reader and
+/// Journey lessons; each only follows its own takes.
+enum ReciteSource { reader, journey }
+
 class RecitationState {
   final ReciteStatus status;
   final String? error;
@@ -83,6 +87,8 @@ class RecitationState {
   /// Hides words until they are recited, for memorisation.
   final bool hideText;
 
+  final ReciteSource source;
+
   const RecitationState({
     this.status = ReciteStatus.off,
     this.error,
@@ -91,6 +97,7 @@ class RecitationState {
     this.furthest,
     this.mistakes = const {},
     this.hideText = false,
+    this.source = ReciteSource.reader,
   });
 
   bool get active =>
@@ -117,6 +124,7 @@ class RecitationState {
     WordRef? furthest,
     Map<String, Mistake>? mistakes,
     bool? hideText,
+    ReciteSource? source,
   }) {
     return RecitationState(
       status: status ?? this.status,
@@ -126,6 +134,7 @@ class RecitationState {
       furthest: furthest ?? this.furthest,
       mistakes: mistakes ?? this.mistakes,
       hideText: hideText ?? this.hideText,
+      source: source ?? this.source,
     );
   }
 

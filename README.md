@@ -24,8 +24,10 @@ Taken on the iPhone 17 simulator. Full-size versions are not stored in the repos
 | <img src="docs/screenshots/08-ornaments-page-frame.jpg" width="240"> | <img src="docs/screenshots/09-ornaments-surah-header.jpg" width="240"> | <img src="docs/screenshots/10-ornaments-ayah-marker.jpg" width="240"> |
 | **Dark theme** | **Tab bar hidden** | |
 | <img src="docs/screenshots/13-reader-dark.jpg" width="240"> | <img src="docs/screenshots/14-reader-tabbar-hidden.jpg" width="240"> | |
-| **Journey (path)** | **Journey (lesson)** | |
-| <img src="docs/screenshots/15-journey-path.jpg" width="240"> | <img src="docs/screenshots/16-journey-lesson.jpg" width="240"> | |
+| **Journey (path)** | **Journey (lesson)** | **What comes next?** |
+| <img src="docs/screenshots/15-journey-path.jpg" width="240"> | <img src="docs/screenshots/16-journey-lesson.jpg" width="240"> | <img src="docs/screenshots/17-journey-recite-next.jpg" width="240"> |
+| **Recite from memory** | | |
+| <img src="docs/screenshots/18-journey-recite-memory.jpg" width="240"> | | |
 
 ## Features
 
@@ -57,13 +59,22 @@ Taken on the iPhone 17 simulator. Full-size versions are not stored in the repos
 - A path through **Juz Amma**, 124 lessons long, running the way the juz is usually learned: An-Nas first, then
   backwards towards An-Naba. Surahs of seven ayahs or fewer are one lesson; longer ones are split evenly, so no
   lesson is a single stray ayah.
-- Each lesson is about six questions built from the app's own data, with wrong answers drawn from the same
+- Each lesson is about six steps built from the app's own data, with wrong answers drawn from the same
   surah: **fill the missing word**, **match the word to its Malayalam meaning**, **put the ayah in order**.
+- **Reciting, in the order hifz is taught.** Lessons end at the microphone, checked word by word by the same
+  on-device checker as Recite. The first time through, you **read the lesson aloud** with the text shown. After
+  that, **"what comes next?"** shows one ayah and hides the next for you to recite, and the lesson ends by
+  **reciting it all from memory**: hidden words appear as you say them, and wrong, missing or extra words are
+  marked. The recitation checkpoint counts double.
+- A silent take ("Nothing heard") is never marked wrong, and **Can't recite now** skips a recitation without
+  counting it. Reading and understanding are enough to open the next lesson, but a lesson only rises past level 1
+  (counted as memorised) once it has been recited.
 - **Mastery, not hearts.** Every lesson carries a level from 0 to 5 that decides when it comes back
   (1, 3, 7, 16 then 35 days, scaled by an SM-2-style ease). A shaky lesson simply returns sooner — nothing is
   ever locked after a mistake, and there are no points that could imply religious reward.
-- Progress is kept on the device only. See [`lib/core/journey/`](lib/core/journey) — the curriculum, the review
-  engine and the question builder are pure Dart with no Flutter imports, and are covered by 24 tests.
+- Progress is kept on the device only. See [`lib/core/journey/`](lib/core/journey): the curriculum, the review
+  engine, the lesson builder and the recitation scoring are pure Dart with no Flutter imports, and are covered by
+  37 tests.
 
 **Practice and progress**
 
@@ -179,9 +190,11 @@ backend, replace the URL and publishable key there.
 ## Known limits
 
 - Recitation check: word level only, simulator-tested, iOS 16.4 or later, about 90 MB of extra files.
-- Journey covers Juz Amma only, and its questions are built from text rather than sound: no exercise listens to
-  you yet. The word-by-word data folds particles into the word beside them, so meaning questions skip those
-  words and a few pairings are looser than a teacher would make them.
+- Journey covers Juz Amma only. Its recitation steps check **words, not tajweed**: the checker hears which words
+  you said, not how you pronounced them. Grading of real recitation has only been tested with silence on the
+  simulator, which has no microphone input; it needs checking on a phone. The word-by-word data folds particles
+  into the word beside them, so meaning questions skip those words and a few pairings are looser than a teacher
+  would make them.
 - Plans screen is a preview; nothing is charged.
 - Ask the Quran is not hosted; release builds hide it unless a service URL is given.
 - On iOS simulators with Xcode 27.x, build with `xcodebuild` rather than `flutter build ios --simulator`.

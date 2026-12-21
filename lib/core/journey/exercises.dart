@@ -21,6 +21,9 @@ class AyahWords {
   /// Word positions that carry a meaning of their own.
   List<int> get translatedWords =>
       [for (var i = 0; i < meanings.length; i++) if (meanings[i].trim().isNotEmpty) i];
+
+  int get surah => int.parse(verseKey.split(':')[0]);
+  int get ayah => int.parse(verseKey.split(':')[1]);
 }
 
 sealed class Exercise {
@@ -29,6 +32,9 @@ sealed class Exercise {
 
   /// Shown above the exercise.
   String get instruction;
+
+  /// How much it counts towards the lesson's score.
+  double get weight => 1;
 }
 
 /// The ayah with one word taken out, and four Arabic words to choose from.
@@ -82,6 +88,56 @@ class OrderWordsExercise extends Exercise {
   String get instruction => 'Put the ayah in order';
 }
 
+/// How a recitation exercise shows the text.
+enum ReciteMode {
+  /// The ayahs are on screen: read them aloud (nazira).
+  readAlong,
+
+  /// The ayahs are hidden and appear word by word as they are recited.
+  fromMemory,
+
+  /// The ayah before is shown as a cue, and the next one is recited from
+  /// memory: the link between ayahs that hifz depends on.
+  continueNext,
+}
+
+/// Recite one or more ayahs aloud, checked word by word by the on-device
+/// recitation checker.
+class ReciteExercise extends Exercise {
+  /// The ayahs to recite, in order and without gaps.
+  final List<AyahWords> ayahs;
+  final ReciteMode mode;
+
+  /// The ayah shown before the hidden one, for [ReciteMode.continueNext].
+  final AyahWords? cue;
+
+  /// The end-of-lesson test of the whole lesson. Counts double.
+  final bool checkpoint;
+
+  ReciteExercise({
+    required this.ayahs,
+    required this.mode,
+    this.cue,
+    this.checkpoint = false,
+  }) : super(ayahs.first.verseKey);
+
+  int get surah => ayahs.first.surah;
+  int get fromAyah => ayahs.first.ayah;
+  int get toAyah => ayahs.last.ayah;
+
+  Map<int, int> get wordsPerAyah => {for (final a in ayahs) a.ayah: a.arabic.length};
+
+  @override
+  double get weight => checkpoint ? 2 : 1;
+
+  @override
+  String get instruction => switch (mode) {
+        ReciteMode.readAlong => checkpoint ? 'Read the lesson aloud' : 'Read this aloud',
+        ReciteMode.fromMemory => checkpoint ? 'Recite the lesson from memory' : 'Recite it from memory',
+        ReciteMode.continueNext => 'What comes next? Recite it',
+      };
+}
+
 const _optionCount = 4;
 
 /// Builds a short lesson from the ayahs of one node.
@@ -89,15 +145,59 @@ const _optionCount = 4;
 /// [pool] supplies wrong answers; pass the surrounding surah so the choices
 /// look plausible. The [random] is taken as an argument so a lesson can be
 /// rebuilt exactly in a test.
+///
+/// With [recitation] on, the lesson ends in reciting, following the usual
+/// order of hifz: the first time through ([level] 0) the lesson is read aloud
+/// with the text on screen; after that, one ayah is recited from the one
+/// before it and the whole lesson from memory.
 List<Exercise> buildLesson({
   required List<AyahWords> ayahs,
   required List<AyahWords> pool,
   required Random random,
   int count = 6,
+  int level = 0,
+  bool recitation = false,
 }) {
   final usable = [for (final a in ayahs) if (a.isUsable) a];
   if (usable.isEmpty) return const [];
 
+  if (!recitation || !_inOneRun(usable)) {
+    return _textExercises(usable, pool, random, count);
+  }
+  final learning = level <= 0;
+  final text = _textExercises(usable, pool, random, count - (learning ? 1 : 2));
+  if (text.isEmpty) return const [];
+
+  ReciteExercise? link;
+  if (!learning && usable.length >= 2) {
+    final i = 1 + random.nextInt(usable.length - 1);
+    link = ReciteExercise(ayahs: [usable[i]], cue: usable[i - 1], mode: ReciteMode.continueNext);
+  }
+  return [
+    ...text,
+    if (link != null) link,
+    ReciteExercise(
+      ayahs: usable,
+      mode: learning ? ReciteMode.readAlong : ReciteMode.fromMemory,
+      checkpoint: true,
+    ),
+  ];
+}
+
+/// The checker takes one unbroken run of ayahs from one surah.
+bool _inOneRun(List<AyahWords> ayahs) {
+  for (var i = 1; i < ayahs.length; i++) {
+    if (ayahs[i].surah != ayahs[0].surah || ayahs[i].ayah != ayahs[i - 1].ayah + 1) return false;
+  }
+  return true;
+}
+
+List<Exercise> _textExercises(
+  List<AyahWords> usable,
+  List<AyahWords> pool,
+  Random random,
+  int count,
+) {
   final wordPool = <String>{};
   final meaningPool = <String>{};
   for (final a in [...pool, ...usable]) {
