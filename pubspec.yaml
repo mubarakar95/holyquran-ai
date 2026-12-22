@@ -40,6 +40,10 @@ dependency_overrides:
 flutter:
   uses-material-design: true
 
+  shaders:
+    - shaders/sky.frag
+    - shaders/aura.frag
+
   assets:
     - assets/data/
     - assets/data/qvp/
@@ -52,6 +56,9 @@ flutter:
     - assets/tajweed/
 
   fonts:
+    - family: Qalam
+      fonts:
+        - asset: assets/fonts/Qalam.ttf
     - family: QCF4_QBSML
       fonts:
         - asset: assets/fonts/QCF4_QBSML.ttf

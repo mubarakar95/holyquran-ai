@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/journey/curriculum.dart';
 import '../../core/journey/exercises.dart';
 import '../../core/journey/recitation_score.dart';
+import '../../core/journey/training.dart';
 import '../../core/models/recitation.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/journey_provider.dart';
@@ -14,7 +15,11 @@ import '../../providers/tajweed_provider.dart';
 import '../tajweed/tajweed_hints_view.dart';
 import '../../providers/settings_provider.dart';
 import '../common/app_ui.dart';
+import '../common/aura.dart';
+import '../practice/track_look.dart';
 import 'listen_view.dart';
+import '../common/qalam.dart';
+import '../common/motion.dart';
 
 const _arabicStyle = TextStyle(fontFamily: 'Amiri', fontSize: 26, height: 1.9);
 
@@ -33,6 +38,9 @@ class LessonScreen extends ConsumerStatefulWidget {
 
 class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBindingObserver {
   late final ReciteController _recite;
+
+  /// The lesson keeps the colour of the card it was opened from.
+  late final Aura _aura = Track.of(ref.read(journeyProvider).mastery[widget.node.id]).aura;
 
   List<Exercise>? _exercises;
   int? _startLevel;
@@ -97,10 +105,10 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
       }
     });
 
-    return Scaffold(
-      backgroundColor: colors.background,
+    return WashScaffold(
+      aura: _aura,
+      colors: colors,
       appBar: AppBar(
-        backgroundColor: colors.background,
         surfaceTintColor: Colors.transparent,
         foregroundColor: colors.foreground,
         elevation: 0,
@@ -157,7 +165,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
               recitesSkipped: _recitesSkipped,
               next: _upNext,
               onNext: () => Navigator.of(context).pushReplacement(
-                MaterialPageRoute<void>(builder: (_) => LessonScreen(node: _upNext!)),
+                OpenRoute<void>(builder: (_) => LessonScreen(node: _upNext!)),
               ),
               onDone: () => Navigator.of(context).pop(),
             );
@@ -174,21 +182,25 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
     final reciting = exercise is ReciteExercise;
     return Column(
       children: [
-        _Progress(colors: colors, value: (_index + (_checked ? 1 : 0)) / exercises.length),
+        _Progress(colors: colors, aura: _aura, done: _index + (_checked ? 1 : 0), total: exercises.length),
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(AppSpace.gutter, 16, AppSpace.gutter, 16),
-            children: [
-              Text(exercise.instruction, style: AppText.display(colors.foreground, size: 24)),
-              const SizedBox(height: 20),
-              switch (exercise) {
-                ChooseWordExercise e => _chooseWord(colors, e),
-                MatchMeaningExercise e => _matchMeaning(colors, e),
-                OrderWordsExercise e => _orderWords(colors, e),
-                ReciteExercise e => _reciteBody(colors, e),
-                ListenExercise e => ListenView(colors: colors, ayahs: e.ayahs),
-              },
-            ],
+          child: RevealGroup(
+            key: ValueKey(_index),
+            child: FadeFoot(
+                child: ListView(
+              padding: const EdgeInsets.fromLTRB(AppSpace.gutter, 16, AppSpace.gutter, 16),
+              children: Reveal.all([
+                Text(exercise.instruction, style: AppText.display(colors.foreground, size: 24)),
+                const SizedBox(height: 20),
+                switch (exercise) {
+                  ChooseWordExercise e => _chooseWord(colors, e),
+                  MatchMeaningExercise e => _matchMeaning(colors, e),
+                  OrderWordsExercise e => _orderWords(colors, e),
+                  ReciteExercise e => _reciteBody(colors, e),
+                  ListenExercise e => ListenView(colors: colors, aura: _aura, ayahs: e.ayahs),
+                },
+              ]),
+            )),
           ),
         ),
         if (exercise is ListenExercise)
@@ -228,8 +240,10 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppCard(
-          colors: colors,
+        AuraCard(
+          aura: _aura,
+          core: const AuraInset(36),
+          padding: const EdgeInsets.symmetric(horizontal: 34, vertical: 40),
           child: Directionality(
             textDirection: TextDirection.rtl,
             child: Wrap(
@@ -239,9 +253,9 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
               children: [
                 for (var i = 0; i < e.words.length; i++)
                   if (i == e.blankIndex)
-                    _Blank(colors: colors, filled: _checked ? e.words[i] : null)
+                    _Blank(filled: _checked ? e.words[i] : null)
                   else
-                    Text(e.words[i], style: _arabicStyle.copyWith(color: colors.foreground)),
+                    Text(e.words[i], style: _arabicStyle.copyWith(fontSize: 30, color: Colors.white)),
               ],
             ),
           ),
@@ -250,6 +264,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
         for (var i = 0; i < e.options.length; i++)
           _OptionTile(
             colors: colors,
+            aura: _aura,
             text: e.options[i],
             arabic: true,
             selected: _picked == i,
@@ -264,13 +279,16 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppCard(
-          colors: colors,
+        AuraCard(
+          aura: _aura,
+          core: const AuraInset(50),
+          padding: const EdgeInsets.symmetric(horizontal: 34, vertical: 52),
           child: Center(
             child: Text(
               e.arabic,
+              textAlign: TextAlign.center,
               textDirection: TextDirection.rtl,
-              style: _arabicStyle.copyWith(fontSize: 34, color: colors.foreground),
+              style: _arabicStyle.copyWith(fontSize: 46, height: 1.6, color: Colors.white),
             ),
           ),
         ),
@@ -278,6 +296,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
         for (var i = 0; i < e.options.length; i++)
           _OptionTile(
             colors: colors,
+            aura: _aura,
             text: e.options[i],
             arabic: false,
             selected: _picked == i,
@@ -316,6 +335,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
                   for (final word in _ordered)
                     _WordChip(
                       colors: colors,
+                      picked: _aura,
                       word: word,
                       onTap: _checked ? null : () => setState(() => _ordered.remove(word)),
                     ),
@@ -336,7 +356,6 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
                 _WordChip(
                   colors: colors,
                   word: word,
-                  outlined: true,
                   onTap: _checked ? null : () => setState(() => _ordered.add(word)),
                 ),
             ],
@@ -400,7 +419,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
         const SizedBox(height: 28),
         if (!_checked)
           _MicControl(
-            colors: colors,
+            aura: _aura,
             status: live.status,
             error: live.status == ReciteStatus.failed ? live.error : null,
             nothingHeard: _nothingHeard,
@@ -591,7 +610,7 @@ class _AyahText extends StatelessWidget {
 
 /// The microphone button and what the checker is doing.
 class _MicControl extends StatelessWidget {
-  final AppColors colors;
+  final Aura aura;
   final ReciteStatus status;
   final String? error;
   final bool nothingHeard;
@@ -599,7 +618,7 @@ class _MicControl extends StatelessWidget {
   final VoidCallback onStop;
 
   const _MicControl({
-    required this.colors,
+    required this.aura,
     required this.status,
     required this.error,
     required this.nothingHeard,
@@ -611,6 +630,7 @@ class _MicControl extends StatelessWidget {
   Widget build(BuildContext context) {
     final listening = status == ReciteStatus.listening;
     final busy = status == ReciteStatus.loading || status == ReciteStatus.finishing;
+    final trouble = status == ReciteStatus.failed || nothingHeard;
     final note = switch (status) {
       ReciteStatus.loading => 'Getting the checker ready',
       ReciteStatus.listening => 'Listening. Tap when you finish.',
@@ -618,71 +638,106 @@ class _MicControl extends StatelessWidget {
       ReciteStatus.failed => error ?? 'The recitation checker could not start.',
       _ => nothingHeard ? 'Nothing heard. Check the microphone and try again.' : 'Tap, then recite',
     };
+    const size = 158.0;
 
-    return Column(
-      children: [
-        SizedBox(
-          width: 84,
-          height: 84,
-          child: busy
-              ? Padding(
-                  padding: const EdgeInsets.all(22),
-                  child: CircularProgressIndicator(color: colors.accent, strokeWidth: 3),
-                )
-              : Semantics(
-                  button: true,
-                  label: listening ? 'Finish reciting' : 'Start reciting',
-                  child: Material(
-                    color: listening ? colors.pill : colors.accent,
-                    shape: const CircleBorder(),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: listening ? onStop : onStart,
-                      child: Icon(
-                        listening ? Icons.stop_rounded : Icons.mic_rounded,
-                        color: colors.onPill,
-                        size: 38,
-                      ),
-                    ),
+    return AuraCard(
+      aura: aura,
+      core: const AuraSpot(y: 24 + size / 2, size: Size.square(104)),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Semantics(
+              button: !busy,
+              label: listening ? 'Finish reciting' : 'Start reciting',
+              child: GestureDetector(
+                onTap: busy ? null : (listening ? onStop : onStart),
+                child: Dial(
+                  value: listening ? 1 : 0,
+                  size: size,
+                  color: listening ? Aura.needle : Colors.white,
+                  child: busy
+                      ? const SizedBox.square(
+                          dimension: 34,
+                          child: CircularProgressIndicator(color: Aura.ink, strokeWidth: 3),
+                        )
+                      : Icon(listening ? Qalam.stop : Qalam.mic, color: Aura.ink, size: 38),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (trouble) ...[
+                const Icon(Qalam.warn, size: 19, color: Aura.ink),
+                const SizedBox(width: 7),
+              ],
+              Flexible(
+                child: Text(
+                  note,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: trouble ? FontWeight.w600 : FontWeight.w500,
+                    color: Aura.ink,
                   ),
                 ),
-        ),
-        const SizedBox(height: 14),
-        Text(
-          note,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 15,
-            color: status == ReciteStatus.failed || nothingHeard ? Colors.redAccent : colors.muted,
+              ),
+            ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
+/// One capsule for each step of the lesson, lit as they are passed.
 class _Progress extends StatelessWidget {
   final AppColors colors;
-  final double value;
+  final Aura aura;
+  final int done;
+  final int total;
 
-  const _Progress({required this.colors, required this.value});
+  const _Progress({required this.colors, required this.aura, required this.done, required this.total});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: value.clamp(0.0, 1.0)),
-          duration: const Duration(milliseconds: 260),
-          curve: Curves.easeOutCubic,
-          builder: (context, v, _) => LinearProgressIndicator(
-            value: v,
-            minHeight: 8,
-            backgroundColor: colors.border,
-            valueColor: AlwaysStoppedAnimation(colors.accent),
-          ),
+    return Semantics(
+      label: '$done of $total steps done',
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
+        child: Row(
+          children: [
+            for (var i = 0; i < total; i++)
+              Expanded(
+                child: Container(
+                  height: 12,
+                  margin: const EdgeInsets.symmetric(horizontal: 2),
+                  alignment: Alignment.centerLeft,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(6),
+                    color: colors.foreground.withValues(alpha: 0.12),
+                  ),
+                  // Light runs into each as it is passed.
+                  child: AnimatedFractionallySizedBox(
+                    duration: const Duration(milliseconds: 620),
+                    curve: Curves.easeOutCubic,
+                    widthFactor: i < done ? 1 : 0,
+                    heightFactor: 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(6),
+                        gradient: LinearGradient(colors: [aura.mid, Color.lerp(aura.mid, aura.glow, 0.7)!]),
+                        boxShadow: [BoxShadow(color: aura.mid.withValues(alpha: 0.5), blurRadius: 8)],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -696,6 +751,7 @@ TextDirection _directionOf(String text) => _rightToLeft.hasMatch(text) ? TextDir
 
 class _OptionTile extends StatelessWidget {
   final AppColors colors;
+  final Aura aura;
   final String text;
   final bool arabic;
   final bool selected;
@@ -706,6 +762,7 @@ class _OptionTile extends StatelessWidget {
 
   const _OptionTile({
     required this.colors,
+    required this.aura,
     required this.text,
     required this.arabic,
     required this.selected,
@@ -717,40 +774,38 @@ class _OptionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final showsAnswer = correct == true;
     final showsMistake = correct == false && selected;
-    final border = showsAnswer
-        ? colors.accent
+    final lit = showsAnswer
+        ? Aura.sage
         : showsMistake
-            ? Colors.redAccent
-            : selected
-                ? colors.accent
-                : colors.border;
+            ? Aura.clay
+            : (selected ? aura : null);
+    final ink = lit == null ? colors.foreground : Aura.ink;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 9),
       child: Semantics(
         button: true,
         selected: selected,
-        child: GestureDetector(
+        child: GlassChoice(
+          colors: colors,
+          lit: lit,
           onTap: onTap,
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-            decoration: BoxDecoration(
-              color: selected && correct == null
-                  ? Color.alphaBlend(colors.accent.withValues(alpha: 0.1), colors.surface)
-                  : colors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.button),
-              border: Border.all(color: border, width: 1.6),
-              // Raised on its edge, like the buttons.
-              boxShadow: [BoxShadow(color: border, offset: const Offset(0, 3))],
-            ),
-            child: Text(
-              text,
-              textDirection: _directionOf(text),
-              style: arabic
-                  ? _arabicStyle.copyWith(fontSize: 24, color: colors.foreground)
-                  : TextStyle(fontSize: 17, color: colors.foreground),
-            ),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+          child: Row(
+            textDirection: _directionOf(text),
+            children: [
+              Expanded(
+                child: Text(
+                  text,
+                  textDirection: _directionOf(text),
+                  style: arabic
+                      ? _arabicStyle.copyWith(fontSize: 24, color: ink)
+                      : TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: ink),
+                ),
+              ),
+              if (showsAnswer || showsMistake)
+                Icon(showsAnswer ? Qalam.checkCircle : Qalam.cancel, size: 22, color: Aura.ink),
+            ],
           ),
         ),
       ),
@@ -761,42 +816,33 @@ class _OptionTile extends StatelessWidget {
 class _WordChip extends StatelessWidget {
   final AppColors colors;
   final String word;
-  final bool outlined;
+
+  /// Its colour once it has been put in the ayah.
+  final Aura? picked;
   final VoidCallback? onTap;
 
-  const _WordChip({
-    required this.colors,
-    required this.word,
-    this.outlined = false,
-    required this.onTap,
-  });
+  const _WordChip({required this.colors, required this.word, this.picked, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: outlined ? colors.surface : colors.accent.withValues(alpha: 0.12),
-      borderRadius: BorderRadius.circular(AppRadius.tile),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.tile),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.tile),
-            border: Border.all(color: outlined ? colors.border : colors.accent),
-          ),
-          child: Text(word, style: _arabicStyle.copyWith(fontSize: 22, color: colors.foreground)),
-        ),
+    return GlassChoice(
+      colors: colors,
+      lit: picked,
+      radius: 22,
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 8),
+      child: Text(
+        word,
+        style: _arabicStyle.copyWith(fontSize: 22, color: picked == null ? colors.foreground : Aura.ink),
       ),
     );
   }
 }
 
 class _Blank extends StatelessWidget {
-  final AppColors colors;
   final String? filled;
 
-  const _Blank({required this.colors, required this.filled});
+  const _Blank({required this.filled});
 
   @override
   Widget build(BuildContext context) {
@@ -804,14 +850,14 @@ class _Blank extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: 72),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       decoration: BoxDecoration(
-        color: colors.accent.withValues(alpha: filled == null ? 0.10 : 0.18),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: colors.accent),
+        color: Colors.white.withValues(alpha: filled == null ? 0.12 : 0.26),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xB3FFFFFF)),
       ),
       child: Text(
         filled ?? '؟',
         textAlign: TextAlign.center,
-        style: _arabicStyle.copyWith(color: colors.foreground),
+        style: _arabicStyle.copyWith(fontSize: 30, color: Colors.white),
       ),
     );
   }
@@ -844,50 +890,75 @@ class _Footer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(AppSpace.gutter, 10, AppSpace.gutter, 10),
-      decoration: BoxDecoration(
-        color: checked
-            ? (wasRight ? colors.accent.withValues(alpha: 0.10) : Colors.redAccent.withValues(alpha: 0.08))
-            : Colors.transparent,
-        border: Border(top: BorderSide(color: colors.border)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (checked)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Row(
-                children: [
-                  Icon(
-                    wasRight ? Icons.check_circle_rounded : Icons.info_outline_rounded,
-                    color: wasRight ? colors.accent : Colors.redAccent,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(wasRight ? rightText : wrongText, style: AppText.title(colors.foreground, size: 17)),
-                        if (detail != null) Text(detail!, style: TextStyle(fontSize: 13, color: colors.muted)),
-                      ],
+    final light = wasRight ? Aura.sage : Aura.clay;
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 420),
+      curve: Curves.easeOutBack,
+      alignment: Alignment.bottomCenter,
+      child: Container(
+        margin: EdgeInsets.symmetric(horizontal: checked ? 4 : 0),
+        padding: checked
+            ? const EdgeInsets.fromLTRB(10, 16, 10, 10)
+            : const EdgeInsets.symmetric(horizontal: AppSpace.gutter, vertical: 10),
+        foregroundDecoration: checked
+            ? ShapeDecoration(
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.card + 4),
+                  side: const BorderSide(color: Color(0xA6FFFFFF)),
+                ),
+              )
+            : null,
+        decoration: checked
+            ? ShapeDecoration(
+                shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(AppRadius.card + 4)),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [light.shift, light.edge, light.glow],
+                ),
+                shadows: [BoxShadow(color: light.mid.withValues(alpha: 0.45), blurRadius: 30)],
+              )
+            : const BoxDecoration(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (checked)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+                child: Row(
+                  children: [
+                    Icon(
+                      wasRight ? Qalam.checkCircle : Qalam.info,
+                      color: Aura.ink,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(wasRight ? rightText : wrongText, style: AppText.title(Aura.ink, size: 17)),
+                          if (detail != null) Text(detail!, style: const TextStyle(fontSize: 13, color: Aura.ink)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            SizedBox(
+              height: 52,
+              child: FilledButton(
+                onPressed: checked ? onNext : (canCheck ? onCheck : null),
+                // On its pastel ground the button stays dark in every theme.
+                style:
+                    checked ? FilledButton.styleFrom(backgroundColor: Aura.ink, foregroundColor: Colors.white) : null,
+                child: Text(
+                  checked ? (isLast ? 'Finish' : 'Continue') : 'Check',
+                  style: const TextStyle(fontSize: 16),
+                ),
               ),
             ),
-          SizedBox(
-            height: 52,
-            child: FilledButton(
-              onPressed: checked ? onNext : (canCheck ? onCheck : null),
-              child: Text(
-                checked ? (isLast ? 'Finish' : 'Continue') : 'Check',
-                style: const TextStyle(fontSize: 16),
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -906,7 +977,6 @@ class _SkipFooter extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(AppSpace.gutter, 10, AppSpace.gutter, 10),
-      decoration: BoxDecoration(border: Border(top: BorderSide(color: colors.border))),
       child: SizedBox(
         height: 52,
         child: OutlinedButton(
@@ -960,29 +1030,64 @@ class _Result extends StatelessWidget {
       if (wordsRecited > 0) '$wordsClean of $wordsRecited words recited cleanly',
       if (recitesSkipped > 0) 'Reciting skipped this time',
     ];
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(headline, style: AppText.display(colors.foreground, size: 33)),
-          const SizedBox(height: 12),
-          for (final line in lines)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(line, style: TextStyle(fontSize: 17, color: colors.muted)),
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(AppSpace.gutter, 8, AppSpace.gutter, 40),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: Reveal.all([
+            AuraCard(
+              aura: score >= 0.8
+                  ? Aura.sage
+                  : score >= 0.5 || heldBack
+                      ? Aura.orchid
+                      : Aura.clay,
+              core: const AuraSpot(y: 104, size: Size(220, 96)),
+              padding: const EdgeInsets.fromLTRB(22, 60, 22, 24),
+              child: Column(
+                children: [
+                  Burst(
+                      on: score >= 0.8, child: DotNumber('${(score * 100).round()}%', color: Colors.white, height: 56)),
+                  const SizedBox(height: 8),
+                  FractionallySizedBox(
+                    widthFactor: 0.68,
+                    child: WaveLine(
+                      value: score,
+                      color: Colors.white,
+                      waves: [Aura.needle, Colors.white.withValues(alpha: 0.5)],
+                      height: 36,
+                    ),
+                  ),
+                  const SizedBox(height: 52),
+                  Text(headline, textAlign: TextAlign.center, style: AppText.display(Aura.ink, size: 32)),
+                  const SizedBox(height: 10),
+                  for (final line in lines)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 3),
+                      child: Text(
+                        line,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Aura.ink),
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                  Text(
+                    note,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 14.5, color: Aura.ink, height: 1.4),
+                  ),
+                ],
+              ),
             ),
-          const SizedBox(height: 8),
-          Text(note, style: TextStyle(fontSize: 15, color: colors.muted, height: 1.4)),
-          const SizedBox(height: 32),
-          if (next != null) ...[
-            FilledButton(onPressed: onNext, child: Text('Next: ${next!.title}')),
-            const SizedBox(height: AppSpace.gap),
-            OutlinedButton(onPressed: onDone, child: const Text('Stop here')),
-          ] else
-            FilledButton(onPressed: onDone, child: const Text('Finish')),
-        ],
+            const SizedBox(height: AppSpace.pad),
+            if (next != null) ...[
+              FilledButton(onPressed: onNext, child: Text('Next: ${next!.title}')),
+              const SizedBox(height: AppSpace.gap),
+              OutlinedButton(onPressed: onDone, child: const Text('Stop here')),
+            ] else
+              FilledButton(onPressed: onDone, child: const Text('Finish')),
+          ]),
+        ),
       ),
     );
   }

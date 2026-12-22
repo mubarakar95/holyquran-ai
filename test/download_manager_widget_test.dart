@@ -165,19 +165,19 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify Title
-    expect(find.text('Offline Audio Manager'), findsOneWidget);
+    expect(find.text('Offline audio'), findsOneWidget);
 
     // Verify Storage Overview exists
     expect(find.text('Total audio storage'), findsOneWidget);
-    expect(find.text('Arabic Recitation'), findsOneWidget);
-    expect(find.text('Malayalam Audio'), findsOneWidget);
+    expect(find.text('Arabic recitation'), findsOneWidget);
+    expect(find.text('Malayalam audio'), findsOneWidget);
 
     // Surah 1 should be complete ('Offline')
     expect(find.text('Al-Fatihah'), findsOneWidget);
     expect(find.text('Offline'), findsAtLeastNWidgets(1));
 
     // Surah 2 is partial (100/286 ayahs) -> should show Resume
-    expect(find.text('Resume (100/286)'), findsOneWidget);
+    expect(find.text('Resume 100/286'), findsOneWidget);
 
     // Search functionality test
     final searchField = find.byType(TextField);
@@ -196,7 +196,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Toggle to Malayalam Audio
-    await tester.tap(find.text('Malayalam Audio'));
+    await tester.tap(find.text('Malayalam audio'));
     await tester.pumpAndSettle();
 
     // In Malayalam, Surah 1 is complete

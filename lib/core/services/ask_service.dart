@@ -128,6 +128,20 @@ class AskAnswer extends AskEvent {
   final List<AskPoint> points;
   final List<AskAyah> ayahs;
 
+  bool get found => kind == 'answer' && points.isNotEmpty;
+
+  Map<String, dynamic> toJson() => {
+        'kind': kind,
+        'message': message,
+        'notice': notice,
+        'points': [
+          for (final p in points) {'text': p.text, 'refs': p.refs},
+        ],
+        'ayahs': [
+          for (final a in ayahs) {'key': a.key, 'surah_name': a.surahName, 'en': a.en, 'ml': a.ml},
+        ],
+      };
+
   factory AskAnswer.fromJson(Map<String, dynamic> json) => AskAnswer(
         kind: json['kind'] as String,
         message: json['message'] as String,

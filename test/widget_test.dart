@@ -787,8 +787,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Quran Dressing & Ornaments'), findsOneWidget);
-    expect(find.text('Live Ornament Preview'), findsOneWidget);
+    expect(find.text('Mushaf style'), findsOneWidget);
+    expect(find.text('Live preview'), findsOneWidget);
 
     // Verify presence of authentic manuscript styles
     expect(find.text('Hafs al-Adi (Standard Madani)'), findsOneWidget);
@@ -800,7 +800,7 @@ void main() {
     expect(tester.takeException(), isNull);
 
     // Tap Reset default
-    await tester.tap(find.text('Reset Default'));
+    await tester.tap(find.text('Reset'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(tester.takeException(), isNull);

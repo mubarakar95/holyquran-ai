@@ -1,8 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
+import '../common/app_ui.dart';
+import '../common/aura.dart';
 import '../../providers/mushtabihat_provider.dart';
+import '../../providers/service_providers.dart';
 import '../../providers/settings_provider.dart';
+import '../common/qalam.dart';
+
+/// The Arabic of one ayah, from its "surah:ayah" key.
+final _ayahTextProvider = FutureProvider.autoDispose.family<String?, String>((ref, key) async {
+  final parts = key.split(':').map(int.tryParse).toList();
+  if (parts.length != 2 || parts[0] == null || parts[1] == null) return null;
+  return ref.watch(quranDataServiceProvider).getAyahArabicText(parts[0]!, parts[1]!);
+});
 
 class MushtabihatScreen extends ConsumerStatefulWidget {
   const MushtabihatScreen({super.key});
@@ -48,32 +59,33 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
     final mushtNotifier = ref.read(mushtabihatProvider.notifier);
 
     if (mushtState.isLoading) {
-      return Scaffold(
-        backgroundColor: colors.background,
-        appBar: AppBar(title: const Text('Mushtabihat')),
+      return WashScaffold(
+        aura: Aura.orchid,
+        colors: colors,
+        appBar: AppBar(title: const Text('Similar ayahs')),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
 
-    return Scaffold(
-      backgroundColor: colors.background,
+    return WashScaffold(
+      aura: Aura.orchid,
+      colors: colors,
       appBar: AppBar(
-        title: const Text('Mushtabihat (Similar Verses)'),
+        title: const Text('Similar ayahs'),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(48),
-          child: Container(
-            color: colors.surface,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: Row(
-              children: [
-                _buildTabPill('Quiz', 0, colors),
-                const SizedBox(width: 6),
-                _buildTabPill('Saved (${mushtState.bookmarks.length})', 1, colors),
-                const SizedBox(width: 6),
-                _buildTabPill('Hidden (${mushtState.hidden.length})', 2, colors),
-                const SizedBox(width: 6),
-                _buildTabPill('Discover', 3, colors),
-              ],
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpace.gutter, 0, AppSpace.gutter, 6),
+            child: PillSegments<int>(
+              colors: colors,
+              options: {
+                0: 'Quiz',
+                1: 'Saved ${mushtState.bookmarks.length}',
+                2: 'Hidden ${mushtState.hidden.length}',
+                3: 'Discover',
+              },
+              selected: _activeTab,
+              onSelected: _openTab,
             ),
           ),
         ),
@@ -88,41 +100,14 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
     );
   }
 
-  Widget _buildTabPill(String label, int index, AppColors colors) {
-    final isSel = _activeTab == index;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () {
-          setState(() {
-            _activeTab = index;
-            if (index == 0) {
-              ref.read(mushtabihatProvider.notifier).startQuiz();
-              _quizIndex = 0;
-              _revealed = false;
-            }
-          });
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          decoration: BoxDecoration(
-            color: isSel ? colors.foreground : colors.background,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: isSel ? colors.foreground : colors.border),
-          ),
-          child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
-                color: isSel ? colors.background : colors.foreground,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  void _openTab(int index) => setState(() {
+        _activeTab = index;
+        if (index == 0) {
+          ref.read(mushtabihatProvider.notifier).startQuiz();
+          _quizIndex = 0;
+          _revealed = false;
+        }
+      });
 
   Widget _buildQuizView(
     BuildContext context,
@@ -136,38 +121,32 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
         child: Column(
           children: [
             Text(
-              'Select Juz Range for Revision:',
+              'Which juz to revise',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: colors.foreground),
             ),
             const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('Juz ${state.startJuz}', style: TextStyle(fontWeight: FontWeight.bold, color: colors.accent)),
+                Text('Juz ${state.startJuz}', style: TextStyle(fontWeight: FontWeight.w600, color: colors.foreground)),
                 RangeSlider(
                   values: RangeValues(state.startJuz.toDouble(), state.endJuz.toDouble()),
                   min: 1,
                   max: 30,
                   divisions: 29,
-                  activeColor: colors.accent,
+                  activeColor: colors.pill,
                   onChanged: (vals) {
                     notifier.setJuzRange(vals.start.toInt(), vals.end.toInt());
                   },
                 ),
-                Text('Juz ${state.endJuz}', style: TextStyle(fontWeight: FontWeight.bold, color: colors.accent)),
+                Text('Juz ${state.endJuz}', style: TextStyle(fontWeight: FontWeight.w600, color: colors.foreground)),
               ],
             ),
             const SizedBox(height: 24),
-            ElevatedButton.icon(
+            FilledButton.icon(
               onPressed: notifier.startQuiz,
-              icon: const Icon(Icons.play_arrow_rounded),
-              label: const Text('Start Similar Verses Quiz'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: colors.accent,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-              ),
+              icon: const Icon(Qalam.play),
+              label: const Text('Start the quiz'),
             ),
           ],
         ),
@@ -194,13 +173,13 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
                   IconButton(
                     onPressed: () => notifier.toggleBookmark(currentPair),
                     icon: Icon(
-                      isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_outline_rounded,
-                      color: isBookmarked ? colors.accent : colors.muted,
+                      isBookmarked ? Qalam.bookmark : Qalam.bookmarkAdd,
+                      color: isBookmarked ? colors.foreground : colors.muted,
                     ),
                   ),
                   IconButton(
                     onPressed: () => notifier.toggleHidden(currentPair),
-                    icon: const Icon(Icons.visibility_off_outlined),
+                    icon: const Icon(Qalam.eyeOff),
                     color: colors.muted,
                     tooltip: 'Hide pair',
                   ),
@@ -213,24 +192,24 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
         // Verses comparison card
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
             child: SingleChildScrollView(
               child: Column(
                 children: [
                   // Ayah 1
                   _buildAyahCard(
-                    title: 'Ayah 1 (${currentPair.ayah1})',
+                    title: 'Ayah ${currentPair.ayah1}',
                     juz: currentPair.juz1,
                     verseKey: currentPair.ayah1,
                     colors: colors,
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.gap),
 
                   // Ayah 2
                   if (_revealed)
                     _buildAyahCard(
-                      title: 'Ayah 2 (${currentPair.ayah2})',
+                      title: 'Ayah ${currentPair.ayah2}',
                       juz: currentPair.juz2,
                       verseKey: currentPair.ayah2,
                       note: currentPair.note,
@@ -238,31 +217,28 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
                       isRevealed: true,
                     )
                   else
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 40),
-                      decoration: BoxDecoration(
-                        color: colors.surface,
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: colors.border),
-                      ),
+                    AuraCard(
+                      aura: Aura.orchid,
+                      core: const AuraSpot(y: 78, size: Size.square(56)),
+                      padding: const EdgeInsets.fromLTRB(20, 48, 20, 22),
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Icon(Icons.help_outline_rounded, size: 40, color: colors.muted),
-                          const SizedBox(height: 12),
+                          const Icon(Qalam.question, size: 60, color: Colors.white),
+                          const SizedBox(height: 48),
                           Text(
-                            'Can you recall the similar verse?',
-                            style: TextStyle(fontSize: 13, color: colors.muted),
+                            'Can you recall the similar ayah?',
+                            textAlign: TextAlign.center,
+                            style: AppText.display(Aura.ink, size: 20),
                           ),
                           const SizedBox(height: 16),
-                          ElevatedButton(
-                            onPressed: () => setState(() => _revealed = true),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: colors.accent,
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          Center(
+                            child: AuraButton(
+                              aura: Aura.orchid,
+                              label: 'Show it',
+                              icon: Qalam.eye,
+                              onPressed: () => setState(() => _revealed = true),
                             ),
-                            child: const Text('Reveal Matching Verse'),
                           ),
                         ],
                       ),
@@ -288,7 +264,7 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
                         });
                       }
                     : null,
-                icon: const Icon(Icons.arrow_back_rounded),
+                icon: const Icon(Qalam.arrowLeft),
               ),
               IconButton(
                 onPressed: _quizIndex + 1 < state.quizPairs.length
@@ -299,7 +275,7 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
                         });
                       }
                     : null,
-                icon: const Icon(Icons.arrow_forward_rounded),
+                icon: const Icon(Qalam.arrowRight),
               ),
             ],
           ),
@@ -320,9 +296,8 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: colors.border),
+        color: colors.glass,
+        borderRadius: BorderRadius.circular(AppRadius.card),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -330,22 +305,23 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: colors.accent)),
+              Text(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.muted)),
               Text('Juz $juz', style: TextStyle(fontSize: 11, color: colors.muted)),
             ],
           ),
           const SizedBox(height: 12),
           Text(
-            'Verse: $verseKey',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: colors.foreground),
+            ref.watch(_ayahTextProvider(verseKey)).valueOrNull ?? '',
+            textDirection: TextDirection.rtl,
+            style: TextStyle(fontFamily: 'Amiri', fontSize: 26, height: 1.9, color: colors.foreground),
           ),
           if (note != null && note.isNotEmpty) ...[
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: colors.background,
-                borderRadius: BorderRadius.circular(6),
+                color: colors.glass,
+                borderRadius: BorderRadius.circular(AppRadius.tile),
               ),
               child: Text(
                 note,
@@ -378,12 +354,12 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
       itemBuilder: (context, idx) {
         final pair = bookmarkedPairs[idx];
         return ListTile(
-          tileColor: colors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          tileColor: colors.glass,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
           title: Text('${pair.ayah1} ↔ ${pair.ayah2}', style: const TextStyle(fontWeight: FontWeight.bold)),
           subtitle: Text('Category: ${pair.category} • Juz ${pair.juz1} & ${pair.juz2}'),
           trailing: IconButton(
-            icon: const Icon(Icons.bookmark_remove_rounded, color: Colors.red),
+            icon: const Icon(Qalam.bookmarkOff, color: Colors.red),
             onPressed: () => notifier.toggleBookmark(pair),
           ),
         );
@@ -411,8 +387,8 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
       itemBuilder: (context, idx) {
         final pair = hiddenPairs[idx];
         return ListTile(
-          tileColor: colors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          tileColor: colors.glass,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
           title: Text('${pair.ayah1} ↔ ${pair.ayah2}'),
           trailing: TextButton(
             onPressed: () => notifier.toggleHidden(pair),
@@ -434,7 +410,7 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
             decoration: InputDecoration(
               hintText: 'Search Arabic phrase (e.g. إِنَّ الَّذِينَ كَفَرُوا)',
               hintTextDirection: TextDirection.rtl,
-              prefixIcon: const Icon(Icons.search_rounded),
+              prefixIcon: const Icon(Qalam.search),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)),
             ),
             onSubmitted: _onSearch,
@@ -453,16 +429,15 @@ class _MushtabihatScreenState extends ConsumerState<MushtabihatScreen> {
                 return Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: colors.surface,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: colors.border),
+                    color: colors.glass,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
                         'Ayah ${item['verseKey']}',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: colors.accent),
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.muted),
                       ),
                       const SizedBox(height: 6),
                       Directionality(

@@ -8,6 +8,7 @@ import 'core/theme/app_theme.dart';
 import 'providers/service_providers.dart';
 import 'providers/settings_provider.dart';
 import 'providers/welcome_provider.dart';
+import 'ui/common/light.dart';
 import 'ui/onboarding/welcome_screen.dart';
 import 'ui/recite/recite_host.dart';
 import 'ui/shell/app_shell.dart';
@@ -30,6 +31,8 @@ void main() async {
   } catch (_) {
     // Supabase can initialize offline without blocking app start
   }
+
+  await Light.load();
 
   // Pre-warm active Quran manuscript ornaments into GPU memory
   // so app launch and the initial page border render 100% instantaneously (0ms) offline

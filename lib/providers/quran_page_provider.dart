@@ -9,6 +9,21 @@ import '../core/services/ar_ml_alignments_service.dart';
 import 'service_providers.dart';
 import 'settings_provider.dart';
 
+/// The ways the reader sets out a page.
+enum ReaderView {
+  /// The mushaf's own page.
+  page,
+
+  /// The same, with the meaning under each word.
+  words,
+
+  /// Its ayahs one under another, with their meaning.
+  ayahs,
+
+  /// One ayah at a time, word by word.
+  cards,
+}
+
 class QuranPageState {
   final int currentPage;
   final bool showWordByWord;
@@ -35,6 +50,14 @@ class QuranPageState {
     this.activeAyahSheetKey,
     this.isFullScreen = false,
   });
+
+  ReaderView get view => showSwipeWBW
+      ? ReaderView.cards
+      : showWordByWord
+          ? ReaderView.words
+          : showTranslation
+              ? ReaderView.ayahs
+              : ReaderView.page;
 
   QuranPageState copyWith({
     int? currentPage,
@@ -139,6 +162,12 @@ class QuranPageNotifier extends StateNotifier<QuranPageState> {
     _ref.read(localStorageServiceProvider).showTranslation = next;
   }
 
+  void showAs(ReaderView view) {
+    if (state.showSwipeWBW != (view == ReaderView.cards)) toggleSwipeWBW();
+    if (state.showWordByWord != (view == ReaderView.words)) toggleWordByWord();
+    if (state.showTranslation != (view == ReaderView.ayahs)) toggleTranslation();
+  }
+
   void toggleTwoPageMode() {
     final next = !state.twoPageMode;
     int page = state.currentPage;
@@ -157,6 +186,8 @@ class QuranPageNotifier extends StateNotifier<QuranPageState> {
   }
 
   void setHighlightWord(HighlightWord? word) {
+    // The player says this many times a second. Only a new word is news.
+    if (word == state.highlightWord) return;
     state = state.copyWith(highlightWord: () => word);
   }
 

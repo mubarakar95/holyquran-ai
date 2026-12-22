@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,6 +21,7 @@ import '../mushaf/reader_screen.dart';
 import '../practice/practice_screen.dart';
 import '../profile/profile_screen.dart';
 import 'floating_tab_bar.dart';
+import 'tab_stage.dart';
 
 /// The tabs, plus what must stay alive whichever one is showing: the audio
 /// player's ayah list, keyboard shortcuts, the ayah sheet and toasts.
@@ -32,6 +34,17 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> {
   final FocusNode _keyboardFocusNode = FocusNode();
+
+  /// The tab bar draws in while a page is scrolled down, and out again on the
+  /// way up.
+  bool _compact = false;
+
+  bool _shrinkBar(UserScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical || n.direction == ScrollDirection.idle) return false;
+    final compact = n.direction == ScrollDirection.reverse;
+    if (compact != _compact) setState(() => _compact = compact);
+    return false;
+  }
 
   @override
   void dispose() {
@@ -69,9 +82,8 @@ class _AppShellState extends ConsumerState<AppShell> {
       audioNotifier.setRepeatMode(nextRepeat);
     } else if (event.logicalKey == LogicalKeyboardKey.keyP) {
       const speeds = [1.0, 1.25, 1.5, 2.0];
-      final currentSpeed = audio.audioMode == AudioMode.translation
-          ? audio.malayalamPlaybackRate
-          : audio.arabicPlaybackRate;
+      final currentSpeed =
+          audio.audioMode == AudioMode.translation ? audio.malayalamPlaybackRate : audio.arabicPlaybackRate;
       final idx = speeds.indexOf(currentSpeed);
       final nextSpeed = speeds[(idx + 1) % speeds.length];
       if (audio.audioMode == AudioMode.translation) {
@@ -130,28 +142,6 @@ class _AppShellState extends ConsumerState<AppShell> {
     });
   }
 
-  /// Keeps scrolled content from running into the clock.
-  Widget _statusBarShade(BuildContext context, Color color) {
-    return Positioned(
-      top: 0,
-      left: 0,
-      right: 0,
-      height: MediaQuery.paddingOf(context).top + 12,
-      child: IgnorePointer(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [color, color, color.withValues(alpha: 0)],
-              stops: const [0, 0.75, 1],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final currentPage = ref.watch(quranPageProvider.select((s) => s.currentPage));
@@ -194,27 +184,20 @@ class _AppShellState extends ConsumerState<AppShell> {
             Scaffold(
               extendBody: true,
               backgroundColor: colors.background,
-              body: Stack(
-                children: [
-                  Positioned.fill(
-                    child: IndexedStack(
-                      index: tab.index,
-                      children: [
-                        const PracticeScreen(),
-                        const ExploreScreen(),
-                        // Built only while showing, so its word popup closes with it.
-                        reading ? const ReaderScreen() : const SizedBox.shrink(),
-                        AskService.enabled ? const AskScreen() : const SizedBox.shrink(),
-                        const ProfileScreen(),
-                      ],
-                    ),
-                  ),
-                  if (!reading)
-                    _statusBarShade(
-                      context,
-                      tab == AppTab.practice || tab == AppTab.you ? colors.wash : colors.background,
-                    ),
-                ],
+              body: NotificationListener<UserScrollNotification>(
+                onNotification: _shrinkBar,
+                child: TabStage(
+                  index: tab.index,
+                  still: AppTab.mushaf.index,
+                  children: [
+                    const PracticeScreen(),
+                    const ExploreScreen(),
+                    // Built only while showing, so its word popup closes with it.
+                    reading ? const ReaderScreen() : const SizedBox.shrink(),
+                    AskService.enabled ? const AskScreen() : const SizedBox.shrink(),
+                    const ProfileScreen(),
+                  ],
+                ),
               ),
               bottomNavigationBar: panel
                   ? null
@@ -230,8 +213,11 @@ class _AppShellState extends ConsumerState<AppShell> {
                             colors: colors,
                             tabs: tabs,
                             selected: tab,
+                            compact: _compact && !reading,
+                            still: reading,
                             onSelected: (next) {
                               FocusManager.instance.primaryFocus?.unfocus();
+                              setState(() => _compact = false);
                               ref.read(appTabProvider.notifier).state = next;
                             },
                           ),

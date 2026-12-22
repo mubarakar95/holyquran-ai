@@ -6,7 +6,13 @@ import 'package:quran_easy_native/core/services/local_storage_service.dart';
 import 'package:quran_easy_native/core/theme/app_theme.dart';
 import 'package:quran_easy_native/providers/reading_progress_provider.dart';
 import 'package:quran_easy_native/providers/service_providers.dart';
+import 'package:quran_easy_native/ui/ask/ask_screen.dart';
+import 'package:quran_easy_native/ui/downloads/download_manager_screen.dart';
+import 'package:quran_easy_native/ui/explore/explore_screen.dart';
 import 'package:quran_easy_native/ui/journey/journey_screen.dart';
+import 'package:quran_easy_native/ui/learn/learn_screen.dart';
+import 'package:quran_easy_native/ui/mushtabihat/mushtabihat_screen.dart';
+import 'package:quran_easy_native/ui/profile/plans_screen.dart';
 import 'package:quran_easy_native/ui/onboarding/welcome_screen.dart';
 import 'package:quran_easy_native/ui/practice/plan_screen.dart';
 import 'package:quran_easy_native/ui/practice/practice_screen.dart';
@@ -86,7 +92,7 @@ void main() {
     }
 
     await show(const PracticeScreen());
-    expect(find.text('Start training'), findsOneWidget);
+    expect(find.text('Start lesson'), findsOneWidget);
     await show(const PlanScreen());
     expect(find.text('Start this plan'), findsOneWidget);
     await show(const JourneyScreen());
@@ -97,12 +103,60 @@ void main() {
     expect(find.text('Make my plan'), findsOneWidget);
     await show(const ProfileScreen());
     expect(find.text('You'), findsOneWidget);
+    await show(const ExploreScreen());
+    expect(find.text('Continue'), findsOneWidget);
+    await show(const AskScreen());
+    expect(find.text('Ask the Quran'), findsOneWidget);
+    await show(const PlansScreen());
+    await show(const LearnVocabularyScreen());
+    await show(const MushtabihatScreen());
+    await show(const DownloadManagerScreen());
     await show(FloatingTabBar(
       colors: AppColors.dark,
       tabs: AppTab.values,
       selected: AppTab.mushaf,
       onSelected: (_) {},
     ));
-    expect(find.text('Hifz'), findsOneWidget);
+    // Only the chosen tab spells out its name; the rest keep it for screen readers.
+    expect(find.text('Mushaf'), findsOneWidget);
+    expect(find.bySemanticsLabel('Hifz'), findsOneWidget);
+  });
+
+  testWidgets('the hifz home fits large text, and says when nothing is due', (tester) async {
+    tester.view.physicalSize = const Size(320 * 2, 568 * 2);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+
+    Future<void> show({double text = 1}) async {
+      final local = await LocalStorageService.create();
+      await tester.pumpWidget(ProviderScope(
+        key: UniqueKey(),
+        overrides: [localStorageServiceProvider.overrideWithValue(local)],
+        child: MaterialApp(
+          theme: AppTheme.getTheme(AppThemeMode.light),
+          home: MediaQuery.withClampedTextScaling(
+            minScaleFactor: text,
+            maxScaleFactor: text,
+            child: const Scaffold(body: PracticeScreen()),
+          ),
+        ),
+      ));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.takeException(), isNull);
+      // Down to the last drill, so that every card is laid out.
+      await tester.scrollUntilVisible(find.text('Vocabulary cards'), 300, scrollable: find.byType(Scrollable).first);
+      expect(tester.takeException(), isNull);
+    }
+
+    SharedPreferences.setMockInitialValues({});
+    await show(text: 1.6);
+
+    // No day is set aside for new lessons, and nothing is held yet.
+    SharedPreferences.setMockInitialValues({
+      'quran-hifz-plan': '{"goal":"juzAmma","number":30,"newPerDay":1,"days":[]}',
+    });
+    await show();
+    await tester.scrollUntilVisible(find.text('Nothing due'), -300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Start lesson'), findsNothing);
   });
 }

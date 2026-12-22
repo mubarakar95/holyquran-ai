@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,6 +10,9 @@ import '../../core/theme/app_theme.dart';
 import '../../providers/journey_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../common/app_ui.dart';
+import '../common/aura.dart';
+import '../common/qalam.dart';
+import '../common/motion.dart';
 
 String planName(HifzPlan plan) => switch (plan.goal) {
       HifzGoal.juzAmma => 'Juz Amma',
@@ -72,22 +77,24 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         if (journey.knows(s)) s
     ].length;
 
-    return Scaffold(
-      backgroundColor: colors.background,
+    return WashScaffold(
+      aura: Aura.clay,
+      colors: colors,
       appBar: AppBar(title: const Text('Your hifz plan')),
       body: Column(
         children: [
           Expanded(
-            child: ListView(
+            child: FadeFoot(
+                child: ListView(
               padding: const EdgeInsets.fromLTRB(AppSpace.gutter, 4, AppSpace.gutter, AppSpace.gutter),
-              children: [
+              children: Reveal.all([
                 _Heading(colors: colors, text: 'What to memorise'),
                 BentoRow(
                   children: [
                     _GoalTile(
                       colors: colors,
-                      icon: Icons.star_rounded,
-                      tint: AppTint.fresh,
+                      icon: Qalam.star,
+                      aura: Aura.orchid,
                       title: 'Juz Amma',
                       subtitle: 'Short surahs, last first',
                       selected: _plan.goal == HifzGoal.juzAmma,
@@ -95,8 +102,8 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
                     ),
                     _GoalTile(
                       colors: colors,
-                      icon: Icons.bookmark_rounded,
-                      tint: AppTint.older,
+                      icon: Qalam.bookmark,
+                      aura: Aura.sky,
                       title: _plan.goal == HifzGoal.surah ? planName(_plan) : 'One surah',
                       subtitle: 'Any of the 114',
                       selected: _plan.goal == HifzGoal.surah,
@@ -108,8 +115,8 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
                   children: [
                     _GoalTile(
                       colors: colors,
-                      icon: Icons.pie_chart_rounded,
-                      tint: AppTint.recent,
+                      icon: Qalam.pie,
+                      aura: Aura.clay,
                       title: _plan.goal == HifzGoal.juz ? planName(_plan) : 'One juz',
                       subtitle: 'Any of the 30',
                       selected: _plan.goal == HifzGoal.juz,
@@ -117,8 +124,8 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
                     ),
                     _GoalTile(
                       colors: colors,
-                      icon: Icons.auto_stories_rounded,
-                      tint: AppTint.plum,
+                      icon: Qalam.read,
+                      aura: Aura.sage,
                       title: 'Whole Quran',
                       subtitle: 'A juz at a time',
                       selected: whole,
@@ -158,53 +165,63 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
                   padding: EdgeInsets.zero,
                   child: AppRow(
                     colors: colors,
-                    icon: Icons.verified_rounded,
+                    icon: Qalam.verified,
                     tint: AppTint.teal,
                     title: 'Already memorised',
                     subtitle: known == 0
                         ? 'Mark surahs you know, to keep them in review'
                         : '$known ${known == 1 ? 'surah' : 'surahs'} held',
-                    onTap: () =>
-                        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const KnownSurahsScreen())),
+                    onTap: () => Navigator.of(context).push(OpenRoute<void>(builder: (_) => const KnownSurahsScreen())),
                   ),
                 ),
-              ],
-            ),
+              ]),
+            )),
           ),
-          Container(
+          Padding(
             padding: EdgeInsets.fromLTRB(
-                AppSpace.gutter, 12, AppSpace.gutter, MediaQuery.paddingOf(context).bottom + AppSpace.gap),
-            decoration: BoxDecoration(
-              color: colors.surface,
-              border: Border(top: BorderSide(color: colors.border)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  left == 0
-                      ? '${planName(_plan)} is learned'
-                      : finish == null
-                          ? 'Choose at least one day'
-                          : 'Finished around ${shortDate(finish, now)}',
-                  style: AppText.title(colors.foreground, size: 18),
-                ),
-                const SizedBox(height: 1),
-                Text(
-                  '${_lessons(left)} to learn${path.length == left ? '' : ', ${path.length - left} already learned'}',
-                  style: TextStyle(fontSize: 13, color: colors.muted),
-                ),
-                const SizedBox(height: 10),
-                FilledButton(
-                  onPressed: _plan.days.isEmpty
-                      ? null
-                      : () {
-                          ref.read(journeyProvider.notifier).setPlan(_plan);
-                          Navigator.of(context).pop();
-                        },
-                  child: Text(journey.chosenPlan == null ? 'Start this plan' : 'Save plan'),
-                ),
-              ],
+                AppSpace.gutter, 4, AppSpace.gutter, max(AppSpace.gutter, MediaQuery.paddingOf(context).bottom)),
+            child: SunsetCard(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${grouped(left)} ${left == 1 ? 'lesson' : 'lessons'} to learn'
+                          '${path.length == left ? '' : ', ${path.length - left} already learned'}',
+                          style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: Aura.ink),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          left == 0
+                              ? '${planName(_plan)} is learned'
+                              : finish == null
+                                  ? 'Choose at least one day'
+                                  : 'Done by ${shortDate(finish, now)}',
+                          style: AppText.display(Aura.ink, size: 25),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  AuraButton(
+                    aura: Aura.orchid,
+                    label: journey.chosenPlan == null ? 'Start this plan' : 'Save plan',
+                    icon: Qalam.check,
+                    wide: true,
+                    onPressed: _plan.days.isEmpty
+                        ? null
+                        : () {
+                            ref.read(journeyProvider.notifier).setPlan(_plan);
+                            Navigator.of(context).pop();
+                          },
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -229,7 +246,7 @@ class _Heading extends StatelessWidget {
 class _GoalTile extends StatelessWidget {
   final AppColors colors;
   final IconData icon;
-  final Color tint;
+  final Aura aura;
   final String title;
   final String subtitle;
   final bool selected;
@@ -238,7 +255,7 @@ class _GoalTile extends StatelessWidget {
   const _GoalTile({
     required this.colors,
     required this.icon,
-    required this.tint,
+    required this.aura,
     required this.title,
     required this.subtitle,
     required this.selected,
@@ -252,15 +269,15 @@ class _GoalTile extends StatelessWidget {
       child: Container(
         foregroundDecoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(color: selected ? colors.accent : Colors.transparent, width: 2),
+          border: Border.all(color: selected ? colors.foreground : Colors.transparent, width: 2),
         ),
         child: BentoTile(
-          colors: colors,
+          aura: aura,
           icon: icon,
-          tint: tint,
           title: title,
           subtitle: subtitle,
-          corner: selected ? Icon(Icons.check_circle_rounded, color: colors.accent) : null,
+          lit: selected,
+          corner: selected ? const Icon(Qalam.checkCircle, color: Aura.ink) : null,
           onTap: onTap,
         ),
       ),
@@ -294,9 +311,9 @@ class _DayPicker extends StatelessWidget {
                   height: 44,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: days.contains(d) ? colors.accent : colors.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.tile),
-                    border: Border.all(color: days.contains(d) ? colors.accent : colors.border),
+                    color: days.contains(d) ? colors.pill : colors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    border: Border.all(color: days.contains(d) ? colors.pill : colors.border),
                   ),
                   child: Text(
                     names[d - 1],
@@ -304,7 +321,7 @@ class _DayPicker extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: days.contains(d) ? colors.onAccent : colors.muted,
+                      color: days.contains(d) ? colors.onPill : colors.muted,
                     ),
                   ),
                 ),
@@ -374,8 +391,9 @@ class KnownSurahsScreen extends ConsumerWidget {
     final colors = AppColors.fromMode(ref.watch(settingsProvider.select((s) => s.theme)));
     final journey = ref.watch(journeyProvider);
     final notifier = ref.read(journeyProvider.notifier);
-    return Scaffold(
-      backgroundColor: colors.background,
+    return WashScaffold(
+      aura: Aura.clay,
+      colors: colors,
       appBar: AppBar(title: const Text('Already memorised')),
       body: ListView.builder(
         padding: EdgeInsets.fromLTRB(6, 0, 6, MediaQuery.paddingOf(context).bottom + 12),

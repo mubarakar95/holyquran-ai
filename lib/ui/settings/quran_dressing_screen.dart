@@ -10,8 +10,10 @@ import '../../core/models/surah_pages.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/settings_provider.dart';
 import '../common/app_ui.dart';
+import '../common/aura.dart';
 import '../mushaf/book_page.dart';
 import '../mushaf/mushaf_page_view.dart';
+import '../common/qalam.dart';
 
 enum _Part { frame, header, marker }
 
@@ -67,9 +69,7 @@ class _QuranDressingScreenState extends ConsumerState<QuranDressingScreen> {
       _Part.header: settings.surahHeaderDress == 'none'
           ? 'classic'
           : QuranDressingCatalog.normalizeHeaderId(settings.surahHeaderDress),
-      _Part.marker: settings.ayahDress == 'none'
-          ? 'classic'
-          : QuranDressingCatalog.normalizeAyahId(settings.ayahDress),
+      _Part.marker: settings.ayahDress == 'none' ? 'classic' : QuranDressingCatalog.normalizeAyahId(settings.ayahDress),
     };
     final setters = {
       _Part.frame: prefs.setFrameDress,
@@ -81,7 +81,8 @@ class _QuranDressingScreenState extends ConsumerState<QuranDressingScreen> {
     final plain = _plain[_part]!;
     final selected = chosen[_part]!;
     final edition = editions.where((e) => e.id == selected).firstOrNull;
-    final about = edition?.description ?? plain.firstWhere((p) => p.id == selected, orElse: () => plain.first).description;
+    final about =
+        edition?.description ?? plain.firstWhere((p) => p.id == selected, orElse: () => plain.first).description;
     // Offer to carry one edition across all three.
     final mixed = edition != null && chosen.values.any((id) => id != selected);
 
@@ -91,18 +92,18 @@ class _QuranDressingScreenState extends ConsumerState<QuranDressingScreen> {
       }
     }
 
-    return Scaffold(
-      backgroundColor: colors.background,
+    return WashScaffold(
+      aura: Aura.clay,
+      colors: colors,
       appBar: AppBar(
-        backgroundColor: colors.background,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: colors.foreground),
+          icon: Icon(Qalam.chevronLeft, size: 20, color: colors.foreground),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: const FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text('Quran Dressing & Ornaments'),
+          child: Text('Mushaf style'),
         ),
         actions: [
           TextButton(
@@ -111,8 +112,7 @@ class _QuranDressingScreenState extends ConsumerState<QuranDressingScreen> {
                 set(_defaultStyle);
               }
             },
-            child: Text('Reset Default',
-                style: TextStyle(color: colors.accent, fontWeight: FontWeight.w700, fontSize: 13)),
+            child: Text('Reset', style: TextStyle(color: colors.foreground, fontWeight: FontWeight.w700, fontSize: 13)),
           ),
           const SizedBox(width: 8),
         ],
@@ -209,10 +209,10 @@ class _QuranDressingScreenState extends ConsumerState<QuranDressingScreen> {
         ),
       );
     }
-    if (id == 'none') return Icon(Icons.crop_free_rounded, size: 44, color: colors.muted);
+    if (id == 'none') return Icon(Qalam.corners, size: 44, color: colors.muted);
     if (id == 'classic') {
       return Icon(
-        _part == _Part.header ? Icons.text_fields_rounded : Icons.circle_outlined,
+        _part == _Part.header ? Qalam.text : Qalam.circle,
         size: 40,
         color: colors.muted,
       );
@@ -281,7 +281,7 @@ class _Preview extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         // Under the page, so it never covers it.
-        Text('Live Ornament Preview',
+        Text('Live preview',
             textScaler: TextScaler.noScaling,
             style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: colors.muted)),
       ],
@@ -310,11 +310,11 @@ class _Tile extends StatelessWidget {
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? colors.accent.withValues(alpha: 0.12) : colors.surface,
+        color: selected ? Aura.clay.glow.withValues(alpha: 0.4) : colors.glass,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
-          side: BorderSide(color: selected ? colors.accent : colors.border, width: selected ? 2 : 1),
+          side: BorderSide(color: selected ? Aura.clay.mid : colors.border, width: selected ? 2 : 1),
         ),
         child: InkWell(
           onTap: onTap,
@@ -345,7 +345,11 @@ class _Tile extends StatelessWidget {
                 ),
               ),
               if (selected)
-                Positioned(top: 8, right: 8, child: Icon(Icons.check_circle_rounded, size: 20, color: colors.accent)),
+                Positioned(
+                  bottom: 5,
+                  right: 7,
+                  child: Icon(Qalam.checkCircle, size: 20, color: colors.foreground),
+                ),
             ],
           ),
         ),

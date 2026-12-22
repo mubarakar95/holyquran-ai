@@ -3,10 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/models/vocabulary_models.dart';
 import '../../core/models/qcf4_models.dart';
 import '../../core/theme/app_theme.dart';
+import '../common/app_ui.dart';
+import '../common/aura.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/vocabulary_provider.dart';
 import 'flashcard_game_screen.dart';
 import 'quiz_screen.dart';
+import '../common/qalam.dart';
+import '../common/motion.dart';
 
 class LearnVocabularyScreen extends ConsumerWidget {
   const LearnVocabularyScreen({super.key});
@@ -20,38 +24,39 @@ class LearnVocabularyScreen extends ConsumerWidget {
     final vocabNotifier = ref.read(vocabularyProvider.notifier);
 
     if (vocabState.isLoading) {
-      return Scaffold(
-        backgroundColor: colors.background,
+      return WashScaffold(
+        aura: Aura.sage,
+        colors: colors,
         appBar: AppBar(
-          title: const Text('Learn Vocabulary'),
+          title: const Text('Vocabulary'),
         ),
         body: const Center(
-          child: CircularProgressIndicator(color: Color(0xFF059669)),
+          child: CircularProgressIndicator(color: Aura.ink),
         ),
       );
     }
 
-    return Scaffold(
-      backgroundColor: colors.background,
+    return WashScaffold(
+      aura: Aura.sage,
+      colors: colors,
       appBar: AppBar(
-        title: const Text('Learn Vocabulary'),
+        title: const Text('Vocabulary'),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
+        padding: EdgeInsets.fromLTRB(AppSpace.gutter, 4, AppSpace.gutter, MediaQuery.paddingOf(context).bottom + 16),
+        children: Reveal.all([
           // Scope Selector Card
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: colors.border),
+              color: colors.glass,
+              borderRadius: BorderRadius.circular(AppRadius.card),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Select Learning Scope',
+                  'Words from',
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: colors.muted),
                 ),
                 const SizedBox(height: 10),
@@ -63,14 +68,14 @@ class LearnVocabularyScreen extends ConsumerWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         decoration: BoxDecoration(
-                          color: colors.background,
+                          color: colors.glass,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: colors.border),
                         ),
                         child: DropdownButtonHideUnderline(
                           child: DropdownButton<ScopeType>(
                             value: vocabState.scopeType,
                             dropdownColor: colors.surface,
+                            isExpanded: true,
                             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.foreground),
                             items: const [
                               DropdownMenuItem(value: ScopeType.surah, child: Text('Surah')),
@@ -96,9 +101,8 @@ class LearnVocabularyScreen extends ConsumerWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                           decoration: BoxDecoration(
-                            color: colors.background,
+                            color: colors.glass,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: colors.border),
                           ),
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton<int>(
@@ -145,102 +149,42 @@ class LearnVocabularyScreen extends ConsumerWidget {
             ),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.gap),
 
-          // Overview Statistics
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: colors.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Vocabulary Progress',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: colors.foreground),
-                    ),
-                    Text(
-                      '${vocabState.stats.total} total words',
-                      style: TextStyle(fontSize: 12, color: colors.muted),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    _buildStatPill('Mastered', '${vocabState.stats.mastered}', Colors.green, colors),
-                    const SizedBox(width: 8),
-                    _buildStatPill('Learned', '${vocabState.stats.learned}', Colors.blue, colors),
-                    const SizedBox(width: 8),
-                    _buildStatPill('Learning', '${vocabState.stats.learning}', Colors.orange, colors),
-                    const SizedBox(width: 8),
-                    _buildStatPill('New', '${vocabState.stats.newWords}', colors.muted, colors),
-                  ],
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
-          // Games Action Buttons
-          Row(
+          BentoRow(
             children: [
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: vocabState.filteredWords.isEmpty
-                      ? null
-                      : () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const FlashcardGameScreen()),
-                          );
-                        },
-                  icon: const Icon(Icons.style_rounded, size: 18),
-                  label: const Text('Flashcards'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colors.accent,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: vocabState.filteredWords.length < 4
-                      ? null
-                      : () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const QuizScreen()),
-                          );
-                        },
-                  icon: const Icon(Icons.quiz_rounded, size: 18),
-                  label: const Text('Start Quiz'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: colors.accent,
-                    side: BorderSide(color: colors.accent),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-                  ),
-                ),
-              ),
+              _stat(Aura.sage, 'Mastered', vocabState.stats.mastered),
+              _stat(Aura.sky, 'Learned', vocabState.stats.learned),
             ],
+          ),
+          BentoRow(
+            children: [
+              _stat(Aura.clay, 'Learning', vocabState.stats.learning),
+              _stat(Aura.orchid, 'New', vocabState.stats.newWords),
+            ],
+          ),
+          const SizedBox(height: 6),
+          FilledButton.icon(
+            onPressed: vocabState.filteredWords.isEmpty
+                ? null
+                : () => Navigator.push(context, OpenRoute(builder: (_) => const FlashcardGameScreen())),
+            icon: const Icon(Qalam.cards, size: 20),
+            label: const Text('Flashcards'),
+          ),
+          const SizedBox(height: AppSpace.gap),
+          OutlinedButton.icon(
+            onPressed: vocabState.filteredWords.length < 4
+                ? null
+                : () => Navigator.push(context, OpenRoute(builder: (_) => const QuizScreen())),
+            icon: const Icon(Qalam.quiz, size: 20),
+            label: const Text('Start quiz'),
           ),
 
           const SizedBox(height: 24),
 
           // Surah Mastery Overview Section
           Text(
-            'Surah Mastery (114 Surahs)',
+            'By surah',
             style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: colors.foreground),
           ),
           const SizedBox(height: 10),
@@ -250,9 +194,8 @@ class LearnVocabularyScreen extends ConsumerWidget {
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: colors.border),
+                color: colors.glass,
+                borderRadius: BorderRadius.circular(AppRadius.card),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -276,41 +219,35 @@ class LearnVocabularyScreen extends ConsumerWidget {
                     child: LinearProgressIndicator(
                       value: m.percent,
                       minHeight: 6,
-                      backgroundColor: colors.background,
-                      color: colors.accent,
+                      backgroundColor: colors.glass,
+                      color: Aura.orchid.mid,
                     ),
                   ),
                 ],
               ),
             );
           }),
-        ],
+        ]),
       ),
     );
   }
 
-  Widget _buildStatPill(String label, String count, Color accentColor, AppColors colors) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        decoration: BoxDecoration(
-          color: accentColor.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(14),
-        ),
+  Widget _stat(Aura aura, String title, int words) => AuraCard(
+        aura: aura,
+        core: const AuraCore(at: Alignment(0, 0.35), width: 0.6, height: 0.2),
+        padding: const EdgeInsets.fromLTRB(16, 13, 16, 20),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              count,
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: accentColor),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(fontSize: 10, color: colors.muted),
+            Text(title, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: Aura.ink)),
+            const SizedBox(height: 22),
+            Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: DotNumber(grouped(words), color: Colors.white, height: 30),
+              ),
             ),
           ],
         ),
-      ),
-    );
-  }
+      );
 }

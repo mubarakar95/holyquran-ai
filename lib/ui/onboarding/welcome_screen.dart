@@ -7,8 +7,11 @@ import '../../providers/journey_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/welcome_provider.dart';
 import '../common/app_ui.dart';
+import '../common/aura.dart';
 import '../practice/plan_screen.dart';
 import '../settings/language_screen.dart';
+import '../common/qalam.dart';
+import '../common/motion.dart';
 
 /// Shown once: what the app is for, the reader's language, then a plan.
 class WelcomeScreen extends ConsumerWidget {
@@ -39,72 +42,69 @@ class WelcomeScreen extends ConsumerWidget {
           ),
         );
 
-    return Scaffold(
-      backgroundColor: colors.background,
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [colors.wash, colors.background],
-            stops: const [0, 0.55],
+    return WashScaffold(
+      colors: colors,
+      body: Column(
+        children: [
+          Expanded(
+            child: FadeFoot(
+                child: ListView(
+              padding: EdgeInsets.fromLTRB(20, padding.top + 20, 20, 12),
+              children: Reveal.all([
+                AuraCard(
+                  aura: Aura.orchid,
+                  core: const AuraInset(44),
+                  padding: const EdgeInsets.fromLTRB(36, 48, 36, 44),
+                  child: const Column(
+                    children: [
+                      FittedBox(
+                        child: Text(
+                          'وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا',
+                          textDirection: TextDirection.rtl,
+                          style: TextStyle(fontFamily: 'Amiri', fontSize: 38, height: 1.7, color: Colors.white),
+                        ),
+                      ),
+                      SizedBox(height: 14),
+                      Text('Al-Muzzammil 73:4', style: TextStyle(fontSize: 13, color: Colors.white)),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 26),
+                Text('Memorise the Quran at your own pace', style: AppText.display(colors.foreground, size: 33)),
+                const SizedBox(height: 22),
+                step(Qalam.headphones, AppTint.fresh, 'Learn',
+                    'Listen to a few ayahs, study the words, then read them aloud.'),
+                step(
+                    Qalam.mic, AppTint.recent, 'Recite', 'Say them from memory. The app hears missed and wrong words.'),
+                step(Qalam.replay, AppTint.older, 'Keep', 'Each lesson comes back for review before you forget it.'),
+                const SizedBox(height: 6),
+                AppCard(colors: colors, padding: EdgeInsets.zero, child: const LanguageRow()),
+              ]),
+            )),
           ),
-        ),
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(20, padding.top + 44, 20, 12),
-                children: [
-                  Text(
-                    'وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا',
-                    textAlign: TextAlign.center,
-                    textDirection: TextDirection.rtl,
-                    style: TextStyle(fontFamily: 'Amiri', fontSize: 34, height: 1.7, color: colors.accent),
-                  ),
-                  Text(
-                    'Al-Muzzammil 73:4',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12.5, color: colors.muted),
-                  ),
-                  const SizedBox(height: 32),
-                  Text('Memorise the Quran at your own pace', style: AppText.display(colors.foreground, size: 33)),
-                  const SizedBox(height: 26),
-                  step(Icons.headphones_rounded, AppTint.fresh, 'Learn',
-                      'Listen to a few ayahs, study the words, then read them aloud.'),
-                  step(Icons.mic_rounded, AppTint.recent, 'Recite',
-                      'Say them from memory. The app hears missed and wrong words.'),
-                  step(Icons.replay_rounded, AppTint.older, 'Keep',
-                      'Each lesson comes back for review before you forget it.'),
-                  const SizedBox(height: 6),
-                  AppCard(colors: colors, padding: EdgeInsets.zero, child: const LanguageRow()),
-                ],
-              ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(20, 8, 20, padding.bottom + 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FilledButton(
+                  onPressed: () async {
+                    await Navigator.of(context).push(OpenRoute<void>(builder: (_) => const PlanScreen()));
+                    if (ref.read(journeyProvider).chosenPlan != null) done();
+                  },
+                  child: const Text('Make my plan'),
+                ),
+                TextButton(
+                  onPressed: () {
+                    ref.read(appTabProvider.notifier).state = AppTab.explore;
+                    done();
+                  },
+                  child: const Text('Just read for now'),
+                ),
+              ],
             ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(20, 8, 20, padding.bottom + 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  FilledButton(
-                    onPressed: () async {
-                      await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PlanScreen()));
-                      if (ref.read(journeyProvider).chosenPlan != null) done();
-                    },
-                    child: const Text('Make my plan'),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      ref.read(appTabProvider.notifier).state = AppTab.explore;
-                      done();
-                    },
-                    child: const Text('Just read for now'),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

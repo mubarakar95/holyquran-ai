@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/models/vocabulary_models.dart';
 import '../../core/theme/app_theme.dart';
+import '../common/app_ui.dart';
+import '../common/aura.dart';
 import '../../providers/service_providers.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/vocabulary_provider.dart';
+import '../common/qalam.dart';
+import '../common/motion.dart';
 
 class QuizQuestion {
   final VocabularyWord word;
@@ -61,7 +65,11 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
 
     final questions = <QuizQuestion>[];
     for (final word in asked.take(15)) {
-      final others = {for (final w in asked) if (w.meaning != word.meaning) w.meaning}.toList()..shuffle();
+      final others = {
+        for (final w in asked)
+          if (w.meaning != word.meaning) w.meaning
+      }.toList()
+        ..shuffle();
       if (others.length < 3) continue;
       final options = [word.meaning, ...others.take(3)]..shuffle();
 
@@ -116,17 +124,19 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
     final colors = AppColors.fromMode(settings.theme);
 
     if (_isLoading) {
-      return Scaffold(
-        backgroundColor: colors.background,
+      return WashScaffold(
+        aura: Aura.sky,
+        colors: colors,
         body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     if (_questions.isEmpty) {
-      return Scaffold(
-        backgroundColor: colors.background,
+      return WashScaffold(
+        aura: Aura.sky,
+        colors: colors,
         appBar: AppBar(
-          title: const Text('Vocabulary Quiz'),
+          title: const Text('Vocabulary quiz'),
         ),
         body: Center(
           child: Text(
@@ -139,10 +149,11 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
 
     final isFinished = _currentIndex >= _questions.length;
 
-    return Scaffold(
-      backgroundColor: colors.background,
+    return WashScaffold(
+      aura: Aura.sky,
+      colors: colors,
       appBar: AppBar(
-        title: const Text('Vocabulary Quiz'),
+        title: const Text('Vocabulary quiz'),
       ),
       body: SafeArea(
         child: isFinished
@@ -152,10 +163,15 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.stars_rounded, size: 72, color: colors.accent),
+                      Burst(
+                          on: _score * 5 >= _questions.length * 4,
+                          child: AuraOrb(
+                              aura: Aura.sage,
+                              size: 110,
+                              child: const Icon(Qalam.check, size: 44, color: Colors.white))),
                       const SizedBox(height: 16),
                       Text(
-                        'Quiz Finished!',
+                        'Quiz done',
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
@@ -168,104 +184,79 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w600,
-                          color: colors.accent,
+                          color: colors.foreground,
                         ),
                       ),
                       const SizedBox(height: 24),
-                      ElevatedButton(
+                      FilledButton(
                         onPressed: () => Navigator.pop(context),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: colors.accent,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                        ),
-                        child: const Text('Back to Vocabulary'),
+                        child: const Text('Back to vocabulary'),
                       ),
                     ],
                   ),
                 ),
               )
             : Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Header progress
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Question ${_currentIndex + 1} of ${_questions.length}',
-                          style: TextStyle(fontSize: 13, color: colors.muted, fontWeight: FontWeight.bold),
-                        ),
-                        Text(
-                          'Score: $_score',
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: colors.accent),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    // Arabic Word Display
-                    Container(
-                      padding: const EdgeInsets.symmetric(vertical: 36),
-                      decoration: BoxDecoration(
-                        color: colors.surface,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: colors.border),
+                padding: const EdgeInsets.all(AppSpace.gutter),
+                child: RevealGroup(
+                  key: ValueKey(_currentIndex),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: Reveal.all([
+                      // Header progress
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Question ${_currentIndex + 1} of ${_questions.length}',
+                            style: TextStyle(fontSize: 13, color: colors.muted, fontWeight: FontWeight.bold),
+                          ),
+                          Text(
+                            'Score: $_score',
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: colors.foreground),
+                          ),
+                        ],
                       ),
-                      child: Center(
-                        child: Text(
-                          _questions[_currentIndex].word.arabic,
-                          style: TextStyle(
-                            fontFamily: 'Amiri',
-                            fontSize: 38,
-                            fontWeight: FontWeight.bold,
-                            color: colors.foreground,
+
+                      const SizedBox(height: 24),
+
+                      // Arabic Word Display
+                      AuraCard(
+                        aura: Aura.sky,
+                        core: const AuraInset(50),
+                        padding: const EdgeInsets.symmetric(horizontal: 34, vertical: 46),
+                        child: Center(
+                          child: Text(
+                            _questions[_currentIndex].word.arabic,
+                            textAlign: TextAlign.center,
+                            textDirection: TextDirection.rtl,
+                            style: const TextStyle(fontFamily: 'Amiri', fontSize: 44, height: 1.6, color: Colors.white),
                           ),
                         ),
                       ),
-                    ),
 
-                    const SizedBox(height: 28),
+                      const SizedBox(height: 28),
 
-                    // 4 Options
-                    ...List.generate(_questions[_currentIndex].options.length, (optIdx) {
-                      final optionText = _questions[_currentIndex].options[optIdx];
-                      final isSelected = _selectedOption == optIdx;
-                      final isCorrect = optIdx == _questions[_currentIndex].correctIndex;
+                      // 4 Options
+                      ...List.generate(_questions[_currentIndex].options.length, (optIdx) {
+                        final optionText = _questions[_currentIndex].options[optIdx];
+                        final isSelected = _selectedOption == optIdx;
+                        final isCorrect = optIdx == _questions[_currentIndex].correctIndex;
 
-                      Color tileBg = colors.surface;
-                      Color borderColor = colors.border;
-                      Color textColor = colors.foreground;
+                        final lit = _selectedOption == null
+                            ? null
+                            : isCorrect
+                                ? Aura.sage
+                                : (isSelected ? Aura.clay : null);
+                        final textColor = lit == null ? colors.foreground : Aura.ink;
 
-                      if (_selectedOption != null) {
-                        if (isCorrect) {
-                          tileBg = colors.accent.withValues(alpha: 0.15);
-                          borderColor = colors.accent;
-                          textColor = colors.accent;
-                        } else if (isSelected) {
-                          tileBg = Colors.red.withValues(alpha: 0.15);
-                          borderColor = Colors.red;
-                          textColor = Colors.red;
-                        }
-                      }
-
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: InkWell(
-                          onTap: () => _handleSelectOption(optIdx),
-                          borderRadius: BorderRadius.circular(22),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 9),
+                          child: GlassChoice(
+                            colors: colors,
+                            lit: lit,
+                            onTap: () => _handleSelectOption(optIdx),
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                            decoration: BoxDecoration(
-                              color: tileBg,
-                              borderRadius: BorderRadius.circular(22),
-                              border: Border.all(color: borderColor, width: isSelected || (_selectedOption != null && isCorrect) ? 2 : 1),
-                            ),
                             child: Row(
                               children: [
                                 Container(
@@ -273,7 +264,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                                   height: 24,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    border: Border.all(color: borderColor),
+                                    border: Border.all(color: textColor.withValues(alpha: 0.35)),
                                   ),
                                   child: Center(
                                     child: Text(
@@ -291,8 +282,8 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                                   child: Text(
                                     optionText,
                                     style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
                                       color: textColor,
                                     ),
                                   ),
@@ -300,10 +291,10 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                               ],
                             ),
                           ),
-                        ),
-                      );
-                    }),
-                  ],
+                        );
+                      }),
+                    ]),
+                  ),
                 ),
               ),
       ),

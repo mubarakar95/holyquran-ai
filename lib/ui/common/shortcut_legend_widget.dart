@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import 'qalam.dart';
 
 class ShortcutLegendDialog extends StatelessWidget {
   final AppColors colors;
@@ -43,7 +44,7 @@ class ShortcutLegendDialog extends StatelessWidget {
                 Row(
                   children: [
                     const Icon(
-                      Icons.keyboard_rounded,
+                      Qalam.keyboard,
                       size: 20,
                       color: Color(0xFF10B981),
                     ),
@@ -60,7 +61,7 @@ class ShortcutLegendDialog extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded, size: 18),
+                  icon: const Icon(Qalam.close, size: 18),
                   color: colors.muted,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),

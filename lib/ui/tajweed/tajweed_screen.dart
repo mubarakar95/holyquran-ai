@@ -8,6 +8,9 @@ import '../../core/theme/app_theme.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/tajweed_provider.dart';
 import '../common/app_ui.dart';
+import '../common/aura.dart';
+import '../common/qalam.dart';
+import '../common/motion.dart';
 
 String _megabytes(num bytes) => '${(bytes / 1000000).round()} MB';
 
@@ -23,7 +26,10 @@ class AiNoticeView extends ConsumerWidget {
     final all = ref.watch(aiNoticeProvider).valueOrNull;
     if (all == null) return const SizedBox(height: 80);
     final first = noticesFor(all, [ref.watch(settingsProvider.select((s) => s.language.code)), deviceLanguage]);
-    final rest = [for (final n in all) if (!first.contains(n)) n];
+    final rest = [
+      for (final n in all)
+        if (!first.contains(n)) n
+    ];
 
     Widget block(NoticeText n) => Padding(
           padding: const EdgeInsets.only(top: 14),
@@ -57,13 +63,12 @@ class AiNoticeView extends ConsumerWidget {
             child: ExpansionTile(
               tilePadding: EdgeInsets.zero,
               title: Text('In ${rest.length} more languages',
-                  style: TextStyle(fontSize: 14, color: colors.accent, fontWeight: FontWeight.w600)),
+                  style: TextStyle(fontSize: 14, color: colors.foreground, fontWeight: FontWeight.w600)),
               children: [for (final n in rest) block(n)],
             ),
           ),
         const SizedBox(height: 10),
-        Text('Where versions differ, the Arabic text controls.',
-            style: TextStyle(fontSize: 13, color: colors.muted)),
+        Text('Where versions differ, the Arabic text controls.', style: TextStyle(fontSize: 13, color: colors.muted)),
       ],
     );
   }
@@ -76,12 +81,13 @@ class AiNoticeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = AppColors.fromMode(ref.watch(settingsProvider.select((s) => s.theme)));
-    return Scaffold(
-      backgroundColor: colors.background,
-      appBar: AppBar(backgroundColor: colors.background, scrolledUnderElevation: 0, title: const Text('AI notice')),
+    return WashScaffold(
+      aura: Aura.clay,
+      colors: colors,
+      appBar: AppBar(scrolledUnderElevation: 0, title: const Text('AI notice')),
       body: ListView(
         padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.paddingOf(context).bottom + 32),
-        children: [AiNoticeView(colors: colors, showAll: true)],
+        children: Reveal.all([AiNoticeView(colors: colors, showAll: true)]),
       ),
     );
   }
@@ -115,7 +121,7 @@ class TajweedScreen extends ConsumerWidget {
                 ),
               FilledButton.icon(
                 onPressed: notifier.download,
-                icon: const Icon(Icons.download_rounded),
+                icon: const Icon(Qalam.download),
                 label: Text('Download the model (${_megabytes(TajweedModel.totalBytes)})'),
               ),
               const SizedBox(height: 6),
@@ -146,14 +152,14 @@ class TajweedScreen extends ConsumerWidget {
             children: [
               AppRow(
                 colors: colors,
-                icon: Icons.graphic_eq_rounded,
+                icon: Qalam.wave,
                 title: 'Tajweed hints',
                 subtitle: state.enabled ? 'On when you recite' : 'Off',
                 trailing: Switch(value: state.enabled, onChanged: notifier.setEnabled),
               ),
               AppRow(
                 colors: colors,
-                icon: Icons.delete_outline_rounded,
+                icon: Qalam.trash,
                 title: 'Remove the model',
                 subtitle: 'Frees ${_megabytes(TajweedModel.totalBytes)}',
                 onTap: notifier.remove,
@@ -163,12 +169,13 @@ class TajweedScreen extends ConsumerWidget {
       };
     }
 
-    return Scaffold(
-      backgroundColor: colors.background,
-      appBar: AppBar(backgroundColor: colors.background, scrolledUnderElevation: 0, title: const Text('Tajweed hints')),
+    return WashScaffold(
+      aura: Aura.clay,
+      colors: colors,
+      appBar: AppBar(scrolledUnderElevation: 0, title: const Text('Tajweed hints')),
       body: ListView(
         padding: EdgeInsets.fromLTRB(20, 4, 20, MediaQuery.paddingOf(context).bottom + 32),
-        children: [
+        children: Reveal.all([
           Text(
             'When you recite, a second model listens to how each letter sounds and points out madd held too '
             'short or long, a missing ghunna or qalqala, ikhfa and idgham not applied, and wrong vowels.',
@@ -181,9 +188,10 @@ class TajweedScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(children: [
-                  Icon(Icons.info_outline_rounded, color: colors.accent, size: 20),
+                  Icon(Qalam.info, color: colors.accent, size: 20),
                   const SizedBox(width: 8),
-                  Text('AI notice', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: colors.foreground)),
+                  Text('AI notice',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: colors.foreground)),
                 ]),
                 AiNoticeView(colors: colors),
               ],
@@ -212,7 +220,7 @@ class TajweedScreen extends ConsumerWidget {
             onPressed: () => _showLicence(context, colors),
             child: const Text('Licence: Quran Muaalem License (QML) 1.0'),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -221,18 +229,19 @@ class TajweedScreen extends ConsumerWidget {
     final licence = await rootBundle.loadString('assets/tajweed/LICENSE');
     final notice = await rootBundle.loadString('assets/tajweed/NOTICE');
     if (!context.mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => Scaffold(
-        backgroundColor: colors.background,
-        appBar: AppBar(backgroundColor: colors.background, title: const Text('QML 1.0')),
+    await Navigator.of(context).push(OpenRoute(
+      builder: (_) => WashScaffold(
+        aura: Aura.clay,
+        colors: colors,
+        appBar: AppBar(title: const Text('QML 1.0')),
         body: SelectionArea(
           child: ListView(
             padding: const EdgeInsets.all(20),
-            children: [
+            children: Reveal.all([
               Text(notice, style: TextStyle(fontSize: 13, height: 1.45, color: colors.foreground)),
               const Divider(height: 40),
               Text(licence, style: TextStyle(fontSize: 12, height: 1.45, color: colors.foreground)),
-            ],
+            ]),
           ),
         ),
       ),

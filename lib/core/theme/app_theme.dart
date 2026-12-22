@@ -37,7 +37,7 @@ class AppColors {
   final Color pill;
   final Color onPill;
 
-  /// Top of the soft wash behind the Practice and You screens.
+  /// Top of the soft wash behind the tabs.
   final Color wash;
 
   const AppColors({
@@ -54,24 +54,24 @@ class AppColors {
   });
 
   static const light = AppColors(
-    background: Color(0xFFFBFAF9),
-    foreground: Color(0xFF1B2C22),
+    background: Color(0xFFF1F2F5),
+    foreground: Color(0xFF17181C),
     surface: Color(0xFFFFFFFF),
-    border: Color(0xFFE9E5E1),
-    muted: Color(0xFF68746D),
+    border: Color(0xFFE1E3E8),
+    muted: Color(0xFF54565F),
     accent: Color(0xFF0E895A),
     brightness: Brightness.light,
-    pill: Color(0xFF192E19),
-    onPill: Color(0xFFF7F4F2),
-    wash: Color(0xFFD6F8E0),
+    pill: Color(0xFF1B1D21),
+    onPill: Color(0xFFFFFFFF),
+    wash: Color(0xFFDFE7F5),
   );
 
   static const creme = AppColors(
-    background: Color(0xFFF7F2E9),
+    background: Color(0xFFF4EEE3),
     foreground: Color(0xFF2C2419),
     surface: Color(0xFFFDF9F1),
     border: Color(0xFFE6DBC8),
-    muted: Color(0xFF786D5E),
+    muted: Color(0xFF65594A),
     accent: Color(0xFF0B7A50),
     brightness: Brightness.light,
     pill: Color(0xFF2C2419),
@@ -80,16 +80,16 @@ class AppColors {
   );
 
   static const dark = AppColors(
-    background: Color(0xFF0A0A0C),
+    background: Color(0xFF000000),
     foreground: Color(0xFFF2F3F1),
-    surface: Color(0xFF1D1D20),
-    border: Color(0xFF313136),
+    surface: Color(0xFF17171A),
+    border: Color(0xFF2C2C31),
     muted: Color(0xFF9C9CA4),
     accent: Color(0xFF3CC98C),
     brightness: Brightness.dark,
-    pill: Color(0xFFEEF3EF),
-    onPill: Color(0xFF14231A),
-    wash: Color(0xFF17432F),
+    pill: Color(0xFFF4F5F7),
+    onPill: Color(0xFF17181C),
+    wash: Color(0xFF151B2B),
   );
 
   static AppColors fromMode(AppThemeMode mode) {
@@ -105,26 +105,21 @@ class AppColors {
 
   bool get isDark => brightness == Brightness.dark;
 
+  /// Clear glass over the page, for small panes that need no rim.
+  Color get glass => isDark ? const Color(0x24FFFFFF) : surface.withValues(alpha: 0.64);
+
   /// Text and icons on [accent].
   Color get onAccent => isDark ? const Color(0xFF06291A) : Colors.white;
-
-  /// The deep green card that says what to do next, and the text on it.
-  Color get hero => isDark ? const Color(0xFF12301F) : const Color(0xFF17351F);
-  Color get onHero => const Color(0xFFF3F8F1);
-
-  /// The edge under a raised button of [face].
-  Color lip(Color face) => Color.lerp(face, Colors.black, isDark ? 0.42 : 0.26)!;
 }
 
-/// Text styles that carry the look: serif titles and small labels. Both use
-/// fonts already on the device.
+/// Text styles that carry the look: large, light titles and small labels, in
+/// the device's own font.
 class AppText {
   static TextStyle display(Color color, {double size = 34}) => TextStyle(
-        fontFamily: 'Georgia',
-        fontFamilyFallback: const ['serif'],
         fontSize: size,
         height: 1.15,
-        letterSpacing: -0.8,
+        fontWeight: FontWeight.w500,
+        letterSpacing: size * -0.03,
         color: color,
       );
 
@@ -148,18 +143,17 @@ class AppText {
 class AppSpace {
   static const double gutter = 14;
   static const double gap = 8;
-  static const double pad = 12;
+  static const double pad = 14;
   static const double section = 20;
 }
 
 /// Corners are concentric: a shape inside another has the outer radius less
 /// the space between them, so both curves share one centre.
 class AppRadius {
-  static const double card = 26;
+  static const double card = 32;
 
   /// Anything set directly inside a card's padding, and shapes standing alone.
   static const double tile = card - AppSpace.pad;
-  static const double button = 16;
   static const double pill = 100;
 
   static double inside(double outer, double space) => outer - space < 6 ? 6 : outer - space;
@@ -187,53 +181,18 @@ class AppTheme {
     );
   }
 
-  /// A button that stands on a darker edge and sinks onto it when pressed.
-  static ButtonStyle _raised(AppColors colors, {required Color face, required Color text, Color? edge}) {
-    const depth = 4.0;
-    return ButtonStyle(
-      backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
-      foregroundColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.disabled) ? colors.muted : text,
-      ),
-      iconColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.disabled) ? colors.muted : text,
-      ),
-      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-      shadowColor: const WidgetStatePropertyAll(Colors.transparent),
-      side: const WidgetStatePropertyAll(BorderSide.none),
-      minimumSize: const WidgetStatePropertyAll(Size(48, 48 + depth)),
-      padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
-      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.button))),
-      textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: -0.2)),
-      backgroundBuilder: (context, states, child) {
-        final off = states.contains(WidgetState.disabled);
-        final down = off || states.contains(WidgetState.pressed);
-        final corners = BorderRadius.circular(AppRadius.button);
-        final fill = off ? colors.border.withValues(alpha: 0.7) : face;
-        return AnimatedPadding(
-          duration: const Duration(milliseconds: 70),
-          padding: EdgeInsets.only(top: down ? depth : 0),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: off ? Colors.transparent : edge ?? colors.lip(face),
-              borderRadius: corners,
-            ),
-            child: Padding(
-              padding: EdgeInsets.only(bottom: down ? 0 : depth),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: fill,
-                  borderRadius: corners,
-                  border: edge == null || off ? null : Border.all(color: edge, width: 1.2),
-                ),
-                child: child,
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
+  static ButtonStyle _capsule(AppColors colors, {required Color face, required Color text, Color? edge}) =>
+      FilledButton.styleFrom(
+        backgroundColor: face,
+        foregroundColor: text,
+        disabledBackgroundColor: colors.border.withValues(alpha: 0.7),
+        disabledForegroundColor: colors.muted,
+        side: edge == null ? BorderSide.none : BorderSide(color: edge),
+        minimumSize: const Size(48, 50),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        shape: const StadiumBorder(),
+        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: -0.2),
+      );
 
   static ThemeData getTheme(AppThemeMode mode) {
     final colors = AppColors.fromMode(mode);
@@ -269,7 +228,7 @@ class AppTheme {
         onSurface: colors.foreground,
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: colors.background,
+        backgroundColor: Colors.transparent,
         foregroundColor: colors.foreground,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -287,25 +246,26 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: _raised(colors, face: colors.accent, text: colors.onAccent),
+        style: _capsule(colors, face: colors.pill, text: colors.onPill),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: colors.accent,
-          foregroundColor: colors.onAccent,
+          backgroundColor: colors.pill,
+          foregroundColor: colors.onPill,
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.button)),
+          shape: stadium,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: _raised(colors, face: colors.surface, text: colors.foreground, edge: colors.border),
+        style: _capsule(colors,
+            face: colors.glass, text: colors.foreground, edge: colors.isDark ? const Color(0x33FFFFFF) : Colors.white),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(foregroundColor: colors.accent, shape: stadium),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: colors.surface,
+        fillColor: colors.surface.withValues(alpha: 0.72),
         border: field(colors.border),
         enabledBorder: field(colors.border),
         focusedBorder: field(colors.accent, 1.5),

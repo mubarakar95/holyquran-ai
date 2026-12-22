@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,51 +12,50 @@ import '../../providers/journey_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/tajweed_provider.dart';
 import '../common/app_ui.dart';
+import '../common/aura.dart';
+import '../common/deck.dart';
+import '../common/light.dart';
 import '../journey/journey_screen.dart';
 import '../journey/lesson_screen.dart';
 import '../learn/learn_screen.dart';
 import '../mushtabihat/mushtabihat_screen.dart';
 import '../tajweed/tajweed_screen.dart';
+import 'plan_card.dart';
 import 'plan_screen.dart';
-
-/// How each strand of hifz is named and marked, everywhere it appears.
-extension TrackLook on Track {
-  String get title => switch (this) { Track.fresh => 'New', Track.recent => 'Recent', Track.older => 'Older' };
-
-  /// What a hifz teacher calls it.
-  String get term => switch (this) { Track.fresh => 'Sabaq', Track.recent => 'Sabqi', Track.older => 'Manzil' };
-
-  IconData get icon => switch (this) {
-        Track.fresh => Icons.add_rounded,
-        Track.recent => Icons.replay_rounded,
-        Track.older => Icons.layers_rounded,
-      };
-
-  Color get tint => switch (this) {
-        Track.fresh => AppTint.fresh,
-        Track.recent => AppTint.recent,
-        Track.older => AppTint.older,
-      };
-}
+import 'track_look.dart';
+import '../common/qalam.dart';
+import '../common/motion.dart';
 
 void _openLesson(BuildContext context, JourneyNode node) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LessonScreen(node: node)));
+    Navigator.of(context).push(OpenRoute<void>(builder: (_) => LessonScreen(node: node)));
 
-/// The hifz home: today's training, how the week is going, what is held, and
-/// drills to pick from.
-class PracticeScreen extends ConsumerWidget {
+/// The hifz home: how much is known by heart, today's lessons to swipe
+/// through, how the plan is going, and drills to pick from.
+class PracticeScreen extends ConsumerStatefulWidget {
   const PracticeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PracticeScreen> createState() => _PracticeScreenState();
+}
+
+class _PracticeScreenState extends ConsumerState<PracticeScreen> {
+  /// The page takes the light of the lesson on top of the pile.
+  Aura? _light;
+
+  @override
+  Widget build(BuildContext context) {
     final colors = AppColors.fromMode(ref.watch(settingsProvider.select((s) => s.theme)));
     final journey = ref.watch(journeyProvider);
     final now = DateTime.now();
     final session = journey.today(now);
     final streak = journey.streak(now);
     final weak = journey.weakSpots;
-    final finish = journey.finishDate(now);
-    void push(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+    final coverage = juzCoverage(journey.mastery);
+    final trained = [
+      for (var ago = 0; ago < 7; ago++) journey.trainedOn(DateTime(now.year, now.month, now.day - ago, 12)),
+    ].where((did) => did).length;
+    final padding = MediaQuery.paddingOf(context);
+    void push(Widget screen) => Navigator.of(context).push(OpenRoute<void>(builder: (_) => screen));
 
     // Drills work on what is being memorised, not on the page being read.
     final node = session.next ??
@@ -67,311 +68,230 @@ class PracticeScreen extends ConsumerWidget {
       ref.read(appTabProvider.notifier).state = AppTab.mushaf;
     }
 
-    return WashScreen(
+    Widget inset(Widget child) =>
+        Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter), child: child);
+
+    final lessons = [
+      for (final track in Track.values)
+        for (final node in session.todo[track]!) (track, node),
+    ];
+
+    return PageWash(
       colors: colors,
-      title: 'My hifz',
-      subtitle: '${planName(journey.plan)}, ${journey.nodesStarted} of ${journey.allNodes.length} lessons learned',
-      trailing: StatPill(
-        colors: colors,
-        icon: Icons.local_fire_department_rounded,
-        tint: AppTint.recent,
-        text: '$streak',
-        semantics: '$streak day streak',
-      ),
-      children: [
-        _TodayCard(colors: colors, session: session),
-        const SizedBox(height: AppSpace.gap),
-        BentoRow(
-          children: [
-            for (final track in Track.values) _TrackTile(colors: colors, track: track, session: session),
-          ],
-        ),
-        BentoRow(
-          flex: const [3, 2],
-          children: [
-            _WeekCard(colors: colors, journey: journey, now: now),
-            BentoTile(
+      aura: _light ?? lessons.firstOrNull?.$1.aura ?? Aura.sage,
+      shade: true,
+      child: ListView(
+        // Bottom padding clears the floating tab bar.
+        padding: EdgeInsets.fromLTRB(0, padding.top + 10, 0, padding.bottom + 20),
+        children: Reveal.all([
+          inset(_DayRow(colors: colors, journey: journey, now: now, onPlan: () => push(const PlanScreen()))),
+          _Reading(colors: colors, held: journey.ayahsHeld, session: session),
+          inset(
+            _TodayDeck(
+              key: ValueKey(session.next?.id),
               colors: colors,
-              icon: Icons.flag_rounded,
-              tint: AppTint.teal,
-              title: finish == null ? 'Plan done' : shortDate(finish, now),
-              subtitle: finish == null ? 'Choose what is next' : 'Finish at this pace',
-              onTap: () => push(const PlanScreen()),
+              journey: journey,
+              session: session,
+              lessons: lessons,
+              onLight: (aura) => setState(() => _light = aura),
             ),
-          ],
-        ),
-        _PathCard(colors: colors, journey: journey, onTap: () => push(const JourneyScreen())),
-        const SizedBox(height: AppSpace.gap),
-        _MapCard(colors: colors, journey: journey),
-        SectionTitle(colors: colors, title: 'Drills'),
-        BentoRow(
-          children: [
-            BentoTile(
-              colors: colors,
-              icon: Icons.mic_rounded,
-              tint: AppTint.fresh,
-              title: 'Recite from memory',
-              subtitle: '${node.surahName}, hidden until you say it',
-              onTap: () => openReader(ReaderTask.reciteHidden),
-            ),
-            BentoTile(
-              colors: colors,
-              icon: Icons.repeat_rounded,
-              tint: AppTint.older,
-              title: 'Listen and repeat',
-              subtitle: '${node.surahName}, ayah by ayah',
-              onTap: () => openReader(ReaderTask.listenRepeat),
-            ),
-          ],
-        ),
-        BentoRow(
-          children: [
-            BentoTile(
-              colors: colors,
-              icon: Icons.healing_rounded,
-              tint: AppTint.rose,
-              title: 'Weak spots',
-              subtitle: weak.isEmpty ? 'Nothing is slipping' : weak.take(2).map((n) => n.title).join(', '),
-              corner: weak.isEmpty ? null : _Count(colors: colors, value: weak.length, tint: AppTint.rose),
-              onTap: weak.isEmpty ? null : () => _showLessons(context, colors, 'Weak spots', weak),
-            ),
-            BentoTile(
-              colors: colors,
-              icon: Icons.compare_arrows_rounded,
-              tint: AppTint.plum,
-              title: 'Similar ayahs',
-              subtitle: 'Tell the look-alikes apart',
-              onTap: () => push(const MushtabihatScreen()),
-            ),
-          ],
-        ),
-        BentoRow(
-          children: [
-            BentoTile(
-              colors: colors,
-              icon: Icons.graphic_eq_rounded,
-              tint: AppTint.teal,
-              title: 'Tajweed',
-              subtitle: ref.watch(tajweedProvider).active ? 'Hints are on' : 'Set up hints for your recitation',
-              onTap: () => push(const TajweedScreen()),
-            ),
-            BentoTile(
-              colors: colors,
-              icon: Icons.style_rounded,
-              tint: AppTint.recent,
-              title: 'Vocabulary',
-              subtitle: 'Flashcards and quiz',
-              onTap: () => push(const LearnVocabularyScreen()),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-/// What to do now, and how much of today is done.
-class _TodayCard extends StatelessWidget {
-  final AppColors colors;
-  final DaySession session;
-
-  const _TodayCard({required this.colors, required this.session});
-
-  @override
-  Widget build(BuildContext context) {
-    final next = session.next;
-    final track = session.nextTrack;
-    final faint = colors.onHero.withValues(alpha: 0.72);
-    return AppCard(
-      colors: colors,
-      color: colors.hero,
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text("Today's training", style: AppText.eyebrow(faint).copyWith(fontSize: 13))),
-              Text(
-                session.total == 0 ? 'Rest day' : '${session.finished} of ${session.total} done',
-                style: AppText.eyebrow(faint).copyWith(fontSize: 13),
-              ),
-            ],
           ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      next?.title ?? (session.total == 0 ? 'Nothing due' : 'Done for today'),
-                      style: AppText.display(colors.onHero, size: 25),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      next == null
-                          ? 'What you hold comes back when it is due.'
-                          : '${track!.title} lesson, ${next.ayahCount} ${next.ayahCount == 1 ? 'ayah' : 'ayahs'}',
-                      style: TextStyle(fontSize: 14, color: faint),
-                    ),
-                  ],
-                ),
-              ),
-              if (next != null)
-                Padding(
-                  padding: const EdgeInsets.only(left: AppSpace.pad),
-                  child: Text(
-                    SURAH_NAMES[next.surah]!.name,
-                    textDirection: TextDirection.rtl,
-                    style: TextStyle(fontFamily: 'Amiri', fontSize: 28, height: 1.3, color: colors.onHero),
+          const SizedBox(height: AppSpace.gap),
+          inset(PlanCard(journey: journey, now: now, onTap: () => push(const PlanScreen()))),
+          const SizedBox(height: AppSpace.gap),
+          inset(
+            BentoRow(
+              children: [
+                _GaugeTile(
+                  aura: Aura.sage,
+                  title: 'In a row',
+                  value: '$streak',
+                  unit: streak == 1 ? 'day' : 'days',
+                  gauge: Semantics(
+                    label: '$trained of the last 7 days',
+                    child: HeatLine(value: trained / 7),
                   ),
                 ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          _TodayBar(session: session, empty: colors.onHero.withValues(alpha: 0.16)),
-          if (next != null) ...[
-            const SizedBox(height: 14),
-            FilledButton(
-              onPressed: () => _openLesson(context, next),
-              child: Text(session.finished == 0 ? 'Start training' : 'Continue training'),
+                _GaugeTile(
+                  aura: Aura.orchid,
+                  title: 'Weak spots',
+                  value: '${weak.length}',
+                  unit: weak.length == 1 ? 'lesson' : 'lessons',
+                  gauge: _WeakDots(journey: journey),
+                  onTap: weak.isEmpty ? null : () => _showLessons(context, colors, 'Weak spots', weak),
+                ),
+              ],
             ),
-          ],
-        ],
+          ),
+          inset(
+            BentoRow(
+              children: [
+                _GaugeTile(
+                  aura: Aura.sky,
+                  title: 'Juz begun',
+                  value: '${coverage.where((share) => share > 0).length}',
+                  unit: 'of 30',
+                  gauge: Semantics(
+                    label: [
+                      for (final (i, share) in coverage.indexed)
+                        if (share > 0) 'Juz ${i + 1}, ${max(1, (share * 100).round())} percent',
+                    ].join('. '),
+                    child: BarLine(shares: coverage, at: node.juz - 1),
+                  ),
+                ),
+                _GaugeTile(
+                  aura: Aura.spark,
+                  core: const AuraCore(at: Alignment(0.5, -0.04), width: 0.36, height: 0.26),
+                  title: 'Learning path',
+                  value: grouped(min(journey.nodesStarted + 1, journey.allNodes.length)),
+                  unit: 'of ${grouped(journey.allNodes.length)}',
+                  gauge: const Align(
+                      alignment: Alignment.centerRight, child: AuraKnob(Qalam.arrowRight, aura: Aura.spark)),
+                  onTap: () => push(const JourneyScreen()),
+                ),
+              ],
+            ),
+          ),
+          inset(SectionTitle(colors: colors, title: 'Drills')),
+          inset(_ReciteCard(surah: node.surahName, onTap: () => openReader(ReaderTask.reciteHidden))),
+          const SizedBox(height: AppSpace.gap),
+          inset(
+            BentoRow(
+              children: [
+                _DrillCapsule(
+                  aura: Aura.sky,
+                  icon: Qalam.repeat,
+                  title: 'Listen and repeat',
+                  onTap: () => openReader(ReaderTask.listenRepeat),
+                ),
+                _DrillCapsule(
+                  aura: Aura.orchid,
+                  icon: Qalam.compare,
+                  title: 'Similar ayahs',
+                  onTap: () => push(const MushtabihatScreen()),
+                ),
+              ],
+            ),
+          ),
+          inset(
+            BentoRow(
+              children: [
+                _DrillCapsule(
+                  aura: Aura.clay,
+                  icon: Qalam.wave,
+                  title: ref.watch(tajweedProvider).active ? 'Tajweed, on' : 'Tajweed',
+                  onTap: () => push(const TajweedScreen()),
+                ),
+                _DrillCapsule(
+                  aura: Aura.sage,
+                  icon: Qalam.cards,
+                  title: 'Vocabulary cards',
+                  onTap: () => push(const LearnVocabularyScreen()),
+                ),
+              ],
+            ),
+          ),
+        ]),
       ),
     );
   }
 }
 
-/// One segment for each of today's lessons, filled in its strand's colour.
-class _TodayBar extends StatelessWidget {
-  final DaySession session;
-  final Color empty;
-
-  const _TodayBar({required this.session, required this.empty});
-
-  @override
-  Widget build(BuildContext context) {
-    final segments = [
-      for (final track in Track.values) ...[
-        for (var i = 0; i < session.done[track]!; i++) Color.lerp(track.tint, Colors.white, 0.18)!,
-        for (var i = 0; i < session.todo[track]!.length; i++) empty,
-      ],
-    ];
-    return Row(
-      children: [
-        for (var i = 0; i < segments.length; i++) ...[
-          if (i > 0) const SizedBox(width: 4),
-          Expanded(
-            child: Container(
-              height: 8,
-              decoration: BoxDecoration(color: segments[i], borderRadius: BorderRadius.circular(4)),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _TrackTile extends StatelessWidget {
-  final AppColors colors;
-  final Track track;
-  final DaySession session;
-
-  const _TrackTile({required this.colors, required this.track, required this.session});
-
-  @override
-  Widget build(BuildContext context) {
-    final todo = session.todo[track]!;
-    final done = session.done[track]!;
-    final (count, note) = todo.isNotEmpty
-        ? ('${todo.length}', 'to do')
-        : done > 0
-            ? ('$done', 'done')
-            : ('0', '');
-    return AppCard(
-      colors: colors,
-      onTap: todo.isEmpty
-          ? null
-          : () => todo.length == 1
-              ? _openLesson(context, todo.first)
-              : _showLessons(context, colors, '${track.title} lessons', todo),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              IconTile(done > 0 && todo.isEmpty ? Icons.check_rounded : track.icon, tint: track.tint, size: 30),
-              const Spacer(),
-              Text(count, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: colors.foreground)),
-              const SizedBox(width: 3),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(track.title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: colors.foreground)),
-          Text(
-            note.isEmpty ? track.term : '${track.term}, $note',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, color: colors.muted),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The last seven days, today at the end.
-class _WeekCard extends StatelessWidget {
+/// The last seven days, today at the end, and the way to the plan.
+class _DayRow extends StatelessWidget {
   final AppColors colors;
   final JourneyState journey;
   final DateTime now;
+  final VoidCallback onPlan;
 
-  const _WeekCard({required this.colors, required this.journey, required this.now});
+  const _DayRow({required this.colors, required this.journey, required this.now, required this.onPlan});
 
   @override
   Widget build(BuildContext context) {
-    const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    final days = [for (var i = 6; i >= 0; i--) DateTime(now.year, now.month, now.day - i, 12)];
-    final trained = days.where(journey.trainedOn).length;
-    return AppCard(
-      colors: colors,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text('This week', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: colors.foreground)),
-          Text(
-            trained == 0 ? 'No training yet' : '$trained of 7 days',
-            style: TextStyle(fontSize: 12.5, color: colors.muted),
+    const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    return Row(
+      children: [
+        IconButton(
+          tooltip: 'Change your plan',
+          onPressed: onPlan,
+          style: IconButton.styleFrom(
+            backgroundColor: colors.surface.withValues(alpha: colors.isDark ? 0.5 : 0.7),
+            fixedSize: const Size.square(44),
           ),
+          icon: Icon(Qalam.calendar, size: 20, color: colors.foreground),
+        ),
+        const SizedBox(width: 6),
+        for (var ago = 6; ago >= 0; ago--)
+          Expanded(child: _day(names, DateTime(now.year, now.month, now.day - ago, 12), today: ago == 0)),
+      ],
+    );
+  }
+
+  Widget _day(List<String> names, DateTime day, {required bool today}) {
+    final name = names[day.weekday - 1];
+    final trained = journey.trainedOn(day);
+    return Semantics(
+      label: '${today ? 'Today' : name}, ${trained ? 'trained' : 'no training'}',
+      excludeSemantics: true,
+      child: Center(
+        child: Container(
+          width: 38,
+          height: 38,
+          margin: const EdgeInsets.symmetric(horizontal: 2),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: today ? colors.pill : (trained ? Aura.orchid.edge : null),
+            border: trained
+                ? Border.all(color: Aura.orchid.mid, width: 2)
+                : (today ? null : Border.all(color: colors.muted.withValues(alpha: 0.4))),
+          ),
+          child: Text(
+            name[0],
+            textScaler: TextScaler.noScaling,
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: today ? colors.onPill : (trained ? Aura.ink : colors.muted),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The one figure that matters, large and in dots, over the day's wave.
+class _Reading extends StatelessWidget {
+  final AppColors colors;
+  final int held;
+  final DaySession session;
+
+  const _Reading({required this.colors, required this.held, required this.session});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 16, bottom: 12),
+      child: Column(
+        children: [
+          Text('My hifz', style: AppText.display(colors.foreground, size: 21)),
+          const SizedBox(height: 14),
+          DotNumber(grouped(held), color: colors.foreground, height: 62),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              for (final day in days)
-                Expanded(
-                    child: Column(
-                  children: [
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                      width: double.infinity,
-                      height: 22,
-                      decoration: BoxDecoration(
-                        color: journey.trainedOn(day) ? colors.accent : colors.border.withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(7),
-                        border: day == days.last ? Border.all(color: colors.accent, width: 1.6) : null,
-                      ),
-                      child:
-                          journey.trainedOn(day) ? Icon(Icons.check_rounded, size: 15, color: colors.onAccent) : null,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(letters[day.weekday - 1], style: AppText.eyebrow(colors.muted)),
-                  ],
-                )),
-            ],
+          Text(
+            held == 1 ? 'ayah by heart' : 'ayahs by heart',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: colors.foreground),
+          ),
+          const SizedBox(height: 6),
+          WaveLine(
+            value: session.progress,
+            color: colors.foreground,
+            waves: [Aura.orchid.mid, Aura.clay.mid.withValues(alpha: 0.55)],
+          ),
+          Text(
+            session.total == 0 ? 'Nothing due today' : '${session.finished} of ${session.total} done today',
+            style: TextStyle(fontSize: 13, color: colors.muted),
           ),
         ],
       ),
@@ -379,149 +299,416 @@ class _WeekCard extends StatelessWidget {
   }
 }
 
-class _PathCard extends StatelessWidget {
+/// The space between a lesson card and what is set in it.
+const _lessonPad = 12.0;
+
+typedef _Lesson = (Track, JourneyNode);
+
+/// Today's lessons in a pile, the one to do now on top.
+class _TodayDeck extends StatefulWidget {
   final AppColors colors;
   final JourneyState journey;
-  final VoidCallback onTap;
+  final DaySession session;
+  final List<_Lesson> lessons;
+  final ValueChanged<Aura> onLight;
 
-  const _PathCard({required this.colors, required this.journey, required this.onTap});
+  const _TodayDeck({
+    super.key,
+    required this.colors,
+    required this.journey,
+    required this.session,
+    required this.lessons,
+    required this.onLight,
+  });
+
+  @override
+  State<_TodayDeck> createState() => _TodayDeckState();
+}
+
+class _TodayDeckState extends State<_TodayDeck> {
+  final _deck = GlobalKey<AuraDeckState>();
+  int _front = 0;
 
   @override
   Widget build(BuildContext context) {
-    final total = journey.allNodes.length;
-    return AppCard(
-      colors: colors,
-      onTap: onTap,
-      child: Row(
+    final lessons = widget.lessons;
+    // Tall enough for larger text settings.
+    final scale = (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 1.6);
+    return Column(
+      children: [
+        AuraDeck(
+          key: _deck,
+          count: max(1, lessons.length),
+          height: 374 * scale,
+          semantics: "Today's lessons",
+          onFront: (i) {
+            setState(() => _front = i);
+            if (lessons.isNotEmpty) widget.onLight(lessons[i].$1.aura);
+          },
+          builder: (context, i) => lessons.isEmpty
+              ? _RestCard(session: widget.session)
+              : _LessonCard(journey: widget.journey, track: lessons[i].$1, node: lessons[i].$2),
+        ),
+        if (lessons.length > 1)
+          DeckBeads(
+            colours: [for (final (track, _) in lessons) track.aura.mid],
+            front: _front,
+            idle: widget.colors.foreground.withValues(alpha: 0.22),
+            onTurn: (step) => _deck.currentState?.turn(step),
+          ),
+      ],
+    );
+  }
+}
+
+const _onAura = TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: Aura.ink);
+
+class _LessonCard extends StatelessWidget {
+  final JourneyState journey;
+  final Track track;
+  final JourneyNode node;
+
+  const _LessonCard({required this.journey, required this.track, required this.node});
+
+  @override
+  Widget build(BuildContext context) {
+    final aura = track.aura;
+    final level = journey.mastery[node.id]?.level ?? 0;
+    return AuraCard(
+      aura: aura,
+      clear: false,
+      core: const AuraCore(at: Alignment(0, -0.38), width: 0.56, height: 0.27),
+      padding: const EdgeInsets.all(_lessonPad),
+      onTap: () => _openLesson(context, node),
+      child: DeckInk(
+          child: Column(
         children: [
-          const IconTile(Icons.route_rounded, tint: AppTint.fresh),
-          const SizedBox(width: AppSpace.pad),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 6, 4, 0),
+            child: Row(
+              children: [
+                Expanded(
+                  // Long names shrink rather than lose their ayah numbers.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(node.title, style: AppText.display(Aura.ink, size: 23)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Align(alignment: Alignment.centerRight, heightFactor: 1, child: _TrackSwitch(track: track)),
+                ),
+              ],
+            ),
+          ),
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('Learning path',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: colors.foreground)),
-                const SizedBox(height: 7),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: total == 0 ? 0 : journey.nodesStarted / total,
-                    minHeight: 7,
-                    color: colors.accent,
-                    backgroundColor: colors.border,
+                Flexible(
+                  child: FittedBox(
+                    child: Text(
+                      SURAH_NAMES[node.surah]!.name,
+                      textDirection: TextDirection.rtl,
+                      style: const TextStyle(fontFamily: 'Amiri', fontSize: 60, height: 1.5, color: Colors.white),
+                    ),
+                  ),
+                ),
+                Text(
+                  'Juz ${node.juz}',
+                  style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: Colors.white),
+                ),
+                const SizedBox(height: 10),
+                FractionallySizedBox(widthFactor: 0.72, child: _JuzRuler(juz: node.juz)),
+              ],
+            ),
+          ),
+          GlassPlate(
+            radius: AppRadius.inside(AppRadius.card, _lessonPad),
+            padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
+            child: Row(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(node.ayahCount == 1 ? 'ayah' : 'ayahs', style: _onAura),
+                    const SizedBox(height: 6),
+                    DotNumber('${node.ayahCount}', color: Aura.ink, height: 26),
+                  ],
+                ),
+                const SizedBox(width: 22),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _Fact(color: Colors.white, text: '${node.wordCount} words'),
+                      const SizedBox(height: 8),
+                      _Fact(color: aura.mid, text: level == 0 ? 'Not learned yet' : 'Strength $level of 5'),
+                    ],
+                  ),
+                ),
+                ExcludeSemantics(
+                  child: Dial(
+                    value: level / 5,
+                    size: 68,
+                    color: Aura.ink,
+                    child: Text(
+                      '$level',
+                      textScaler: TextScaler.noScaling,
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Aura.ink),
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: AppSpace.pad),
-          Icon(Icons.chevron_right_rounded, color: colors.muted),
+          const SizedBox(height: 10),
+          AuraButton(
+            aura: aura,
+            wide: true,
+            label: track == Track.fresh ? 'Start lesson' : 'Start review',
+            icon: track.icon,
+            onPressed: () => _openLesson(context, node),
+          ),
+        ],
+      )),
+    );
+  }
+}
+
+/// Which strand a lesson belongs to, drawn like a switch.
+class _TrackSwitch extends StatelessWidget {
+  final Track track;
+  const _TrackSwitch({required this.track});
+
+  @override
+  Widget build(BuildContext context) => GlassPlate(
+        radius: AppRadius.pill,
+        padding: const EdgeInsets.fromLTRB(13, 5, 5, 5),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                '${track.title}, ${track.term}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Aura.ink),
+              ),
+            ),
+            const SizedBox(width: 9),
+            AuraKnob(track.icon, size: 26, aura: track.aura),
+          ],
+        ),
+      );
+}
+
+/// Where in the thirty juz a lesson lies.
+class _JuzRuler extends StatelessWidget {
+  final int juz;
+  const _JuzRuler({required this.juz});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 26,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (var i = 1; i <= 30; i++)
+              Container(
+                width: i == juz ? 3 : 1.3,
+                height: i == juz ? 26 : 14,
+                decoration: BoxDecoration(
+                  color: i == juz ? Aura.needle : Colors.white.withValues(alpha: 0.75),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+          ],
+        ),
+      );
+}
+
+class _Fact extends StatelessWidget {
+  final Color color;
+  final String text;
+  const _Fact({required this.color, required this.text});
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          Container(width: 16, height: 16, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+          const SizedBox(width: 9),
+          Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: _onAura)),
+        ],
+      );
+}
+
+class _RestCard extends StatelessWidget {
+  final DaySession session;
+
+  const _RestCard({required this.session});
+
+  @override
+  Widget build(BuildContext context) {
+    final rest = session.total == 0;
+    return AuraCard(
+      aura: Aura.sage,
+      clear: false,
+      core: const AuraCore(at: Alignment(0, -0.25), width: 0.36, height: 0.26),
+      padding: const EdgeInsets.all(22),
+      child: Column(
+        children: [
+          Expanded(
+            child: Center(
+              child: Dial(
+                value: rest ? 0 : 1,
+                size: 170,
+                color: Colors.white,
+                child: Icon(rest ? Qalam.moon : Qalam.check, size: 42, color: Aura.ink),
+              ),
+            ),
+          ),
+          Text(rest ? 'Nothing due' : 'Done for today', style: AppText.display(Aura.ink, size: 27)),
+          const SizedBox(height: 6),
+          const Text('What you hold comes back when it is due.', textAlign: TextAlign.center, style: _onAura),
+          const SizedBox(height: 8),
         ],
       ),
     );
   }
 }
 
-/// Every juz, filled in by how much of it is held.
-class _MapCard extends StatelessWidget {
-  final AppColors colors;
-  final JourneyState journey;
+/// One measure: its name, a gauge over the glow, and the figure.
+class _GaugeTile extends StatelessWidget {
+  final Aura aura;
+  final AuraCore core;
+  final String title;
+  final String value;
+  final String unit;
+  final Widget gauge;
+  final VoidCallback? onTap;
 
-  const _MapCard({required this.colors, required this.journey});
+  const _GaugeTile({
+    required this.aura,
+    this.core = const AuraCore(at: Alignment(0, -0.04), width: 0.7, height: 0.2),
+    required this.title,
+    required this.value,
+    required this.unit,
+    required this.gauge,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final coverage = juzCoverage(journey.mastery);
-    final held = journey.ayahsHeld;
-    return AppCard(
-      colors: colors,
+    return AuraCard(
+      aura: aura,
+      core: core,
+      padding: const EdgeInsets.fromLTRB(16, 13, 16, 12),
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text('The Quran, juz by juz',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: colors.foreground)),
-              ),
-              Text('$held of 6236 ayahs', style: TextStyle(fontSize: 12.5, color: colors.muted)),
-            ],
+          Text(title, style: _onAura),
+          SizedBox(height: 66, child: Center(child: gauge)),
+          Text.rich(
+            TextSpan(
+              text: value,
+              style: AppText.display(Aura.ink, size: 27),
+              children: [TextSpan(text: '  $unit', style: _onAura.copyWith(letterSpacing: 0))],
+            ),
           ),
-          const SizedBox(height: 10),
-          for (var row = 0; row < 3; row++)
-            Padding(
-              padding: EdgeInsets.only(top: row == 0 ? 0 : 4),
-              child: Row(
+        ],
+      ),
+    );
+  }
+}
+
+/// The lessons learned last, the weak ones marked.
+class _WeakDots extends StatelessWidget {
+  static const _most = 11;
+  final JourneyState journey;
+  const _WeakDots({required this.journey});
+
+  @override
+  Widget build(BuildContext context) {
+    final learned = [
+      for (final entry in journey.mastery.entries)
+        if (!entry.value.isNew) entry.value.isWeak,
+    ]..sort((a, b) => a == b ? 0 : (a ? -1 : 1));
+    final shown = learned.take(_most).toList();
+    return ExcludeSemantics(
+      child: DotLine(
+        count: max(7, shown.length),
+        marked: {
+          for (final (i, weak) in shown.indexed)
+            if (weak) i,
+        },
+      ),
+    );
+  }
+}
+
+/// The main drill: the page hides, and the reader says it.
+class _ReciteCard extends StatelessWidget {
+  final String surah;
+  final VoidCallback onTap;
+
+  const _ReciteCard({required this.surah, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => AuraCard(
+        aura: Aura.sage,
+        core: const AuraCore(at: Alignment(0.62, 0), width: 0.2, height: 0.42),
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+        onTap: onTap,
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (var i = row * 10; i < row * 10 + 10; i++) ...[
-                    if (i % 10 > 0) const SizedBox(width: 4),
-                    Expanded(child: _JuzCell(colors: colors, juz: i + 1, share: coverage[i])),
-                  ],
+                  Text('Recite from memory', style: AppText.display(Aura.ink, size: 22)),
+                  const SizedBox(height: 6),
+                  Text('$surah stays hidden until you say it', style: _onAura.copyWith(fontSize: 13.5)),
                 ],
               ),
             ),
-        ],
-      ),
-    );
-  }
+            const SizedBox(width: 26),
+            const Dial(
+              value: 0,
+              size: 116,
+              color: Colors.white,
+              child: QalamIcon(Qalam.mic, size: 32, color: Aura.ink, nuqta: Color(0xFF189A78)),
+            ),
+          ],
+        ),
+      );
 }
 
-class _JuzCell extends StatelessWidget {
-  final AppColors colors;
-  final int juz;
-  final double share;
+class _DrillCapsule extends StatelessWidget {
+  final Aura aura;
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
 
-  const _JuzCell({required this.colors, required this.juz, required this.share});
-
-  @override
-  Widget build(BuildContext context) {
-    // A first lesson should show, however small a part of the juz it is.
-    final strength = share == 0 ? 0.0 : 0.25 + 0.75 * share;
-    return Semantics(
-      label: 'Juz $juz, ${(share * 100).round()} percent',
-      excludeSemantics: true,
-      child: AspectRatio(
-        aspectRatio: 1,
-        child: Container(
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: Color.alphaBlend(
-              colors.accent.withValues(alpha: strength),
-              Color.alphaBlend(colors.border.withValues(alpha: 0.6), colors.surface),
-            ),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(
-            '$juz',
-            textScaler: TextScaler.noScaling,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: strength > 0.55 ? colors.onAccent : colors.muted,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Count extends StatelessWidget {
-  final AppColors colors;
-  final int value;
-  final Color tint;
-
-  const _Count({required this.colors, required this.value, required this.tint});
+  const _DrillCapsule({required this.aura, required this.icon, required this.title, required this.onTap});
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          color: tint.withValues(alpha: 0.16),
-          borderRadius: BorderRadius.circular(AppRadius.pill),
+  Widget build(BuildContext context) => AuraCard(
+        aura: aura,
+        core: const AuraCore(at: Alignment(0.72, 0), width: 0.14, height: 0.24),
+        radius: AppRadius.pill,
+        padding: const EdgeInsets.fromLTRB(20, 11, 11, 11),
+        onTap: onTap,
+        child: Row(
+          children: [
+            Expanded(child: Text(title, style: _onAura.copyWith(fontWeight: FontWeight.w600, height: 1.2))),
+            const SizedBox(width: 10),
+            AuraKnob(icon, aura: aura),
+          ],
         ),
-        child: Text('$value', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: colors.foreground)),
       );
 }
 
@@ -550,7 +737,7 @@ void _showLessons(BuildContext context, AppColors colors, String title, List<Jou
                     for (final node in nodes)
                       AppRow(
                         colors: colors,
-                        icon: Icons.menu_book_rounded,
+                        icon: Qalam.mushaf,
                         title: node.title,
                         subtitle: '${node.ayahCount} ${node.ayahCount == 1 ? 'ayah' : 'ayahs'}, juz ${node.juz}',
                         onTap: () {

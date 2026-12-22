@@ -89,6 +89,30 @@ class AudioPlayerState {
   }
 }
 
+/// Opens a recording. A player still letting go of the last one refuses the
+/// next ("Loading interrupted"), so it is asked again after a [reset]. False
+/// when the recording is no longer [wanted]; throws when it cannot be opened.
+Future<bool> openRecording(
+  Future<void> Function() open, {
+  required Future<void> Function() reset,
+  required bool Function() wanted,
+}) async {
+  for (final wait in const [100, 400, null]) {
+    try {
+      await open();
+      return wanted();
+    } catch (e) {
+      if (!wanted()) return false;
+      if (wait == null) rethrow;
+      debugPrint('[AudioPlayer] Could not open the recording ($e), trying again');
+      await reset();
+      await Future<void>.delayed(Duration(milliseconds: wait));
+      if (!wanted()) return false;
+    }
+  }
+  return false;
+}
+
 class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
   final Ref _ref;
   final AudioPlayer _arPlayer = AudioPlayer();
@@ -112,7 +136,17 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
   String? _playingVerseKey;
   String? _completedVerseKey;
 
+  /// The players that hold the ayah now asked for. One still letting go of the
+  /// last ayah says "completed" again, and that must not pass for the end of
+  /// this one: every other ayah would go unheard.
+  final Set<AudioPlayer> _ready = {};
+
   List<AyahInfo> _currentAyahs = [];
+
+  /// The page of each ayah while a surah is played from its own screen, else
+  /// null. The open mushaf page then neither sets nor follows what plays.
+  Map<String, int>? _surahPages;
+  List<AyahInfo> _pageAyahs = [];
   List<AyahSegments> _arabicSegments = [];
   Map<String, AyahSegments> _malayalamSegments = {};
 
@@ -203,7 +237,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
         state = state.copyWith(isPlaying: isPlaying, isBuffering: isBuffering);
       }
 
-      if (ps.processingState == ProcessingState.completed && isArActive) {
+      if (ps.processingState == ProcessingState.completed && isArActive && _ready.contains(_arPlayer)) {
         if (state.audioMode == AudioMode.both && _byClause) {
           final isLastClause = _currentClauses.length <= 1 ||
               state.currentClauseIndex >= _currentClauses.length - 1;
@@ -259,7 +293,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
         state = state.copyWith(isPlaying: isPlaying, isBuffering: isBuffering);
       }
 
-      if (ps.processingState == ProcessingState.completed && isMlActive) {
+      if (ps.processingState == ProcessingState.completed && isMlActive && _ready.contains(_mlPlayer)) {
         if (state.audioMode == AudioMode.both) {
           if (_byClause) {
             _scheduleTransitionToAr(state.currentClauseIndex);
@@ -308,11 +342,36 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
         uniqueAyahs.add(a);
       }
     }
+    if (_surahPages != null) {
+      _pageAyahs = uniqueAyahs;
+      return;
+    }
     _currentAyahs = uniqueAyahs;
     if (_pendingAutoPlayFirstAyah && uniqueAyahs.isNotEmpty) {
       _pendingAutoPlayFirstAyah = false;
       playAyah(uniqueAyahs.first.verseKey);
     }
+  }
+
+  /// Plays the surah made of [ayahs] from [verseKey] to its end. [pages] gives
+  /// the mushaf page of each.
+  Future<void> playSurah(List<AyahInfo> ayahs, Map<String, int> pages, String verseKey) {
+    useSurah(ayahs, pages);
+    return playAyah(verseKey);
+  }
+
+  /// Lets a surah, and not the open page, say what plays next.
+  void useSurah(List<AyahInfo> ayahs, Map<String, int> pages) {
+    if (_surahPages == null) _pageAyahs = _currentAyahs;
+    _surahPages = pages;
+    _currentAyahs = ayahs;
+  }
+
+  /// Hands the player back to the mushaf page. What is playing plays on.
+  void leaveSurah() {
+    if (_surahPages == null) return;
+    _surahPages = null;
+    _currentAyahs = _pageAyahs;
   }
 
   void setReciter(Reciter reciter) {
@@ -361,6 +420,13 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
     state = state.copyWith(audioVisible: !state.audioVisible);
   }
 
+  Future<bool> _load(AudioPlayer player, String verseKey, Future<void> Function() open) async {
+    final opened =
+        await openRecording(open, reset: player.stop, wanted: () => mounted && _playingVerseKey == verseKey);
+    if (opened) _ready.add(player);
+    return opened;
+  }
+
   Future<void> playAyah(String verseKey, {AudioMode? modeOverride, int? initialWordIndex}) async {
     _transitionTimer?.cancel();
     _isTransitioning = false;
@@ -382,6 +448,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
       _completedVerseKey = null;
     }
     _playingVerseKey = verseKey;
+    _ready.clear();
     final ayahIdx = _currentAyahs.indexWhere((a) => a.verseKey == verseKey);
 
     state = state.copyWith(
@@ -395,12 +462,15 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
     final offlineService = _ref.read(offlineAudioServiceProvider);
     final translationAudio = _translationAudio;
 
-    if (mode == AudioMode.arabic) {
-      try {
-        await _arPlayer.stop();
-        await _mlPlayer.stop();
-      } catch (_) {}
+    // Both, in every mode: a player left "playing" would start its next ayah as
+    // soon as that is loaded, over the other voice.
+    try {
+      await _arPlayer.stop();
+      await _mlPlayer.stop();
+    } catch (_) {}
+    if (_playingVerseKey != verseKey) return;
 
+    if (mode == AudioMode.arabic) {
       // Load Arabic segments if reciter has Quran.com segments
       if (state.reciter.quranComId != null) {
         _ref.read(audioSegmentsServiceProvider)
@@ -413,17 +483,10 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
         final localPath = await offlineService.getLocalAudioPathIfExists(state.reciter.id, surahNum, ayahNum);
         if (_playingVerseKey != verseKey) return;
         if (localPath != null) {
-          await _arPlayer.setFilePath(localPath);
+          if (!await _load(_arPlayer, verseKey, () => _arPlayer.setFilePath(localPath))) return;
         } else {
           final url = getRemoteAudioUrl(state.reciter, surahNum, ayahNum);
-          try {
-            await _arPlayer.setUrl(url);
-          } catch (e) {
-            await _arPlayer.stop();
-            await Future.delayed(const Duration(milliseconds: 100));
-            if (_playingVerseKey != verseKey) return;
-            await _arPlayer.setUrl(url);
-          }
+          if (!await _load(_arPlayer, verseKey, () => _arPlayer.setUrl(url))) return;
           // Cache on-demand in background for future offline playback
           offlineService.cacheAyahAudio(
             reciter: state.reciter,
@@ -453,29 +516,16 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
         state = state.copyWith(isBuffering: false, isPlaying: false);
       }
     } else if (mode == AudioMode.translation) {
-      try {
-        await _arPlayer.stop();
-        await _mlPlayer.stop();
-      } catch (_) {}
-
       _loadMalayalamSegments(surahNum, ayahNum);
 
       try {
         final localPath = await offlineService.getLocalAudioPathIfExists(translationAudio!.key, surahNum, ayahNum);
         if (_playingVerseKey != verseKey) return;
         if (localPath != null) {
-          await _mlPlayer.setFilePath(localPath);
+          if (!await _load(_mlPlayer, verseKey, () => _mlPlayer.setFilePath(localPath))) return;
         } else {
           final url = translationAudioUrl(translationAudio, surahNum, ayahNum);
-          try {
-            await _mlPlayer.setUrl(url);
-          } catch (e) {
-            debugPrint('[AudioPlayer] First setUrl attempt failed ($e), resetting player and retrying...');
-            await _mlPlayer.stop();
-            await Future.delayed(const Duration(milliseconds: 100));
-            if (_playingVerseKey != verseKey) return;
-            await _mlPlayer.setUrl(url);
-          }
+          if (!await _load(_mlPlayer, verseKey, () => _mlPlayer.setUrl(url))) return;
           // Cache on-demand in background for future offline playback
           offlineService.cacheAyahAudio(
             reciter: null,
@@ -529,13 +579,14 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
             .catchError((_) => <AyahSegments>[]);
       }
 
-      offlineService.getLocalAudioPathIfExists(state.reciter.id, surahNum, ayahNum).then((arPath) {
+      offlineService.getLocalAudioPathIfExists(state.reciter.id, surahNum, ayahNum).then((arPath) async {
         if (_playingVerseKey != verseKey) return;
         try {
           if (arPath != null) {
-            _arPlayer.setFilePath(arPath);
+            if (!await _load(_arPlayer, verseKey, () => _arPlayer.setFilePath(arPath))) return;
           } else {
-            _arPlayer.setUrl(getRemoteAudioUrl(state.reciter, surahNum, ayahNum));
+            final url = getRemoteAudioUrl(state.reciter, surahNum, ayahNum);
+            if (!await _load(_arPlayer, verseKey, () => _arPlayer.setUrl(url))) return;
             offlineService.cacheAyahAudio(
               reciter: state.reciter,
               reciterKey: state.reciter.id,
@@ -544,8 +595,10 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
               translation: null,
             );
           }
-          _arPlayer.setSpeed(state.arabicPlaybackRate);
-        } catch (_) {}
+          await _arPlayer.setSpeed(state.arabicPlaybackRate);
+        } catch (e) {
+          debugPrint('[AudioPlayer] Error preparing Arabic audio in dual mode: $e');
+        }
       });
 
       // Prepare the translation
@@ -553,10 +606,10 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
         final mlLocalPath = await offlineService.getLocalAudioPathIfExists(translationAudio!.key, surahNum, ayahNum);
         if (_playingVerseKey != verseKey) return;
         if (mlLocalPath != null) {
-          await _mlPlayer.setFilePath(mlLocalPath);
+          if (!await _load(_mlPlayer, verseKey, () => _mlPlayer.setFilePath(mlLocalPath))) return;
         } else {
           final url = translationAudioUrl(translationAudio, surahNum, ayahNum);
-          await _mlPlayer.setUrl(url);
+          if (!await _load(_mlPlayer, verseKey, () => _mlPlayer.setUrl(url))) return;
           offlineService.cacheAyahAudio(
             reciter: null,
             reciterKey: translationAudio.key,
@@ -635,9 +688,10 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
 
   void _loadMalayalamSegments(int surahNum, int ayahNum, {void Function(AyahSegments)? onReady}) {
     if (!_timed) return;
-    final pageNum = _ref.read(quranPageProvider).currentPage;
-    final geminiKey = _ref.read(settingsProvider).geminiApiKey;
     final vk = '$surahNum:$ayahNum';
+    final surahPage = _surahPages?[vk];
+    final pageNum = surahPage ?? _ref.read(quranPageProvider).currentPage;
+    final geminiKey = _ref.read(settingsProvider).geminiApiKey;
 
     // If already in memory cache, return immediately
     final cached = _malayalamSegments[vk];
@@ -654,7 +708,10 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
     _ref.read(mlAudioSegmentsServiceProvider)
         .fetchPageSegments(
           pageNum,
-          _currentAyahs.map((a) => a.verseKey).toList(),
+          [
+            for (final a in _currentAyahs)
+              if (surahPage == null || _surahPages?[a.verseKey] == surahPage) a.verseKey,
+          ],
           targetVerseKey: vk,
           geminiApiKey: geminiKey,
           onToast: (toast) {
@@ -1086,7 +1143,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
     final nextIdx = state.currentAyahIndex + 1;
     if (nextIdx < _currentAyahs.length) {
       playAyah(_currentAyahs[nextIdx].verseKey);
-    } else {
+    } else if (_surahPages == null) {
       _pendingAutoPlayFirstAyah = state.isPlaying;
       _ref.read(quranPageProvider.notifier).nextPage();
     }
@@ -1097,7 +1154,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
     final prevIdx = state.currentAyahIndex - 1;
     if (prevIdx >= 0) {
       playAyah(_currentAyahs[prevIdx].verseKey);
-    } else {
+    } else if (_surahPages == null) {
       _pendingAutoPlayFirstAyah = state.isPlaying;
       _ref.read(quranPageProvider.notifier).prevPage();
     }
@@ -1165,6 +1222,8 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
       } else {
         if (state.repeatMode == QuranRepeatMode.page) {
           playAyah(_currentAyahs[0].verseKey);
+        } else if (_surahPages != null) {
+          stop();
         } else {
           _pendingAutoPlayFirstAyah = true;
           _ref.read(quranPageProvider.notifier).nextPage();

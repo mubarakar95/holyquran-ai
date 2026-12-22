@@ -8,11 +8,16 @@ import '../../core/theme/app_theme.dart';
 import '../../providers/quran_page_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../common/app_ui.dart';
+import '../common/qalam.dart';
+import '../common/motion.dart';
 
 /// Search, then every surah or juz. A number typed in the search jumps to
 /// that page.
 class SurahBrowser extends ConsumerStatefulWidget {
   final ValueChanged<int> onOpenPage;
+
+  /// Opens a surah by its number. Without it the surah's first page opens.
+  final ValueChanged<int>? onOpenSurah;
   final List<Widget> header;
   final EdgeInsets padding;
   final ScrollController? controller;
@@ -20,6 +25,7 @@ class SurahBrowser extends ConsumerStatefulWidget {
   const SurahBrowser({
     super.key,
     required this.onOpenPage,
+    this.onOpenSurah,
     this.header = const [],
     this.padding = const EdgeInsets.all(AppSpace.gutter),
     this.controller,
@@ -61,7 +67,7 @@ class _SurahBrowserState extends ConsumerState<SurahBrowser> {
         textInputAction: TextInputAction.search,
         decoration: const InputDecoration(
           hintText: 'Surah name, number or page',
-          prefixIcon: Icon(Icons.search_rounded),
+          prefixIcon: Icon(Qalam.search),
           isDense: true,
         ),
       ),
@@ -74,7 +80,7 @@ class _SurahBrowserState extends ConsumerState<SurahBrowser> {
             padding: EdgeInsets.zero,
             child: AppRow(
               colors: colors,
-              icon: Icons.menu_book_rounded,
+              icon: Qalam.mushaf,
               title: 'Go to page $page',
               onTap: () => widget.onOpenPage(page),
             ),
@@ -101,41 +107,49 @@ class _SurahBrowserState extends ConsumerState<SurahBrowser> {
         if (_by == _By.juz) {
           final juz = JUZ_DATA[i];
           return _entry(colors, juz.number, juz.nameEn, 'Page ${juz.startPage}', juz.name, juz.number == currentJuz,
-              juz.startPage);
+              () => widget.onOpenPage(juz.startPage));
         }
         final n = surahs[i];
         final start = SURAH_PAGE_MAP[n]!;
-        return _entry(
-            colors, n, SURAH_NAMES[n]!.englishName, 'Page $start', SURAH_NAMES[n]!.name, n == currentSurah, start);
+        final open = widget.onOpenSurah;
+        return _entry(colors, n, SURAH_NAMES[n]!.englishName, 'Page $start', SURAH_NAMES[n]!.name, n == currentSurah,
+            open == null ? () => widget.onOpenPage(start) : () => open(n));
       },
     );
   }
 
-  Widget _entry(AppColors colors, int number, String title, String subtitle, String arabic, bool current, int page) {
-    return InkWell(
-      onTap: () => widget.onOpenPage(page),
-      borderRadius: BorderRadius.circular(AppRadius.tile),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
-        child: Row(
-          children: [
-            NumberBadge(colors: colors, number: number, active: current),
-            const SizedBox(width: AppSpace.pad),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: colors.foreground)),
-                  const SizedBox(height: 2),
-                  Text(subtitle, style: TextStyle(fontSize: 12, color: colors.muted)),
-                ],
-              ),
+  Widget _entry(
+      AppColors colors, int number, String title, String subtitle, String arabic, bool current, VoidCallback onTap) {
+    return Reveal(
+      child: Builder(
+        builder: (context) => InkWell(
+          onTap: onTap,
+          onTapDown: (_) => PressedAt.note(context, radius: AppRadius.tile),
+          borderRadius: BorderRadius.circular(AppRadius.tile),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
+            child: Row(
+              children: [
+                NumberBadge(colors: colors, number: number, active: current),
+                const SizedBox(width: AppSpace.pad),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title,
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: colors.foreground)),
+                      const SizedBox(height: 2),
+                      Text(subtitle, style: TextStyle(fontSize: 12, color: colors.muted)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(arabic,
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(fontFamily: 'Amiri', fontSize: 19, color: colors.foreground)),
+              ],
             ),
-            const SizedBox(width: 8),
-            Text(arabic,
-                textDirection: TextDirection.rtl,
-                style: TextStyle(fontFamily: 'Amiri', fontSize: 19, color: colors.foreground)),
-          ],
+          ),
         ),
       ),
     );

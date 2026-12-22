@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/service_providers.dart';
 import '../../providers/settings_provider.dart';
+import '../common/qalam.dart';
 
 class AuthModalWidget extends ConsumerStatefulWidget {
   const AuthModalWidget({super.key});
@@ -104,7 +105,7 @@ class _AuthModalWidgetState extends ConsumerState<AuthModalWidget> {
               ),
               IconButton(
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close_rounded, size: 20),
+                icon: const Icon(Qalam.close, size: 20),
               ),
             ],
           ),

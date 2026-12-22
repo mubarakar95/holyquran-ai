@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/models/gemini_toast_event.dart';
 import '../../providers/gemini_toast_provider.dart';
 import 'gemini_key_dialog.dart';
+import 'qalam.dart';
 
 class GeminiToastWidget extends ConsumerWidget {
   const GeminiToastWidget({super.key});
@@ -129,7 +130,7 @@ class GeminiToastWidget extends ConsumerWidget {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.key_rounded, size: 12, color: Colors.white),
+                                  const Icon(Qalam.key, size: 12, color: Colors.white),
                                   const SizedBox(width: 4),
                                   Text(
                                     toast.actionLabel!,
@@ -153,7 +154,7 @@ class GeminiToastWidget extends ConsumerWidget {
                     onTap: () => ref.read(geminiToastProvider.notifier).dismiss(),
                     child: const Padding(
                       padding: EdgeInsets.only(left: 4, top: 1),
-                      child: Icon(Icons.close_rounded, size: 16, color: Color(0xFFA3A3A3)),
+                      child: Icon(Qalam.close, size: 16, color: Color(0xFFA3A3A3)),
                     ),
                   ),
                 ],
@@ -177,11 +178,11 @@ class GeminiToastWidget extends ConsumerWidget {
           ),
         );
       case GeminiToastStatus.fallback:
-        return const Icon(Icons.warning_amber_rounded, size: 16, color: Color(0xFFFBBF24));
+        return const Icon(Qalam.warn, size: 16, color: Color(0xFFFBBF24));
       case GeminiToastStatus.success:
-        return const Icon(Icons.check_circle_rounded, size: 16, color: Color(0xFF34D399));
+        return const Icon(Qalam.checkCircle, size: 16, color: Color(0xFF34D399));
       case GeminiToastStatus.error:
-        return const Icon(Icons.error_outline_rounded, size: 16, color: Color(0xFFF87171));
+        return const Icon(Qalam.warn, size: 16, color: Color(0xFFF87171));
     }
   }
 }

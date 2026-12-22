@@ -9,6 +9,8 @@ import '../../providers/service_providers.dart';
 import '../../providers/recite_provider.dart';
 import '../../providers/tajweed_provider.dart';
 import 'tajweed_screen.dart';
+import '../common/qalam.dart';
+import '../common/motion.dart';
 
 /// An ayah's words, to show which one a hint is about.
 final _ayahWordsProvider = FutureProvider.family<List<String>, String>((ref, key) async {
@@ -33,7 +35,7 @@ class TajweedHintsView extends ConsumerWidget {
     final hints = ref.watch(takeHintsProvider);
     final muted = TextStyle(fontSize: 13, height: 1.4, color: colors.muted);
 
-    void open() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TajweedScreen()));
+    void open() => Navigator.of(context).push(OpenRoute(builder: (_) => const TajweedScreen()));
 
     Widget box(List<Widget> children) => Container(
           padding: const EdgeInsets.all(14),
@@ -47,7 +49,7 @@ class TajweedHintsView extends ConsumerWidget {
 
     Widget heading(String title, [String? note]) => Row(
           children: [
-            Icon(Icons.graphic_eq_rounded, size: 18, color: colors.accent),
+            Icon(Qalam.wave, size: 18, color: colors.accent),
             const SizedBox(width: 8),
             Expanded(
               child: Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: colors.foreground)),
@@ -77,7 +79,11 @@ class TajweedHintsView extends ConsumerWidget {
       ]);
     }
     if (take.tajweed == TajweedStatus.failed) {
-      return box([heading('Tajweed hints'), const SizedBox(height: 6), Text('The tajweed check did not run this time.', style: muted)]);
+      return box([
+        heading('Tajweed hints'),
+        const SizedBox(height: 6),
+        Text('The tajweed check did not run this time.', style: muted)
+      ]);
     }
     if (hints == null) return const SizedBox.shrink();
 
@@ -90,7 +96,9 @@ class TajweedHintsView extends ConsumerWidget {
       else
         for (final hint in shown) _HintRow(colors: colors, hint: hint),
       if (hints.length > shown.length)
-        Padding(padding: const EdgeInsets.only(top: 6), child: Text('and ${hints.length - shown.length} more', style: muted)),
+        Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text('and ${hints.length - shown.length} more', style: muted)),
       const SizedBox(height: 8),
       Text('From an AI model that can be wrong. Check with your teacher.', style: muted),
     ]);

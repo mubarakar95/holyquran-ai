@@ -15,6 +15,11 @@ import '../../providers/quran_page_provider.dart';
 import '../../providers/recite_provider.dart';
 import '../../providers/settings_provider.dart';
 import 'madani_frame_widget.dart';
+import 'page_fit.dart';
+import 'page_light.dart';
+import '../common/aura.dart';
+import '../common/light.dart';
+import '../explore/ayah_card.dart';
 
 class MushafPageView extends ConsumerStatefulWidget {
   final int pageNumber;
@@ -88,12 +93,15 @@ class MushafPagePreview extends ConsumerWidget {
 }
 
 class _FloatingMeaningData {
-  final Offset screenWordCenter;
+  /// The word on the screen.
+  final Rect word;
+  final Aura aura;
   final String meaning;
   final int hoverFontSize;
 
   const _FloatingMeaningData({
-    required this.screenWordCenter,
+    required this.word,
+    required this.aura,
     required this.meaning,
     required this.hoverFontSize,
   });
@@ -117,96 +125,124 @@ class _FloatingMeaningOverlay extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
-        final screenSize = MediaQuery.of(context).size;
-        final topPadding = MediaQuery.of(context).padding.top;
-        final double screenW = screenSize.width;
-        final double screenH = screenSize.height;
-
-        final maxTooltipWidth = (screenW - 32.0).clamp(100.0, 480.0);
-
-        final tp = TextPainter(
-          text: TextSpan(
-            text: data.meaning,
-            style: TextStyle(
-              fontSize: data.hoverFontSize.toDouble(),
-              fontWeight: FontWeight.w600,
-              height: 1.25,
-            ),
-          ),
-          textDirection: TextDirection.ltr,
-        )..layout(maxWidth: maxTooltipWidth - 28.0);
-
-        final estimatedWidth = tp.width + 32.0;
-        final double left = (data.screenWordCenter.dx - estimatedWidth / 2.0).clamp(
-          16.0,
-          math.max(16.0, screenW - estimatedWidth - 16.0),
-        );
-
-        final double tooltipHeight = tp.height + 16.0;
-        final double extraMultilineClearance =
-            tp.height > 24.0 ? (tp.height - 20.0) * 0.9 + 10.0 : 0.0;
-        final double idealTopAbove =
-            data.screenWordCenter.dy - tooltipHeight - 48.0 - extraMultilineClearance;
-
-        final bool isNearTop = idealTopAbove < (topPadding + 14.0);
-        final double top = isNearTop
-            ? (data.screenWordCenter.dy + 38.0)
-            : idealTopAbove.clamp(topPadding + 10.0, screenH - tooltipHeight - 16.0);
-
-        return Stack(
-          children: [
-            Positioned(
-              left: left,
-              top: top,
+        return LayoutBuilder(
+          builder: (context, box) => CustomSingleChildLayout(
+            delegate: _BesideWord(data.word, MediaQuery.paddingOf(context).top + 10),
+            child: Semantics(
+              liveRegion: true,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: onDismiss,
-                child: Material(
-                  color: Colors.transparent,
-                  child: Container(
-                    constraints: BoxConstraints(
-                      maxWidth: math.max(120.0, screenW - left - 16.0),
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF18181B).withValues(alpha: 0.95),
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.35),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
+                child: TweenAnimationBuilder<double>(
+                  key: ValueKey(data.word),
+                  tween: Tween(begin: 0, end: 1),
+                  duration: Duration(milliseconds: Ambient.moves(context) ? 260 : 0),
+                  curve: Curves.easeOutBack,
+                  builder: (context, t, child) => Opacity(
+                    opacity: t.clamp(0, 1),
+                    child: Transform.scale(scale: 0.86 + 0.14 * t, child: child),
+                  ),
+                  child: CustomPaint(
+                    painter: _BubblePainter(data.word, data.aura, MediaQuery.paddingOf(context).top + 10, box.maxWidth),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 9, 18, 10),
+                      child: Text(
+                        data.meaning,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          inherit: false,
+                          fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+                          color: Aura.ink,
+                          fontSize: data.hoverFontSize.toDouble(),
+                          fontWeight: FontWeight.w600,
+                          height: 1.25,
                         ),
-                      ],
-                    ),
-                    child: Text(
-                      data.meaning,
-                      textAlign: TextAlign.center,
-                      softWrap: true,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: data.hoverFontSize.toDouble(),
-                        fontWeight: FontWeight.w600,
-                        height: 1.25,
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-          ],
+          ),
         );
       },
     );
   }
 }
 
+/// Sets the bubble over its word, or under it near the top of the screen.
+class _BesideWord extends SingleChildLayoutDelegate {
+  final Rect word;
+  final double top;
+  const _BesideWord(this.word, this.top);
+
+  static const _off = 13.0;
+  static const _edge = 14.0;
+
+  static double leftOf(Rect word, double width, double screen) =>
+      (word.center.dx - width / 2).clamp(_edge, math.max(_edge, screen - width - _edge)).toDouble();
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints(maxWidth: math.min(480, constraints.maxWidth - _edge * 2), minWidth: 56);
+
+  @override
+  Offset getPositionForChild(Size size, Size child) => Offset(
+        leftOf(word, child.width, size.width),
+        word.top - _off - child.height < top ? word.bottom + _off : word.top - _off - child.height,
+      );
+
+  @override
+  bool shouldRelayout(_BesideWord old) => old.word != word || old.top != top;
+}
+
+/// A drop of coloured glass with a nuqta that points at the word.
+class _BubblePainter extends CustomPainter {
+  final Rect word;
+  final Aura aura;
+  final double top;
+  final double screen;
+  const _BubblePainter(this.word, this.aura, this.top, this.screen);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final over = word.top - _BesideWord._off - size.height >= top;
+    final area = Offset.zero & size;
+    final pane = RSuperellipse.fromRectAndRadius(area, Radius.circular(math.min(20, size.height / 2)));
+    castAround(canvas, pane, aura.mid.withValues(alpha: 0.5), drop: 5);
+    final fill = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [aura.shift, aura.edge],
+      ).createShader(area);
+    // The bubble may have been held back by the edge of the screen.
+    final left = _BesideWord.leftOf(word, size.width, screen);
+    final x = (word.center.dx - left)
+        .clamp(math.min(18.0, size.width / 2), math.max(size.width / 2, size.width - 18))
+        .toDouble();
+    final y = over ? size.height : 0.0;
+    canvas.drawPath(
+      Path()
+        ..moveTo(x, y - 7)
+        ..lineTo(x + 7, y)
+        ..lineTo(x, y + 7)
+        ..lineTo(x - 7, y)
+        ..close(),
+      Paint()..color = over ? aura.edge : aura.shift,
+    );
+    canvas.drawRSuperellipse(pane, fill);
+    GlassRim(radius: math.min(20, size.height / 2)).paint(canvas, size);
+  }
+
+  @override
+  bool shouldRepaint(_BubblePainter old) => old.word != word || old.aura != aura || old.top != top;
+}
+
 class _MushafPageViewState extends ConsumerState<MushafPageView> {
   OverlayEntry? _tooltipOverlay;
-  final ValueNotifier<_FloatingMeaningData?> _tooltipNotifier =
-      ValueNotifier<_FloatingMeaningData?>(null);
-  final ValueNotifier<HighlightWord?> _selectedWordNotifier =
-      ValueNotifier<HighlightWord?>(null);
+  final ValueNotifier<_FloatingMeaningData?> _tooltipNotifier = ValueNotifier<_FloatingMeaningData?>(null);
+  final ValueNotifier<HighlightWord?> _selectedWordNotifier = ValueNotifier<HighlightWord?>(null);
 
   @override
   void initState() {
@@ -251,21 +287,18 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
 
   void _onWordSelected(
     HighlightWord? highlightWord,
-    Offset screenCenter,
+    Rect onScreen,
     String meaning,
     int hoverFontSize,
   ) {
     _selectedWordNotifier.value = highlightWord;
     ref.read(quranPageProvider.notifier).setSelectedWord(highlightWord);
-    _showWordTooltipAt(
-      screenCenter,
-      meaning,
-      hoverFontSize,
-    );
+    _showMeaning(highlightWord, onScreen, meaning, hoverFontSize);
   }
 
-  void _showWordTooltipAt(
-    Offset screenWordCenter,
+  void _showMeaning(
+    HighlightWord? word,
+    Rect onScreen,
     String meaning,
     int hoverFontSize,
   ) {
@@ -277,7 +310,8 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
     }
 
     final data = _FloatingMeaningData(
-      screenWordCenter: screenWordCenter,
+      word: onScreen,
+      aura: auraOfSurah(int.parse(word?.verseKey.split(':').first ?? '1')),
       meaning: meaning,
       hoverFontSize: hoverFontSize,
     );
@@ -321,10 +355,7 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
       _tooltipNotifier.value = null;
       _selectedWordNotifier.value = null;
     });
-    final showTranslation =
-        ref.watch(quranPageProvider.select((s) => s.showTranslation)) && !widget.pageOnly;
-    final showWordByWord =
-        ref.watch(quranPageProvider.select((s) => s.showWordByWord)) && !widget.pageOnly;
+    final showWordByWord = ref.watch(quranPageProvider.select((s) => s.showWordByWord)) && !widget.pageOnly;
     final twoPageMode = ref.watch(quranPageProvider.select((s) => s.twoPageMode));
     final simpleMode = ref.watch(quranPageProvider.select((s) => s.simpleMode));
     final highlightVerseKey = ref.watch(quranPageProvider.select((s) => s.highlightVerseKey));
@@ -335,7 +366,7 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
 
     final pageState = QuranPageState(
       currentPage: widget.pageNumber,
-      showTranslation: showTranslation,
+      showTranslation: false,
       showWordByWord: showWordByWord,
       twoPageMode: twoPageMode,
       simpleMode: simpleMode,
@@ -352,9 +383,6 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
     final frameDressAsync = ref.watch(frameDressProvider);
     final frameDressData = frameDressAsync.value;
     final wbwAsync = ref.watch(wbwDataProvider(widget.pageNumber));
-    // A preview needs no text from the network.
-    final uthmaniAsync = widget.pageOnly ? null : ref.watch(uthmaniPageProvider(widget.pageNumber));
-    final translationAsync = widget.pageOnly ? null : ref.watch(translationPageProvider(widget.pageNumber));
 
     return qvpAsync.when(
       loading: () => const Center(
@@ -386,20 +414,6 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
         final juzTitle = juzObj.name;
 
         final wbwMap = wbwAsync.value ?? {};
-        final translationMap = translationAsync?.value ?? {};
-
-        // If Ayah-by-Ayah Translation mode is active
-        if (pageState.showTranslation && !pageState.showWordByWord && (uthmaniAsync?.hasValue ?? false)) {
-          return _buildAyahByAyahView(
-            context,
-            uthmaniAsync!.value!,
-            translationMap,
-            wbwMap,
-            pageState,
-            settings,
-            colors,
-          );
-        }
 
         return MadaniFrameWidget(
           pageNumber: widget.pageNumber,
@@ -411,181 +425,81 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
           frameDressData: frameDressData,
           onBackgroundTap: _tapAway,
           builder: (context, frameWidth, frameHeight) {
-              final frameMeta = QuranDressingCatalog.getFrameMeta(settings.frameDress);
-              final double slotWidth = frameWidth *
-                  (1.0 - frameMeta.slotInsetLeftRatio - frameMeta.slotInsetRightRatio);
-              final double slotHeight = frameHeight *
-                  (1.0 - frameMeta.slotInsetTopRatio - frameMeta.slotInsetBottomRatio);
+            final frameMeta = QuranDressingCatalog.getFrameMeta(settings.frameDress);
+            final double slotWidth = frameWidth * (1.0 - frameMeta.slotInsetLeftRatio - frameMeta.slotInsetRightRatio);
+            final double slotHeight =
+                frameHeight * (1.0 - frameMeta.slotInsetTopRatio - frameMeta.slotInsetBottomRatio);
 
-              return SizedBox(
-                width: slotWidth,
-                height: slotHeight,
-                child: _QvpMushafCanvas(
-                  page: pageData,
-                  dress: dress,
-                  surahHeaderDress: surahHeaderDress,
-                  pageState: pageState,
-                  selectedWordNotifier: _selectedWordNotifier,
-                  settings: settings,
-                  colors: colors,
-                  wbwMap: wbwMap,
-                  recitation: recitation.marking ? recitation : null,
-                  isPlaying: ref.watch(audioPlayerProvider.select((s) => s.isPlaying)),
-                  activePlayingVerseKey: ref.watch(audioPlayerProvider.select((s) => s.currentVerseKey)) ?? pageState.highlightVerseKey,
-                  onWordSelect: (highlightWord, screenCenter, meaning) {
-                    _onWordSelected(
-                      highlightWord,
-                      screenCenter,
-                      meaning,
-                      settings.hoverFontSize,
-                    );
-                  },
-                  onPageSwipe: !widget.turnsOnSwipe ? null : (isNext) {
-                    _dismissTooltip(clearSelection: true);
-                    if (isNext) {
-                      ref.read(quranPageProvider.notifier).nextPage();
-                    } else {
-                      ref.read(quranPageProvider.notifier).prevPage();
-                    }
-                  },
-                  onWordDoubleTap: (verseKey, wordIndex) {
-                    _dismissTooltip(clearSelection: true);
-                    ref.read(audioPlayerProvider.notifier).seekToWord(verseKey, wordIndex);
-                  },
-                  onWordSeek: (verseKey, wordIndex) {
-                    ref.read(audioPlayerProvider.notifier).seekToWord(verseKey, wordIndex);
-                  },
-                  onAyahMarkerDoubleTap: (verseKey) {
-                    _dismissTooltip(clearSelection: true);
-                    ref.read(audioPlayerProvider.notifier).seekToWord(verseKey, 0);
-                  },
-                  onFullScreenToggle: () {
-                    _dismissTooltip(clearSelection: true);
-                    ref.read(quranPageProvider.notifier).toggleFullScreen();
-                  },
-                  onEmptyTap: _tapAway,
-                  onScrubbing: (scrubbing) => ref.read(pageTurnLockProvider.notifier).state = scrubbing,
-                  onWordLongPress: (word) {
-                    ref.read(quranPageProvider.notifier).openAyahSheet(word.verseKey);
-                  },
-                  onAyahMarkerTap: (verseKey) {
-                    _dismissTooltip(clearSelection: true);
-                    final isPlaying = ref.read(audioPlayerProvider).isPlaying;
-                    final currentPlaying = ref.read(audioPlayerProvider).currentVerseKey;
-                    final highlightedKey = ref.read(quranPageProvider).highlightVerseKey;
-                    if (isPlaying && (currentPlaying == verseKey || highlightedKey == verseKey)) {
-                      ref.read(audioPlayerProvider.notifier).pause();
-                      ref.read(quranPageProvider.notifier).setHighlightVerseKey(null);
-                    } else {
-                      ref.read(quranPageProvider.notifier).setHighlightVerseKey(verseKey);
-                      ref.read(audioPlayerProvider.notifier).playAyah(verseKey);
-                    }
-                  },
-                ),
-              );
-            },
-          );
-        },
-    );
-  }
-
-  Widget _buildAyahByAyahView(
-    BuildContext context,
-    PageData uthmani,
-    Map<String, String> translationMap,
-    Map<String, List<String>> wbwMap,
-    QuranPageState pageState,
-    SettingsState settings,
-    AppColors colors,
-  ) {
-    return ListView.separated(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      itemCount: uthmani.ayahs.length,
-      separatorBuilder: (_, __) => Divider(color: colors.border, height: 24),
-      itemBuilder: (context, idx) {
-        final ayah = uthmani.ayahs[idx];
-        final translation = translationMap[ayah.verseKey] ?? '';
-        final isHighlighted = pageState.highlightVerseKey == ayah.verseKey;
-
-        return InkWell(
-          onTap: () {
-            ref.read(quranPageProvider.notifier).openAyahSheet(ayah.verseKey);
-          },
-          onDoubleTap: () {
-            final isPlaying = ref.read(audioPlayerProvider).isPlaying;
-            final activeVerse = ref.read(audioPlayerProvider).currentVerseKey ??
-                ref.read(quranPageProvider).highlightVerseKey;
-            if (isPlaying && activeVerse == ayah.verseKey) {
-              ref.read(audioPlayerProvider.notifier).seekToWord(ayah.verseKey, 0);
-            } else {
-              ref.read(quranPageProvider.notifier).toggleFullScreen();
-            }
-          },
-          borderRadius: BorderRadius.circular(8),
-          child: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: isHighlighted
-                  ? const Color(0xFFFDE68A).withValues(alpha: 0.2)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: colors.surface,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: colors.border),
-                      ),
-                      child: Text(
-                        ayah.verseKey,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: colors.muted,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.more_vert_rounded, size: 18),
-                      color: colors.muted,
-                      onPressed: () {
-                        ref.read(quranPageProvider.notifier).openAyahSheet(ayah.verseKey);
+            return SizedBox(
+              width: slotWidth,
+              height: slotHeight,
+              child: _QvpMushafCanvas(
+                page: pageData,
+                dress: dress,
+                surahHeaderDress: surahHeaderDress,
+                pageState: pageState,
+                selectedWordNotifier: _selectedWordNotifier,
+                settings: settings,
+                colors: colors,
+                wbwMap: wbwMap,
+                recitation: recitation.marking ? recitation : null,
+                isPlaying: ref.watch(audioPlayerProvider.select((s) => s.isPlaying)),
+                activePlayingVerseKey:
+                    ref.watch(audioPlayerProvider.select((s) => s.currentVerseKey)) ?? pageState.highlightVerseKey,
+                onWordSelect: (highlightWord, onScreen, meaning) {
+                  _onWordSelected(
+                    highlightWord,
+                    onScreen,
+                    meaning,
+                    settings.hoverFontSize,
+                  );
+                },
+                onPageSwipe: !widget.turnsOnSwipe
+                    ? null
+                    : (isNext) {
+                        _dismissTooltip(clearSelection: true);
+                        if (isNext) {
+                          ref.read(quranPageProvider.notifier).nextPage();
+                        } else {
+                          ref.read(quranPageProvider.notifier).prevPage();
+                        }
                       },
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  ayah.text,
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(
-                    fontFamily: 'Amiri',
-                    fontSize: (22 * (settings.arFontSize / 100)),
-                    color: colors.foreground,
-                    height: 1.8,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                if (translation.isNotEmpty)
-                  Text(
-                    translation,
-                    textDirection: settings.language.rightToLeft ? TextDirection.rtl : TextDirection.ltr,
-                    style: TextStyle(
-                      fontSize: (14 * (settings.mlFontSize / 100)),
-                      color: colors.foreground.withValues(alpha: 0.85),
-                      height: 1.5,
-                    ),
-                  ),
-              ],
-            ),
-          ),
+                onWordDoubleTap: (verseKey, wordIndex) {
+                  _dismissTooltip(clearSelection: true);
+                  ref.read(audioPlayerProvider.notifier).seekToWord(verseKey, wordIndex);
+                },
+                onWordSeek: (verseKey, wordIndex) {
+                  ref.read(audioPlayerProvider.notifier).seekToWord(verseKey, wordIndex);
+                },
+                onAyahMarkerDoubleTap: (verseKey) {
+                  _dismissTooltip(clearSelection: true);
+                  ref.read(audioPlayerProvider.notifier).seekToWord(verseKey, 0);
+                },
+                onFullScreenToggle: () {
+                  _dismissTooltip(clearSelection: true);
+                  ref.read(quranPageProvider.notifier).toggleFullScreen();
+                },
+                onEmptyTap: _tapAway,
+                onScrubbing: (scrubbing) => ref.read(pageTurnLockProvider.notifier).state = scrubbing,
+                onWordLongPress: (word) {
+                  ref.read(quranPageProvider.notifier).openAyahSheet(word.verseKey);
+                },
+                onAyahMarkerTap: (verseKey) {
+                  _dismissTooltip(clearSelection: true);
+                  final isPlaying = ref.read(audioPlayerProvider).isPlaying;
+                  final currentPlaying = ref.read(audioPlayerProvider).currentVerseKey;
+                  final highlightedKey = ref.read(quranPageProvider).highlightVerseKey;
+                  if (isPlaying && (currentPlaying == verseKey || highlightedKey == verseKey)) {
+                    ref.read(audioPlayerProvider.notifier).pause();
+                    ref.read(quranPageProvider.notifier).setHighlightVerseKey(null);
+                  } else {
+                    ref.read(quranPageProvider.notifier).setHighlightVerseKey(verseKey);
+                    ref.read(audioPlayerProvider.notifier).playAyah(verseKey);
+                  }
+                },
+              ),
+            );
+          },
         );
       },
     );
@@ -604,7 +518,7 @@ class _QvpMushafCanvas extends StatefulWidget {
   final bool isPlaying;
   final RecitationState? recitation;
   final String? activePlayingVerseKey;
-  final void Function(HighlightWord highlightWord, Offset screenCenter, String meaning) onWordSelect;
+  final void Function(HighlightWord highlightWord, Rect onScreen, String meaning) onWordSelect;
   final void Function(String verseKey, int wordIndex)? onWordDoubleTap;
   final void Function(String verseKey, int wordIndex)? onWordSeek;
   final void Function(String verseKey)? onAyahMarkerDoubleTap;
@@ -727,35 +641,28 @@ class _QvpMushafCanvasState extends State<_QvpMushafCanvas> {
   ) {
     _lastSelectedWord = word;
 
-
     // Find all words in this bundle present on the current page
-    final bundleWords = widget.page.words
-        .where((w) =>
-            w.verseKey == word.verseKey &&
-            bundle.wordIndices.contains(w.word - 1))
-        .toList();
+    final bundleWords =
+        widget.page.words.where((w) => w.verseKey == word.verseKey && bundle.wordIndices.contains(w.word - 1)).toList();
 
     // Group by the word's lineIndex for accurate horizontal centering
-    final sameLineWords =
-        bundleWords.where((w) => w.lineIndex == word.lineIndex).toList();
-    final wordsToCenter = sameLineWords.isNotEmpty
-        ? sameLineWords
-        : (bundleWords.isNotEmpty ? bundleWords : [word]);
+    final sameLineWords = bundleWords.where((w) => w.lineIndex == word.lineIndex).toList();
+    final wordsToCenter = sameLineWords.isNotEmpty ? sameLineWords : (bundleWords.isNotEmpty ? bundleWords : [word]);
 
-    double minX = wordsToCenter.first.x0;
-    double maxX = wordsToCenter.first.x1;
+    var minX = wordsToCenter.first.x0, maxX = wordsToCenter.first.x1;
     for (final bw in wordsToCenter) {
-      if (bw.x0 < minX) minX = bw.x0;
-      if (bw.x1 > maxX) maxX = bw.x1;
+      minX = math.min(minX, bw.x0);
+      maxX = math.max(maxX, bw.x1);
     }
-    final bundleCenterX = (minX + maxX) / 2.0;
-    final bundleCenterY = word.centerY;
-
-    // Through the box, so a shrunk page still puts the popup on the word.
-    final screenCenter = box.localToGlobal(Offset(
-      offsetX + (bundleCenterX + shiftX) * scale,
-      offsetY + bundleCenterY * scale,
-    ));
+    var minY = word.y0, maxY = word.y1;
+    for (final w in widget.page.words) {
+      if (w.lineIndex != word.lineIndex) continue;
+      minY = math.min(minY, w.y0);
+      maxY = math.max(maxY, w.y1);
+    }
+    // Through the box, wherever the page lies on the screen.
+    Offset at(double x, double y) => box.localToGlobal(Offset(offsetX + (x + shiftX) * scale, offsetY + y * scale));
+    final onScreen = Rect.fromPoints(at(minX, minY), at(maxX, maxY));
 
     final hl = HighlightWord(
       verseKey: word.verseKey,
@@ -768,7 +675,7 @@ class _QvpMushafCanvasState extends State<_QvpMushafCanvas> {
 
     widget.onWordSelect(
       hl,
-      screenCenter,
+      onScreen,
       bundle.meaning,
     );
   }
@@ -825,8 +732,7 @@ class _QvpMushafCanvasState extends State<_QvpMushafCanvas> {
       final isSame = current != null &&
           current.verseKey == word.verseKey &&
           (current.wordIndex == bundle.headIndex ||
-              (current.wordIndices != null &&
-                  current.wordIndices!.contains(word.word - 1)));
+              (current.wordIndices != null && current.wordIndices!.contains(word.word - 1)));
 
       _wasAlreadySelectedOnDown = isSame;
       _pendingTappedWord = word;
@@ -877,8 +783,7 @@ class _QvpMushafCanvasState extends State<_QvpMushafCanvas> {
       final isSame = current != null &&
           current.verseKey == word.verseKey &&
           (current.wordIndex == bundle.headIndex ||
-              (current.wordIndices != null &&
-                  current.wordIndices!.contains(word.word - 1)));
+              (current.wordIndices != null && current.wordIndices!.contains(word.word - 1)));
 
       if (!isSame) {
         _selectWordAt(word, bundle, box, offsetX, offsetY, scale, shiftX);
@@ -1012,23 +917,10 @@ class _QvpMushafCanvasState extends State<_QvpMushafCanvas> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Snug inner alignment with the inner rule lines of the ornate frame (maximizes font scale)
-        const double gapX = 0.5;
-        const double gapY = 0.8;
-        final double targetW = widget.page.width + 2 * gapX;
-        final double targetH = widget.page.height + 2 * gapY;
-
-        final scaleX = constraints.maxWidth / targetW;
-        final scaleY = constraints.maxHeight / targetH;
-        final scale = math.min(scaleX, scaleY);
-
-        final offsetX = (constraints.maxWidth - widget.page.width * scale) / 2.0;
-        final offsetY = (constraints.maxHeight - widget.page.height * scale) / 2.0;
-
-        // Optical centering shift: ensures equal side paddings on left and right
-        final double shiftX = (widget.page.lines.length >= 12)
-            ? ((widget.page.width / 2.0) - widget.page.inkCenterX).clamp(-3.0, 3.0)
-            : 0.0;
+        final fit = PageFit.of(widget.page, constraints.biggest);
+        final scale = fit.scale, offsetX = fit.x, offsetY = fit.y;
+        // Already part of the fit.
+        const shiftX = 0.0;
 
         return Listener(
           behavior: HitTestBehavior.opaque,
@@ -1067,7 +959,6 @@ class _QvpMushafCanvasState extends State<_QvpMushafCanvas> {
               settings: widget.settings,
               colors: widget.colors,
               wbwMap: widget.wbwMap,
-              shiftX: shiftX,
               isPlaying: widget.isPlaying,
               recitation: widget.recitation,
             ),
@@ -1087,7 +978,6 @@ class _QvpPagePainter extends CustomPainter {
   final SettingsState settings;
   final AppColors colors;
   final Map<String, List<String>> wbwMap;
-  final double shiftX;
 
   /// While true the page follows the recitation: other ayahs fade back and the
   /// words already heard take the accent colour.
@@ -1105,7 +995,6 @@ class _QvpPagePainter extends CustomPainter {
     required this.settings,
     required this.colors,
     required this.wbwMap,
-    this.shiftX = 0.0,
     this.isPlaying = false,
     this.recitation,
   }) : super(repaint: selectedWordListenable);
@@ -1114,20 +1003,21 @@ class _QvpPagePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (page.width <= 0 || page.height <= 0) return;
 
-    const double gapX = 0.5;
-    const double gapY = 0.8;
-    final double targetW = page.width + 2 * gapX;
-    final double targetH = page.height + 2 * gapY;
-
-    final scaleX = size.width / targetW;
-    final scaleY = size.height / targetH;
-    final scale = math.min(scaleX, scaleY);
-    final offsetX = (size.width - page.width * scale) / 2.0;
-    final offsetY = (size.height - page.height * scale) / 2.0;
-
+    final fit = PageFit.of(page, size);
+    final scale = fit.scale;
     canvas.save();
-    canvas.translate(offsetX + shiftX * scale, offsetY);
+    canvas.translate(fit.x, fit.y);
     canvas.scale(scale, scale);
+
+    // The surah's band keeps its size on pages whose writing is brought closer.
+    void onBand(VoidCallback draw) {
+      if (!fit.closer) return draw();
+      canvas.save();
+      canvas.translate((fit.bandX - fit.x) / scale, (fit.bandY - fit.y) / scale);
+      canvas.scale(fit.bandScale / scale);
+      draw();
+      canvas.restore();
+    }
 
     // Build a map of line vertical bounds: lineIndex -> (minY, maxY)
     // Ensures all words on the same line have the exact same highlight height disregarding individual glyph shape
@@ -1144,10 +1034,58 @@ class _QvpPagePainter extends CustomPainter {
       }
     }
 
+    final light = PageLight.of(page.words.isEmpty ? 1 : page.words.first.surah, colors);
+
+    // One even band behind a run of words: as tall as their line.
+    RRect band(Iterable<QvpWordData> words, {double out = 1.8}) {
+      final bounds = lineBounds[words.first.lineIndex]!;
+      return RRect.fromRectAndRadius(
+        Rect.fromLTRB(
+          words.map((w) => w.x0).reduce(math.min) - out,
+          bounds.minY - 1.5,
+          words.map((w) => w.x1).reduce(math.max) + out,
+          bounds.maxY + 1.5,
+        ),
+        const Radius.circular(7),
+      );
+    }
+
+    /// The words of [of], line by line.
+    Iterable<List<QvpWordData>> lines(bool Function(QvpWordData) of) {
+      final found = <int, List<QvpWordData>>{};
+      for (final w in page.words) {
+        if (of(w)) (found[w.lineIndex] ??= []).add(w);
+      }
+      return found.values;
+    }
+
+    void glow(RRect at, {double strength = 1}) {
+      canvas.drawRRect(
+        at.inflate(1.5),
+        Paint()
+          ..color = light.halo.withValues(alpha: light.halo.a * strength)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+      );
+      canvas.drawRRect(
+        at,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: light.word,
+          ).createShader(at.outerRect),
+      );
+      canvas.drawRRect(
+        at,
+        Paint()
+          ..color = light.rim
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = (1.1 / scale).clamp(0.5, 1.6),
+      );
+    }
+
     // Which ayah is being recited, when it is on this page.
-    final recitingKey = isPlaying
-        ? (pageState.highlightWord?.verseKey ?? pageState.highlightVerseKey)
-        : null;
+    final recitingKey = isPlaying ? (pageState.highlightWord?.verseKey ?? pageState.highlightVerseKey) : null;
     final following = recitingKey != null && page.words.any((w) => w.verseKey == recitingKey);
 
     final take = recitation;
@@ -1157,85 +1095,17 @@ class _QvpPagePainter extends CustomPainter {
     // 1. Ayah Highlight Background
     final hlVerse = pageState.highlightVerseKey;
     if (hlVerse != null && !following && take == null) {
-      final ayahHighlightPaint = Paint()
-        ..color = settings.theme == AppThemeMode.dark
-            ? const Color(0xFFFDE68A).withValues(alpha: 0.20)
-            : const Color(0xFFFDE68A).withValues(alpha: 0.35)
-        ..style = PaintingStyle.fill;
-
-      for (final word in page.words) {
-        if (word.verseKey == hlVerse) {
-          final bounds = lineBounds[word.lineIndex];
-          final minY = bounds?.minY ?? word.y0;
-          final maxY = bounds?.maxY ?? word.y1;
-          canvas.drawRRect(
-            RRect.fromRectAndRadius(
-              Rect.fromLTRB(word.x0 - 1.0, minY - 1.2, word.x1 + 1.0, maxY + 1.2),
-              const Radius.circular(2.5),
-            ),
-            ayahHighlightPaint,
-          );
-        }
+      for (final words in lines((w) => w.verseKey == hlVerse)) {
+        canvas.drawRRect(band(words, out: 2.4), Paint()..color = light.ayah);
       }
     }
 
     // 2. Active Word Highlight Background (Recitation Audio Sync)
     final hlWord = take == null ? pageState.highlightWord : null;
     if (hlWord != null) {
-      final isBundle = hlWord.bundle;
-      final isDark = settings.theme == AppThemeMode.dark;
-
-      final wordHighlightPaint = Paint()
-        ..color = following
-            ? colors.accent.withValues(alpha: isDark ? 0.22 : 0.16)
-            : isBundle
-            ? (isDark
-                ? const Color(0xFF3B82F6).withValues(alpha: 0.35)
-                : const Color(0xFF3B82F6).withValues(alpha: 0.25))
-            : const Color(0xFFF59E0B).withValues(alpha: 0.45)
-        ..style = PaintingStyle.fill;
-
-      final wordBorderPaint = isBundle || following
-          ? (Paint()
-            ..color = following
-                ? colors.accent.withValues(alpha: 0.65)
-                : isDark
-                ? const Color(0xFF60A5FA).withValues(alpha: 0.65)
-                : const Color(0xFF2563EB).withValues(alpha: 0.55)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = (1.2 / scale).clamp(0.6, 1.8))
-          : null;
-
       final indices = hlWord.wordIndices ?? [hlWord.wordIndex];
-
-      final lineGroups = <int, List<QvpWordData>>{};
-      for (final w in page.words) {
-        if (w.verseKey == hlWord.verseKey && indices.contains(w.word - 1)) {
-          lineGroups.putIfAbsent(w.lineIndex, () => []).add(w);
-        }
-      }
-
-      for (final wordsOnLine in lineGroups.values) {
-        double minX = wordsOnLine.first.x0;
-        double maxX = wordsOnLine.first.x1;
-
-        for (final w in wordsOnLine) {
-          if (w.x0 < minX) minX = w.x0;
-          if (w.x1 > maxX) maxX = w.x1;
-        }
-
-        final bounds = lineBounds[wordsOnLine.first.lineIndex];
-        final minY = bounds?.minY ?? wordsOnLine.first.y0;
-        final maxY = bounds?.maxY ?? wordsOnLine.first.y1;
-
-        final rrect = RRect.fromRectAndRadius(
-          Rect.fromLTRB(minX - 1.8, minY - 1.5, maxX + 1.8, maxY + 1.5),
-          Radius.circular(following ? 8 : 3.5),
-        );
-        canvas.drawRRect(rrect, wordHighlightPaint);
-        if (wordBorderPaint != null) {
-          canvas.drawRRect(rrect, wordBorderPaint);
-        }
+      for (final words in lines((w) => w.verseKey == hlWord.verseKey && indices.contains(w.word - 1))) {
+        glow(band(words));
       }
     }
 
@@ -1246,13 +1116,12 @@ class _QvpPagePainter extends CustomPainter {
         final isWrong = wrong(at);
         final isCurrent = take.active && at == take.current;
         if (!isWrong && !isCurrent) continue;
-        final tint = isWrong ? const Color(0xFFE5484D) : colors.accent;
-        final bounds = lineBounds[word.lineIndex];
-        final capsule = RRect.fromRectAndRadius(
-          Rect.fromLTRB(word.x0 - 1.8, (bounds?.minY ?? word.y0) - 1.5, word.x1 + 1.8,
-              (bounds?.maxY ?? word.y1) + 1.5),
-          const Radius.circular(8),
-        );
+        const tint = Color(0xFFE5484D);
+        final capsule = band([word]);
+        if (!isWrong) {
+          glow(capsule);
+          continue;
+        }
         canvas.drawRRect(capsule, Paint()..color = tint.withValues(alpha: 0.2));
         canvas.drawRRect(
           capsule,
@@ -1267,50 +1136,9 @@ class _QvpPagePainter extends CustomPainter {
     // 2b. Selected Word Highlight Background (Manual Word-by-Word Selection)
     final selWord = selectedWordListenable?.value ?? pageState.selectedWord;
     if (selWord != null) {
-      final isDark = settings.theme == AppThemeMode.dark;
-      final selBgPaint = Paint()
-        ..color = isDark
-            ? const Color(0xFFF59E0B).withValues(alpha: 0.35)
-            : const Color(0xFFFDE68A).withValues(alpha: 0.70)
-        ..style = PaintingStyle.fill;
-
-      final selBorderPaint = Paint()
-        ..color = isDark
-            ? const Color(0xFFFBBF24).withValues(alpha: 0.90)
-            : const Color(0xFFD97706).withValues(alpha: 0.85)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = (1.2 / scale).clamp(0.6, 2.0);
-
       final indices = selWord.wordIndices ?? [selWord.wordIndex];
-      // Group words by lineIndex so contiguous bundle words on the same line
-      // form a unified, continuous golden capsule
-      final lineGroups = <int, List<QvpWordData>>{};
-      for (final w in page.words) {
-        if (w.verseKey == selWord.verseKey && indices.contains(w.word - 1)) {
-          lineGroups.putIfAbsent(w.lineIndex, () => []).add(w);
-        }
-      }
-
-      for (final wordsOnLine in lineGroups.values) {
-        double minX = wordsOnLine.first.x0;
-        double maxX = wordsOnLine.first.x1;
-
-        for (final w in wordsOnLine) {
-          if (w.x0 < minX) minX = w.x0;
-          if (w.x1 > maxX) maxX = w.x1;
-        }
-
-        // Use line-level vertical bounds so every word on this line has the exact same top & bottom height
-        final bounds = lineBounds[wordsOnLine.first.lineIndex];
-        final minY = bounds?.minY ?? wordsOnLine.first.y0;
-        final maxY = bounds?.maxY ?? wordsOnLine.first.y1;
-
-        final rrect = RRect.fromRectAndRadius(
-          Rect.fromLTRB(minX - 1.8, minY - 1.5, maxX + 1.8, maxY + 1.5),
-          const Radius.circular(3.5),
-        );
-        canvas.drawRRect(rrect, selBgPaint);
-        canvas.drawRRect(rrect, selBorderPaint);
+      for (final words in lines((w) => w.verseKey == selWord.verseKey && indices.contains(w.word - 1))) {
+        glow(band(words));
       }
     }
 
@@ -1348,17 +1176,18 @@ class _QvpPagePainter extends CustomPainter {
 
     if (surahHeaderDress != null) {
       for (final dec in page.decorations) {
-        if (dec.decoration == 1) { // SURAH_NAME
+        if (dec.decoration == 1) {
+          // SURAH_NAME
           final box = dec.box;
           final titleCenterY = box != null
               ? (box[1] + box[3]) / 2.0
               : (page.paths[dec.firstPath].box[1] + page.paths[dec.firstPath].box[3]) / 2.0;
-          surahHeaderDress!.draw(
-            canvas: canvas,
-            titleCenterY: titleCenterY,
-            isDark: settings.theme == AppThemeMode.dark,
-            pageWidth: page.width,
-          );
+          onBand(() => surahHeaderDress!.draw(
+                canvas: canvas,
+                titleCenterY: titleCenterY,
+                isDark: settings.theme == AppThemeMode.dark,
+                pageWidth: page.width,
+              ));
         }
       }
     }
@@ -1378,11 +1207,13 @@ class _QvpPagePainter extends CustomPainter {
     final surahTitlePaths = <int>{};
     final basmalahPaths = <int>{};
     for (final dec in page.decorations) {
-      if (dec.decoration == 1) { // SURAH_NAME
+      if (dec.decoration == 1) {
+        // SURAH_NAME
         for (var pi = dec.firstPath; pi < dec.firstPath + dec.nPaths; pi++) {
           surahTitlePaths.add(pi);
         }
-      } else if (dec.decoration == 2) { // BASMALAH
+      } else if (dec.decoration == 2) {
+        // BASMALAH
         for (var pi = dec.firstPath; pi < dec.firstPath + dec.nPaths; pi++) {
           basmalahPaths.add(pi);
         }
@@ -1396,7 +1227,7 @@ class _QvpPagePainter extends CustomPainter {
         ..color = colors.foreground.withValues(alpha: 0.38)
         ..isAntiAlias = true;
       final heard = Paint()
-        ..color = colors.accent
+        ..color = light.heard
         ..isAntiAlias = true;
       final current = pageState.highlightWord;
       final currentFirst = current != null && current.verseKey == recitingKey
@@ -1419,7 +1250,7 @@ class _QvpPagePainter extends CustomPainter {
       Paint ink(Color color) => Paint()
         ..color = color
         ..isAntiAlias = true;
-      final heard = ink(colors.accent);
+      final heard = ink(light.heard);
       final mistaken = ink(const Color(0xFFE5484D));
       final waiting = ink(colors.foreground.withValues(alpha: take.hideText ? 0.0 : 0.38));
       for (final word in page.words) {
@@ -1446,10 +1277,10 @@ class _QvpPagePainter extends CustomPainter {
           // Ayah numeral inside the custom rosette slot:
           // Always use crisp foreground ink for optimal contrast on white slot
           canvas.drawPath(uiPaths[i], inkPaint);
-        } else if (surahTitlePaths.contains(i) && surahHeaderDress != null) {
+        } else if (surahTitlePaths.contains(i)) {
           // Surah title calligraphy inside the illuminated header cartouche:
           // Always use crisp foreground ink for optimal contrast on cartouche slot
-          canvas.drawPath(uiPaths[i], inkPaint);
+          onBand(() => canvas.drawPath(uiPaths[i], surahHeaderDress != null ? inkPaint : decPaint));
         } else if (basmalahPaths.contains(i)) {
           // Sacred Basmalah calligraphy: always draw with crisp foreground ink (black in light mode)!
           canvas.drawPath(uiPaths[i], inkPaint);
@@ -1464,7 +1295,6 @@ class _QvpPagePainter extends CustomPainter {
     // 5. Word-by-word meanings overlay if enabled
     if (pageState.showWordByWord) {
       final double fontSizeInPageUnits = (5.0 * (settings.mlFontSize / 100.0)).clamp(4.0, 7.5);
-      final isDark = settings.theme == AppThemeMode.dark;
       final textStyle = TextStyle(
         color: colors.muted,
         fontSize: fontSizeInPageUnits,
@@ -1472,11 +1302,17 @@ class _QvpPagePainter extends CustomPainter {
         height: 1.0,
       );
       final selectedTextStyle = TextStyle(
-        color: isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
+        color: light.heard,
         fontSize: fontSizeInPageUnits,
         fontWeight: FontWeight.bold,
         height: 1.0,
       );
+
+      // A deep tail must not push its meaning into the next line.
+      final lowest = <int, double>{
+        for (final line in lines((_) => true))
+          line.first.lineIndex: ([for (final w in line) w.y1]..sort())[(line.length - 1) * 3 ~/ 4] + 1,
+      };
 
       for (final word in page.words) {
         final list = wbwMap[word.verseKey];
@@ -1485,8 +1321,7 @@ class _QvpPagePainter extends CustomPainter {
           if (meaning.isNotEmpty) {
             final isSelected = selWord != null &&
                 word.verseKey == selWord.verseKey &&
-                (selWord.wordIndices?.contains(word.word - 1) ??
-                    (word.word - 1) == selWord.wordIndex);
+                (selWord.wordIndices?.contains(word.word - 1) ?? (word.word - 1) == selWord.wordIndex);
 
             final tp = TextPainter(
               text: TextSpan(text: meaning, style: isSelected ? selectedTextStyle : textStyle),
@@ -1501,7 +1336,7 @@ class _QvpPagePainter extends CustomPainter {
               tp.layout();
             }
             final textX = word.centerX - tp.width / 2.0;
-            final textY = word.y1 + 0.6;
+            final textY = math.min(word.y1, lowest[word.lineIndex]!) + 0.6;
 
             if (isSelected) {
               final pillRect = Rect.fromLTRB(
@@ -1513,8 +1348,7 @@ class _QvpPagePainter extends CustomPainter {
               canvas.drawRRect(
                 RRect.fromRectAndRadius(pillRect, const Radius.circular(2.0)),
                 Paint()
-                  ..color = (isDark ? const Color(0xFFF59E0B) : const Color(0xFFFDE68A))
-                      .withValues(alpha: 0.35)
+                  ..color = light.ayah
                   ..style = PaintingStyle.fill,
               );
             }
@@ -1535,7 +1369,6 @@ class _QvpPagePainter extends CustomPainter {
         oldDelegate.recitation != recitation ||
         oldDelegate.dress != dress ||
         oldDelegate.surahHeaderDress != surahHeaderDress ||
-        oldDelegate.shiftX != shiftX ||
         oldDelegate.pageState.highlightVerseKey != pageState.highlightVerseKey ||
         oldDelegate.pageState.highlightWord != pageState.highlightWord ||
         oldDelegate.pageState.selectedWord != pageState.selectedWord ||

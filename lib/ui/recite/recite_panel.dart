@@ -7,8 +7,12 @@ import '../../core/theme/app_theme.dart';
 import '../../core/tajweed/tajweed_hints.dart';
 import '../../providers/recite_provider.dart';
 import '../../providers/tajweed_provider.dart';
+import '../audio/player_controls.dart';
 import '../common/app_ui.dart';
+import '../common/aura.dart';
+import '../common/light.dart';
 import '../tajweed/tajweed_hints_view.dart';
+import '../common/qalam.dart';
 
 /// What the check can and cannot do, shown wherever results are.
 const reciteLimits = 'Words are checked by one AI model and tajweed hints come from another. Both run on '
@@ -28,13 +32,20 @@ String _tajweedLine(RecitationState state, List<TajweedHint>? hints) => switch (
 String _count(int mistakes) =>
     mistakes == 0 ? 'No mistakes found' : '$mistakes ${mistakes == 1 ? 'place' : 'places'} to check';
 
-/// The controls under the page while a recitation is being checked.
+/// The reader's bar while a recitation is being checked.
 class RecitePanel extends ConsumerWidget {
   final AppColors colors;
+  final Aura aura;
   final VoidCallback onAgain;
   final VoidCallback onReview;
 
-  const RecitePanel({super.key, required this.colors, required this.onAgain, required this.onReview});
+  const RecitePanel({
+    super.key,
+    required this.colors,
+    required this.aura,
+    required this.onAgain,
+    required this.onReview,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,113 +70,90 @@ class RecitePanel extends ConsumerWidget {
 
     final over = state.status == ReciteStatus.done || state.status == ReciteStatus.failed;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: GlassPanel(
-        colors: colors,
-        radius: 30,
-        padding: const EdgeInsets.fromLTRB(8, 8, 10, 8),
-        child: Row(
-          children: [
-            if (over)
-              IconButton(
-                tooltip: 'Close',
-                onPressed: controller.close,
-                icon: Icon(Icons.close_rounded, color: colors.foreground),
-              )
-            else
-              IconButton(
-                tooltip: state.hideText ? 'Show the text' : 'Hide the text until recited',
-                onPressed: controller.toggleHideText,
-                icon: Icon(
-                  state.hideText ? Icons.visibility_off_rounded : Icons.visibility_rounded,
-                  color: state.hideText ? colors.accent : colors.foreground,
-                ),
-              ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: colors.foreground)),
-                  if (detail.isNotEmpty)
-                    Text(detail,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, color: colors.muted)),
-                ],
+    final busy = state.status == ReciteStatus.loading || state.status == ReciteStatus.finishing;
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 62),
+      child: Row(
+        children: [
+          _Ear(
+            aura: aura,
+            busy: busy,
+            heard: state.current,
+            child: over
+                ? OrbButton(aura: aura, icon: Qalam.mic, label: 'Recite again', size: 56, onTap: onAgain)
+                : OrbButton(aura: aura, icon: Qalam.stop, label: 'Stop', size: 56, onTap: controller.stop),
+          ),
+          const SizedBox(width: 14),
+          Expanded(child: BarWords(colors: colors, title: title, subtitle: detail, lines: 2)),
+          const SizedBox(width: 6),
+          if (state.status == ReciteStatus.done && (state.mistakes.isNotEmpty || (hints?.isNotEmpty ?? false)))
+            TextButton(onPressed: onReview, child: const Text('Review')),
+          if (over)
+            IconButton(
+              tooltip: 'Close',
+              onPressed: controller.close,
+              icon: QalamIcon(Qalam.close, size: 22, color: colors.foreground),
+            )
+          else
+            IconButton(
+              tooltip: state.hideText ? 'Show the text' : 'Hide the text until recited',
+              onPressed: controller.toggleHideText,
+              icon: QalamIcon(
+                state.hideText ? Qalam.eyeOff : Qalam.eye,
+                size: 24,
+                color: colors.foreground,
+                nuqta: state.hideText ? aura.mid : null,
               ),
             ),
-            const SizedBox(width: 8),
-            if (state.status == ReciteStatus.done) ...[
-              if (state.mistakes.isNotEmpty || (hints?.isNotEmpty ?? false))
-                TextButton(onPressed: onReview, child: const Text('Review')),
-              _RoundButton(colors: colors, icon: Icons.mic_rounded, label: 'Recite again', onTap: onAgain),
-            ] else if (state.status == ReciteStatus.failed)
-              TextButton(onPressed: onAgain, child: const Text('Try again'))
-            else if (state.status == ReciteStatus.finishing)
-              const Padding(
-                padding: EdgeInsets.all(14),
-                child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2)),
-              )
-            else
-              _RoundButton(
-                colors: colors,
-                icon: Icons.stop_rounded,
-                label: 'Stop',
-                glow: state.status == ReciteStatus.listening,
-                onTap: controller.stop,
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }
 }
 
-class _RoundButton extends StatelessWidget {
-  final AppColors colors;
-  final IconData icon;
-  final String label;
-  final bool glow;
-  final VoidCallback onTap;
+/// A ring around the orb: it turns while the checker is busy, and gives a beat
+/// for every word that is heard. It rests in between, as each beat draws the
+/// mushaf page again.
+class _Ear extends StatelessWidget {
+  final Aura aura;
+  final bool busy;
+  final WordRef? heard;
+  final Widget child;
 
-  const _RoundButton({
-    required this.colors,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.glow = false,
-  });
+  const _Ear({required this.aura, required this.busy, required this.heard, required this.child});
 
   @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: label,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          width: 52,
-          height: 52,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: colors.accent,
-            boxShadow: [
-              BoxShadow(
-                color: colors.accent.withValues(alpha: glow ? 0.6 : 0.25),
-                blurRadius: glow ? 22 : 8,
-                spreadRadius: glow ? 2 : 0,
+  Widget build(BuildContext context) => SizedBox.square(
+        dimension: 62,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            if (busy)
+              SizedBox.square(dimension: 62, child: CircularProgressIndicator(color: aura.mid, strokeWidth: 2.4))
+            else if (heard != null && Ambient.moves(context))
+              Positioned.fill(
+                child: TweenAnimationBuilder<double>(
+                  key: ValueKey(heard),
+                  tween: Tween(begin: 0, end: 1),
+                  duration: const Duration(milliseconds: 420),
+                  curve: Curves.easeOut,
+                  builder: (context, t, _) => Transform.scale(
+                    scale: 0.94 + 0.3 * t,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: aura.mid.withValues(alpha: 0.75 * (1 - t)), width: 2.5),
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            ],
-          ),
-          child: Icon(icon, color: colors.isDark ? Colors.black : Colors.white, size: 28),
+            child,
+          ],
         ),
-      ),
-    );
-  }
+      );
 }
 
 /// The places to look at again after a take.
@@ -196,7 +184,7 @@ Future<void> showReciteReview(
                 for (final mistake in sorted)
                   AppRow(
                     colors: colors,
-                    icon: Icons.error_outline_rounded,
+                    icon: Qalam.warn,
                     title: mistake.label,
                     subtitle: '${_surahName(mistake.at.surah)} · ${mistake.where}',
                     onTap: () {

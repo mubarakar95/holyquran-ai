@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/timing_report_provider.dart';
+import 'qalam.dart';
 
 class ReportTimingDialog extends ConsumerStatefulWidget {
   final String verseKey; // e.g. "2:187"
@@ -99,7 +100,7 @@ class _ReportTimingDialogState extends ConsumerState<ReportTimingDialog> {
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: const Icon(
-                    Icons.flag_rounded,
+                    Qalam.flag,
                     size: 22,
                     color: Colors.amber,
                   ),
@@ -160,7 +161,7 @@ class _ReportTimingDialogState extends ConsumerState<ReportTimingDialog> {
                 ),
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded, size: 20),
+                  icon: const Icon(Qalam.close, size: 20),
                   color: colors.muted,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),

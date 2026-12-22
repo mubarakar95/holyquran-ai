@@ -1,8 +1,17 @@
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/theme/app_theme.dart';
+import 'aura.dart';
+import 'light.dart';
+import 'motion.dart';
+import 'qalam.dart';
+
+/// 1703 as "1,703".
+String grouped(int n) => n < 1000 ? '$n' : '${n ~/ 1000},${'${n % 1000}'.padLeft(3, '0')}';
 
 /// A floating pane of glass: what is behind shows through, blurred and a
 /// little richer in colour, with light caught along the rim. The shape of the
@@ -54,7 +63,7 @@ class GlassPanel extends StatelessWidget {
             inner: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
           ),
           child: CustomPaint(
-            foregroundPainter: _RimPainter(radius: radius, dark: dark),
+            foregroundPainter: GlassRim(radius: radius, dark: dark),
             child: Material(
               type: MaterialType.transparency,
               child: Ink(
@@ -81,44 +90,13 @@ class GlassPanel extends StatelessWidget {
   }
 }
 
-/// The hairline rim of a [GlassPanel]: bright above, faint along the sides.
-class _RimPainter extends CustomPainter {
-  final double radius;
-  final bool dark;
-
-  const _RimPainter({required this.radius, required this.dark});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = (Offset.zero & size).deflate(0.5);
-    final shape = RRect.fromRectAndRadius(rect, Radius.circular(radius.clamp(0, size.shortestSide / 2)));
-    canvas.drawRRect(
-      shape,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: dark
-              ? const [Color(0x55FFFFFF), Color(0x0DFFFFFF), Color(0x26FFFFFF)]
-              : const [Color(0xFFFFFFFF), Color(0x08000000), Color(0xB3FFFFFF)],
-          stops: const [0, 0.5, 1],
-        ).createShader(rect),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _RimPainter old) => old.radius != radius || old.dark != dark;
-}
-
-/// A large rounded card. Borderless in light themes, hairline in dark.
+/// A large pane of clear glass over the page.
 class AppCard extends StatelessWidget {
   final AppColors colors;
   final Widget child;
   final EdgeInsetsGeometry padding;
 
-  /// Fill, when it is not the plain card colour.
+  /// Fill, when it is not plain glass.
   final Color? color;
   final VoidCallback? onTap;
 
@@ -134,29 +112,110 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final corners = BorderRadius.circular(AppRadius.card);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: corners,
-        boxShadow: colors.isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: colors.foreground.withValues(alpha: 0.06),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-      ),
+    final dark = colors.isDark;
+    final glass = colors.surface;
+    return CustomPaint(
+      painter: _CardShadow(dark: dark),
+      foregroundPainter: GlassRim(radius: AppRadius.card, dark: dark),
       child: Material(
-        color: color ?? colors.surface,
+        type: MaterialType.transparency,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: corners,
-          side: colors.isDark && color == null ? BorderSide(color: colors.border) : BorderSide.none,
+        shape: RoundedSuperellipseBorder(borderRadius: corners),
+        child: Ink(
+          decoration: BoxDecoration(
+            color: color,
+            gradient: color != null
+                ? null
+                : LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: dark
+                        ? const [Color(0x2EFFFFFF), Color(0x12FFFFFF)]
+                        : [glass.withValues(alpha: 0.78), glass.withValues(alpha: 0.46)],
+                  ),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(padding: padding, child: child),
+          ),
         ),
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(padding: padding, child: child),
+      ),
+    );
+  }
+}
+
+/// A soft shadow around glass, and none under it, where it would show through.
+class _CardShadow extends CustomPainter {
+  final bool dark;
+  const _CardShadow({required this.dark});
+
+  @override
+  void paint(Canvas canvas, Size size) => castAround(
+        canvas,
+        RSuperellipse.fromRectAndRadius(Offset.zero & size, const Radius.circular(AppRadius.card)),
+        dark ? const Color(0x66000000) : const Color(0x2E403A66),
+      );
+
+  @override
+  bool shouldRepaint(_CardShadow old) => old.dark != dark;
+}
+
+/// A small pane to choose, such as an answer. Clear at first, it fills with the
+/// light of [lit] and gives under a finger.
+class GlassChoice extends StatelessWidget {
+  final AppColors colors;
+  final Aura? lit;
+  final double radius;
+  final EdgeInsetsGeometry padding;
+  final VoidCallback? onTap;
+  final Widget child;
+
+  const GlassChoice({
+    super.key,
+    required this.colors,
+    this.lit,
+    this.radius = 28,
+    required this.padding,
+    required this.onTap,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final lit = this.lit;
+    final glass = colors.glass;
+    return Springy(
+      radius: radius,
+      enabled: onTap != null,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap == null
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                onTap!();
+              },
+        child: CustomPaint(
+          foregroundPainter: GlassRim(radius: radius, dark: colors.isDark && lit == null),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 280),
+            curve: Curves.easeOut,
+            padding: padding,
+            decoration: ShapeDecoration(
+              shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(radius)),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: lit == null
+                    ? [glass.withValues(alpha: min(1, glass.a * 1.25)), glass, glass.withValues(alpha: glass.a * 0.85)]
+                    : [lit.shift, lit.edge, Color.lerp(lit.edge, lit.mid, 0.6)!],
+              ),
+              shadows: lit == null
+                  ? const []
+                  : [BoxShadow(color: lit.mid.withValues(alpha: 0.4), blurRadius: 16, offset: const Offset(0, 6))],
+            ),
+            child: child,
+          ),
         ),
       ),
     );
@@ -213,6 +272,7 @@ class AppRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
+      onTapDown: (_) => PressedAt.note(context, radius: AppRadius.tile),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.pad, vertical: 9),
         child: Row(
@@ -236,7 +296,7 @@ class AppRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            trailing ?? Icon(Icons.chevron_right_rounded, color: colors.muted),
+            trailing ?? Icon(Qalam.chevronRight, size: 18, color: colors.muted),
           ],
         ),
       ),
@@ -271,7 +331,8 @@ class SectionTitle extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.pill),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Text(action!, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: colors.accent)),
+                child: Text(action!,
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: colors.foreground)),
               ),
             ),
         ],
@@ -280,7 +341,27 @@ class SectionTitle extends StatelessWidget {
   }
 }
 
-/// A scrolling screen with the soft colour wash and serif title at the top.
+/// A screen of its own on the misty page.
+class WashScaffold extends StatelessWidget {
+  final AppColors colors;
+
+  /// Whose colours the page takes.
+  final Aura aura;
+  final PreferredSizeWidget? appBar;
+  final Widget body;
+
+  const WashScaffold({super.key, required this.colors, this.aura = Aura.orchid, this.appBar, required this.body});
+
+  @override
+  Widget build(BuildContext context) => PageWash(
+        colors: colors,
+        aura: aura,
+        shade: appBar == null,
+        child: Scaffold(backgroundColor: Colors.transparent, appBar: appBar, body: body),
+      );
+}
+
+/// A scrolling screen with the soft colour wash and large title at the top.
 class WashScreen extends StatelessWidget {
   final AppColors colors;
   final String title;
@@ -288,11 +369,13 @@ class WashScreen extends StatelessWidget {
 
   /// Beside the title, such as a streak.
   final Widget? trailing;
+  final Aura aura;
   final List<Widget> children;
 
   const WashScreen({
     super.key,
     required this.colors,
+    this.aura = Aura.orchid,
     required this.title,
     this.subtitle,
     this.trailing,
@@ -302,23 +385,18 @@ class WashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final padding = MediaQuery.paddingOf(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [colors.wash, colors.background],
-          stops: const [0.0, 0.38],
-        ),
-      ),
+    return PageWash(
+      colors: colors,
+      aura: aura,
+      shade: true,
       child: ListView(
         // Bottom padding clears the floating tab bar.
         padding: EdgeInsets.fromLTRB(AppSpace.gutter, padding.top + 14, AppSpace.gutter, padding.bottom + 20),
-        children: [
+        children: Reveal.all([
           ScreenTitle(colors: colors, title: title, subtitle: subtitle, trailing: trailing),
           const SizedBox(height: 14),
           ...children,
-        ],
+        ]),
       ),
     );
   }
@@ -341,45 +419,68 @@ class PillSegments<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: colors.border.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(AppRadius.button),
-      ),
-      child: Row(
-        children: [
-          for (final entry in options.entries)
-            Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onSelected(entry.key),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  padding: const EdgeInsets.symmetric(vertical: 9),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: entry.key != selected
-                        ? Colors.transparent
-                        // The card colour is too close to the track in dark.
-                        : colors.isDark
-                            ? const Color(0xFF45454D)
-                            : colors.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.inside(AppRadius.button, 3)),
-                  ),
-                  child: Text(
-                    entry.value,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: entry.key == selected ? FontWeight.w700 : FontWeight.w500,
-                      color: entry.key == selected ? colors.foreground : colors.muted,
+    final dark = colors.isDark;
+    final at = options.keys.toList().indexOf(selected);
+    final last = options.length - 1;
+    return CustomPaint(
+      foregroundPainter: GlassRim(radius: AppRadius.pill, dark: dark, strength: 0.7),
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: dark ? const Color(0x1FFFFFFF) : colors.foreground.withValues(alpha: 0.09),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+        ),
+        child: Stack(
+          children: [
+            // The bead of glass slides to what is chosen.
+            Positioned.fill(
+              child: AnimatedAlign(
+                duration: const Duration(milliseconds: 460),
+                curve: Curves.easeOutBack,
+                alignment: Alignment(last == 0 ? 0 : (at / last) * 2 - 1, 0),
+                child: FractionallySizedBox(
+                  widthFactor: 1 / options.length,
+                  heightFactor: 1,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: dark ? const Color(0xFF55525F) : Colors.white.withValues(alpha: 0.92),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      boxShadow: const [BoxShadow(color: Color(0x24000000), blurRadius: 10, offset: Offset(0, 3))],
                     ),
                   ),
                 ),
               ),
             ),
-        ],
+            Row(
+              children: [
+                for (final entry in options.entries)
+                  Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        onSelected(entry.key);
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 9),
+                        child: Center(
+                          child: Text(
+                            entry.value,
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: entry.key == selected ? FontWeight.w700 : FontWeight.w500,
+                              color: colors.foreground.withValues(alpha: entry.key == selected ? 1 : 0.75),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -404,7 +505,7 @@ class ScreenTitle extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppText.display(colors.foreground, size: 30)),
+                Text(title, style: AppText.display(colors.foreground, size: 34)),
                 if (subtitle != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 3),
@@ -420,30 +521,29 @@ class ScreenTitle extends StatelessWidget {
   }
 }
 
-/// An icon on a small coloured tile, its corners in step with its size.
+/// An icon in a pastel circle of its colour.
 class IconTile extends StatelessWidget {
   final IconData icon;
   final Color tint;
   final double size;
 
-  const IconTile(this.icon, {super.key, required this.tint, this.size = 36});
+  const IconTile(this.icon, {super.key, required this.tint, this.size = 38});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(size * 0.32),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color.lerp(tint, Colors.white, 0.16)!, tint],
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            center: const Alignment(-0.4, -0.6),
+            radius: 1.1,
+            colors: [Colors.white, Color.lerp(Colors.white, tint, 0.3)!, Color.lerp(Colors.white, tint, 0.62)!],
+          ),
         ),
-      ),
-      child: Icon(icon, size: size * 0.56, color: Colors.white),
-    );
-  }
+        child: QalamIcon(icon, size: size * 0.54, color: Aura.ink, nuqta: Color.lerp(tint, Aura.ink, 0.1)),
+      );
 }
 
 /// A short fact in a capsule, such as the length of a streak.
@@ -488,44 +588,43 @@ class StatPill extends StatelessWidget {
   }
 }
 
-/// A square of the bento grid: an icon, then what it is and one line on it.
+/// A square of the bento grid: an icon glowing in its corner, then what it is
+/// and one line on it.
 class BentoTile extends StatelessWidget {
-  final AppColors colors;
+  final Aura aura;
   final IconData icon;
-  final Color tint;
   final String title;
   final String subtitle;
+
+  /// Glows behind its icon. Without it the tile is plain pastel.
+  final bool lit;
   final Widget? corner;
   final VoidCallback? onTap;
 
   const BentoTile({
     super.key,
-    required this.colors,
+    required this.aura,
     required this.icon,
-    required this.tint,
     required this.title,
     required this.subtitle,
+    this.lit = true,
     this.corner,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      colors: colors,
+    return AuraCard(
+      aura: aura,
+      core: lit ? const AuraSpot(x: 33, y: 33, size: Size.square(34)) : null,
+      padding: const EdgeInsets.all(AppSpace.pad),
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              IconTile(icon, tint: tint),
-              const Spacer(),
-              if (corner != null) corner!,
-            ],
-          ),
-          const SizedBox(height: 14),
+          Row(children: [AuraKnob(icon, size: 40, aura: aura), const Spacer(), if (corner != null) corner!]),
+          const SizedBox(height: 24),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -533,14 +632,14 @@ class BentoTile extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: colors.foreground),
+                style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: Aura.ink),
               ),
               const SizedBox(height: 1),
               Text(
                 subtitle,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12.5, height: 1.25, color: colors.muted),
+                style: const TextStyle(fontSize: 13, height: 1.25, color: Aura.ink),
               ),
             ],
           ),
@@ -576,7 +675,7 @@ class BentoRow extends StatelessWidget {
   }
 }
 
-/// A surah or juz number on a small tile.
+/// A surah or juz number in a small circle.
 class NumberBadge extends StatelessWidget {
   final AppColors colors;
   final int number;
@@ -590,7 +689,7 @@ class NumberBadge extends StatelessWidget {
         height: 36,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(36 * 0.32),
+          shape: BoxShape.circle,
           color: active ? colors.accent : colors.border.withValues(alpha: 0.55),
         ),
         child: Text(

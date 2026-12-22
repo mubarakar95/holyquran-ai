@@ -10,25 +10,19 @@ import '../../core/theme/app_theme.dart';
 import '../../providers/audio_player_provider.dart';
 import '../../providers/service_providers.dart';
 import '../../providers/settings_provider.dart';
+import '../../providers/surah_provider.dart';
 import '../common/app_ui.dart';
-
-/// Translations for one surah in the reader's language, empty when offline.
-final _surahTranslationProvider = FutureProvider.autoDispose.family<Map<String, String>, int>((ref, surah) async {
-  final language = ref.watch(settingsProvider.select((s) => s.language));
-  try {
-    return await ref.watch(meaningsServiceProvider).translation(language, surah);
-  } catch (_) {
-    return const {};
-  }
-});
+import '../common/aura.dart';
+import '../common/qalam.dart';
 
 /// The ayahs of a lesson read by the chosen reciter, one after another, each
 /// as many times as asked. Tapping an ayah starts from it.
 class ListenView extends ConsumerStatefulWidget {
   final AppColors colors;
+  final Aura aura;
   final List<AyahWords> ayahs;
 
-  const ListenView({super.key, required this.colors, required this.ayahs});
+  const ListenView({super.key, required this.colors, required this.aura, required this.ayahs});
 
   @override
   ConsumerState<ListenView> createState() => _ListenViewState();
@@ -63,11 +57,14 @@ class _ListenViewState extends ConsumerState<ListenView> {
         final ayah = widget.ayahs[i];
         final kept = await offline.getLocalAudioPathIfExists(reciter.id, ayah.surah, ayah.ayah);
         if (run != _run) return;
-        if (kept != null) {
-          await _player.setFilePath(kept);
-        } else {
-          await _player.setUrl(getRemoteAudioUrl(reciter, ayah.surah, ayah.ayah));
-        }
+        final open = await openRecording(
+          () => kept != null
+              ? _player.setFilePath(kept)
+              : _player.setUrl(getRemoteAudioUrl(reciter, ayah.surah, ayah.ayah)),
+          reset: _player.stop,
+          wanted: () => run == _run,
+        );
+        if (!open) return;
         for (var round = 1; round <= _times; round++) {
           if (run != _run) return;
           setState(() {
@@ -102,7 +99,7 @@ class _ListenViewState extends ConsumerState<ListenView> {
   Widget build(BuildContext context) {
     final colors = widget.colors;
     final language = ref.watch(settingsProvider.select((s) => s.language));
-    final meanings = ref.watch(_surahTranslationProvider(widget.ayahs.first.surah)).valueOrNull ?? const {};
+    final meanings = ref.watch(surahTranslationProvider(widget.ayahs.first.surah)).valueOrNull ?? const {};
     final playing = _index != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -120,7 +117,7 @@ class _ListenViewState extends ConsumerState<ListenView> {
             const SizedBox(width: AppSpace.gap),
             FilledButton.icon(
               onPressed: playing ? _stop : () => _play(0),
-              icon: Icon(playing ? Icons.stop_rounded : Icons.play_arrow_rounded),
+              icon: Icon(playing ? Qalam.stop : Qalam.play),
               label: Text(playing ? 'Stop' : 'Play'),
             ),
           ],
@@ -139,6 +136,7 @@ class _ListenViewState extends ConsumerState<ListenView> {
             padding: const EdgeInsets.only(bottom: AppSpace.gap),
             child: _AyahCard(
               colors: colors,
+              aura: widget.aura,
               ayah: widget.ayahs[i],
               meaning: meanings[widget.ayahs[i].verseKey],
               rightToLeft: language.rightToLeft,
@@ -153,6 +151,7 @@ class _ListenViewState extends ConsumerState<ListenView> {
 
 class _AyahCard extends StatelessWidget {
   final AppColors colors;
+  final Aura aura;
   final AyahWords ayah;
   final String? meaning;
   final bool rightToLeft;
@@ -163,6 +162,7 @@ class _AyahCard extends StatelessWidget {
 
   const _AyahCard({
     required this.colors,
+    required this.aura,
     required this.ayah,
     required this.meaning,
     required this.rightToLeft,
@@ -173,24 +173,32 @@ class _AyahCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = round != null;
+    final ink = active ? Aura.ink : colors.foreground;
+    final faint = active ? Aura.ink : colors.muted;
     return AppCard(
       colors: colors,
-      color: active ? Color.alphaBlend(colors.accent.withValues(alpha: 0.12), colors.surface) : null,
+      color: active ? aura.edge : null,
+      padding: const EdgeInsets.fromLTRB(12, 12, 18, 14),
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Icon(
-                active ? Icons.volume_up_rounded : Icons.play_circle_fill_rounded,
-                size: 20,
-                color: colors.accent,
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: active ? aura.dusk : aura.edge),
+                child: Icon(
+                  active ? Qalam.sound : Qalam.play,
+                  size: 19,
+                  color: active ? Colors.white : Aura.ink,
+                ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 10),
               Text(
                 'Ayah ${ayah.ayah}${active ? ', $round' : ''}',
-                style: AppText.eyebrow(active ? colors.accent : colors.muted).copyWith(fontSize: 13),
+                style: AppText.eyebrow(faint).copyWith(fontSize: 13),
               ),
             ],
           ),
@@ -198,7 +206,7 @@ class _AyahCard extends StatelessWidget {
           Text(
             ayah.arabic.join(' '),
             textDirection: TextDirection.rtl,
-            style: TextStyle(fontFamily: 'Amiri', fontSize: 26, height: 1.9, color: colors.foreground),
+            style: TextStyle(fontFamily: 'Amiri', fontSize: 26, height: 1.9, color: ink),
           ),
           if (meaning != null)
             Padding(
@@ -206,7 +214,7 @@ class _AyahCard extends StatelessWidget {
               child: Text(
                 meaning!,
                 textDirection: rightToLeft ? TextDirection.rtl : TextDirection.ltr,
-                style: TextStyle(fontSize: 14, height: 1.4, color: colors.muted),
+                style: TextStyle(fontSize: 14, height: 1.4, color: faint),
               ),
             ),
         ],

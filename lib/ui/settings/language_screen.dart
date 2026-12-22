@@ -5,6 +5,9 @@ import '../../core/models/meaning_language.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/settings_provider.dart';
 import '../common/app_ui.dart';
+import '../common/aura.dart';
+import '../common/qalam.dart';
+import '../common/motion.dart';
 
 /// Chooses the language for meanings, translations, translation audio and the
 /// questions in lessons.
@@ -12,7 +15,7 @@ class LanguageScreen extends ConsumerStatefulWidget {
   const LanguageScreen({super.key});
 
   static Future<void> open(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const LanguageScreen()));
+      Navigator.of(context).push(OpenRoute<void>(builder: (_) => const LanguageScreen()));
 
   @override
   ConsumerState<LanguageScreen> createState() => _LanguageScreenState();
@@ -31,13 +34,14 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
         if (l.name.toLowerCase().contains(query) || l.englishName.toLowerCase().contains(query)) l,
     ];
 
-    return Scaffold(
-      backgroundColor: colors.background,
+    return WashScaffold(
+      aura: Aura.sky,
+      colors: colors,
       appBar: AppBar(title: const Text('Language')),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
             AppSpace.gutter, 4, AppSpace.gutter, MediaQuery.paddingOf(context).bottom + AppSpace.gutter),
-        children: [
+        children: Reveal.all([
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
             child: Text(
@@ -49,7 +53,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
             onChanged: (value) => setState(() => _query = value),
             decoration: const InputDecoration(
               hintText: 'Find a language',
-              prefixIcon: Icon(Icons.search_rounded),
+              prefixIcon: Icon(Qalam.search),
               isDense: true,
             ),
           ),
@@ -75,7 +79,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                 ],
               ),
             ),
-        ],
+        ]),
       ),
     );
   }
@@ -101,7 +105,7 @@ class _LanguageTile extends StatelessWidget {
       selected: selected,
       button: true,
       child: Material(
-        color: selected ? colors.accent.withValues(alpha: 0.12) : Colors.transparent,
+        color: selected ? Aura.sky.mid.withValues(alpha: 0.18) : Colors.transparent,
         borderRadius: corners,
         child: InkWell(
           borderRadius: corners,
@@ -132,7 +136,7 @@ class _LanguageTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (selected) Icon(Icons.check_circle_rounded, color: colors.accent),
+                if (selected) Icon(Qalam.checkCircle, color: colors.foreground),
               ],
             ),
           ),
@@ -151,7 +155,7 @@ class LanguageRow extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     return AppRow(
       colors: AppColors.fromMode(settings.theme),
-      icon: Icons.language_rounded,
+      icon: Qalam.globe,
       tint: AppTint.older,
       title: 'Language',
       subtitle: '${settings.language.name}, for meanings and translation',

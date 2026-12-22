@@ -8,14 +8,18 @@ import '../../core/journey/review.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/journey_provider.dart';
 import '../../providers/settings_provider.dart';
+import '../common/app_ui.dart';
+import '../common/aura.dart';
+import '../practice/plan_card.dart';
 import '../practice/plan_screen.dart';
 import 'lesson_screen.dart';
+import '../common/qalam.dart';
+import '../common/motion.dart';
 
 const _nodeHeight = 116.0;
 const _stageHeight = 66.0;
-const _cardHeight = 88.0;
 
-/// The learning path of the plan: its stages, one coin for each lesson.
+/// The learning path of the plan: its stages, one ball for each lesson.
 class JourneyScreen extends ConsumerStatefulWidget {
   const JourneyScreen({super.key});
 
@@ -51,7 +55,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
 
   Future<void> _editPlan() async {
     final before = ref.read(journeyProvider).stages;
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PlanScreen()));
+    await Navigator.of(context).push(OpenRoute<void>(builder: (_) => const PlanScreen()));
     if (!mounted || identical(before, ref.read(journeyProvider).stages)) return;
     final old = _scroll;
     setState(() => _scroll = _openAtNext());
@@ -68,136 +72,47 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
     ];
     final places = {for (final (i, n) in journey.allNodes.indexed) n.id: i};
 
-    return Scaffold(
-      backgroundColor: colors.background,
-      appBar: AppBar(backgroundColor: colors.wash, title: const Text('Learning path')),
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [colors.wash, colors.background],
-            stops: const [0, 0.5],
+    return WashScaffold(
+      aura: Aura.spark,
+      colors: colors,
+      appBar: AppBar(title: const Text('Learning path')),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpace.gutter, 4, AppSpace.gutter, AppSpace.gap),
+            child: PlanCard(journey: journey, now: DateTime.now(), onTap: _editPlan),
           ),
-        ),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpace.gutter, 4, AppSpace.gutter, AppSpace.gap),
-              child: _PlanTicket(colors: colors, journey: journey, onEdit: _editPlan),
+          Expanded(
+            child: ListView.builder(
+              key: ObjectKey(journey.stages),
+              controller: _scroll,
+              padding:
+                  EdgeInsets.fromLTRB(AppSpace.gutter, 0, AppSpace.gutter, MediaQuery.paddingOf(context).bottom + 24),
+              itemCount: rows.length,
+              itemExtentBuilder: (i, _) => i >= rows.length
+                  ? null
+                  : rows[i] is JourneyStage
+                      ? _stageHeight
+                      : _nodeHeight,
+              itemBuilder: (context, i) => switch (rows[i]) {
+                JourneyStage stage => _StageHeader(colors: colors, stage: stage, states: states),
+                JourneyNode node => Reveal(
+                      child: _Ball(
+                    colors: colors,
+                    node: node,
+                    state: states[node.id] ?? NodeState.locked,
+                    mastery: journey.mastery[node.id],
+                    // A slow curve, so the column reads as a path.
+                    lean: 0.42 * sin(places[node.id]! * pi / 3),
+                  )),
+                _ => const SizedBox.shrink(),
+              },
             ),
-            Expanded(
-              child: ListView.builder(
-                key: ObjectKey(journey.stages),
-                controller: _scroll,
-                padding:
-                    EdgeInsets.fromLTRB(AppSpace.gutter, 0, AppSpace.gutter, MediaQuery.paddingOf(context).bottom + 24),
-                itemCount: rows.length,
-                itemExtentBuilder: (i, _) => i >= rows.length
-                    ? null
-                    : rows[i] is JourneyStage
-                        ? _stageHeight
-                        : _nodeHeight,
-                itemBuilder: (context, i) => switch (rows[i]) {
-                  JourneyStage stage => _StageHeader(colors: colors, stage: stage, states: states),
-                  JourneyNode node => _Coin(
-                      colors: colors,
-                      node: node,
-                      state: states[node.id] ?? NodeState.locked,
-                      mastery: journey.mastery[node.id],
-                      // A slow curve, so the column reads as a path.
-                      lean: 0.42 * sin(places[node.id]! * pi / 3),
-                    ),
-                  _ => const SizedBox.shrink(),
-                },
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
-}
-
-/// The plan at the head of its path, with a stub to change it.
-class _PlanTicket extends StatelessWidget {
-  final AppColors colors;
-  final JourneyState journey;
-  final VoidCallback onEdit;
-
-  const _PlanTicket({required this.colors, required this.journey, required this.onEdit});
-
-  @override
-  Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final finish = journey.finishDate(now);
-    final faint = colors.onHero.withValues(alpha: 0.72);
-    return Material(
-      color: colors.hero,
-      borderRadius: BorderRadius.circular(AppRadius.card),
-      clipBehavior: Clip.antiAlias,
-      child: SizedBox(
-        height: _cardHeight,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      planName(journey.plan),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.display(colors.onHero, size: 23),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '${journey.nodesStarted} of ${journey.allNodes.length} lessons'
-                      '${finish == null ? '' : ', by ${shortDate(finish, now)}'}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 13.5, color: faint),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            CustomPaint(size: const Size(1.5, _cardHeight), painter: _Perforation(faint)),
-            Semantics(
-              button: true,
-              label: 'Change plan',
-              child: InkWell(
-                onTap: onEdit,
-                child: SizedBox(width: 66, child: Icon(Icons.edit_calendar_rounded, color: colors.onHero, size: 26)),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Perforation extends CustomPainter {
-  final Color color;
-  const _Perforation(this.color);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1.5;
-    for (var y = 3.0; y < size.height; y += 8) {
-      canvas.drawLine(Offset(0, y), Offset(0, y + 4), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Perforation old) => old.color != color;
 }
 
 class _StageHeader extends StatelessWidget {
@@ -242,15 +157,16 @@ class _StageHeader extends StatelessWidget {
   }
 }
 
-/// One lesson on the path: a thick coin that sinks when pressed.
-class _Coin extends StatefulWidget {
+/// One lesson on the path: a ball, coloured as on the hifz home, that gives
+/// when pressed.
+class _Ball extends StatefulWidget {
   final AppColors colors;
   final JourneyNode node;
   final NodeState state;
   final Mastery? mastery;
   final double lean;
 
-  const _Coin({
+  const _Ball({
     required this.colors,
     required this.node,
     required this.state,
@@ -259,12 +175,11 @@ class _Coin extends StatefulWidget {
   });
 
   @override
-  State<_Coin> createState() => _CoinState();
+  State<_Ball> createState() => _BallState();
 }
 
-class _CoinState extends State<_Coin> {
+class _BallState extends State<_Ball> {
   static const _size = 60.0;
-  static const _depth = 6.0;
   bool _down = false;
 
   @override
@@ -273,12 +188,11 @@ class _CoinState extends State<_Coin> {
     final state = widget.state;
     final locked = state == NodeState.locked;
     final open = state == NodeState.open;
-    final (Color face, IconData icon) = switch (state) {
-      NodeState.locked => (Color.alphaBlend(colors.border, colors.surface), Icons.lock_rounded),
-      NodeState.open => (colors.accent, Icons.play_arrow_rounded),
-      NodeState.due => (AppTint.recent, Icons.replay_rounded),
-      NodeState.resting => (colors.accent, Icons.check_rounded),
-      NodeState.mastered => (colors.accent, Icons.star_rounded),
+    final (Aura aura, IconData icon) = switch (state) {
+      NodeState.locked || NodeState.open => (Aura.orchid, Qalam.play),
+      NodeState.due => (Aura.clay, Qalam.replay),
+      NodeState.resting => (Aura.sage, Qalam.check),
+      NodeState.mastered => (Aura.sky, Qalam.star),
     };
     final press = locked ? null : (bool down) => setState(() => _down = down);
 
@@ -295,56 +209,34 @@ class _CoinState extends State<_Coin> {
           onTapUp: (_) => press?.call(false),
           onTap: locked
               ? null
-              : () =>
-                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LessonScreen(node: widget.node))),
+              : () => Navigator.of(context).push(OpenRoute<void>(builder: (_) => LessonScreen(node: widget.node))),
           child: SizedBox(
             width: 170,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.topCenter,
-                  children: [
-                    if (open)
-                      Positioned(
-                        top: -5,
-                        child: Container(
-                          width: _size + 12,
-                          height: _size + _depth + 10,
+                AnimatedScale(
+                  duration: const Duration(milliseconds: 120),
+                  scale: _down ? 0.9 : 1,
+                  child: locked
+                      ? Container(
+                          width: _size,
+                          height: _size,
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(_size),
-                            border: Border.all(color: colors.accent.withValues(alpha: 0.35), width: 3),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: colors.muted.withValues(alpha: 0.4)),
+                          ),
+                          child: Icon(Qalam.lock, size: 20, color: colors.muted),
+                        )
+                      : _rippled(
+                          open,
+                          aura,
+                          AuraOrb(
+                            aura: aura,
+                            size: _size,
+                            child: QalamIcon(icon, size: 29, color: Colors.white, nuqta: Aura.needle),
                           ),
                         ),
-                      ),
-                    Container(
-                      width: _size,
-                      height: _size + _depth,
-                      decoration: BoxDecoration(
-                        color: colors.lip(face),
-                        borderRadius: BorderRadius.circular(_size / 2 + _depth / 2),
-                      ),
-                    ),
-                    AnimatedPositioned(
-                      duration: const Duration(milliseconds: 70),
-                      top: _down ? _depth - 1 : 0,
-                      child: Container(
-                        width: _size,
-                        height: _size,
-                        decoration: BoxDecoration(color: face, shape: BoxShape.circle),
-                        child: Icon(
-                          icon,
-                          size: 30,
-                          color: locked
-                              ? colors.muted
-                              : state == NodeState.due
-                                  ? Colors.white
-                                  : colors.onAccent,
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
                 const SizedBox(height: 7),
                 Text(
@@ -355,17 +247,13 @@ class _CoinState extends State<_Coin> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: open ? FontWeight.w700 : FontWeight.w600,
-                    color: open
-                        ? colors.accent
-                        : locked
-                            ? colors.muted
-                            : colors.foreground,
+                    color: locked ? colors.muted : colors.foreground,
                   ),
                 ),
                 if ((widget.mastery?.level ?? 0) > 0)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: _Levels(colors: colors, level: widget.mastery!.level),
+                    child: _Levels(colors: colors, tint: aura.mid, level: widget.mastery!.level),
                   ),
               ],
             ),
@@ -374,6 +262,9 @@ class _CoinState extends State<_Coin> {
       ),
     );
   }
+
+  /// The next lesson calls for attention.
+  static Widget _rippled(bool open, Aura aura, Widget orb) => open ? Ripples(color: aura.mid, child: orb) : orb;
 
   static String _stateWord(NodeState state) => switch (state) {
         NodeState.locked => 'locked',
@@ -386,9 +277,10 @@ class _CoinState extends State<_Coin> {
 
 class _Levels extends StatelessWidget {
   final AppColors colors;
+  final Color tint;
   final int level;
 
-  const _Levels({required this.colors, required this.level});
+  const _Levels({required this.colors, required this.tint, required this.level});
 
   @override
   Widget build(BuildContext context) {
@@ -402,7 +294,7 @@ class _Levels extends StatelessWidget {
             margin: const EdgeInsets.symmetric(horizontal: 1),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(2),
-              color: i < level ? colors.accent : colors.border,
+              color: i < level ? tint : colors.foreground.withValues(alpha: 0.13),
             ),
           ),
       ],

@@ -7,6 +7,10 @@ import '../../core/theme/app_theme.dart';
 import '../../providers/audio_player_provider.dart';
 import '../../providers/quran_page_provider.dart';
 import '../../providers/settings_provider.dart';
+import '../common/app_ui.dart';
+import '../common/aura.dart';
+import '../common/qalam.dart';
+import '../explore/ayah_card.dart';
 
 class WordGroup {
   final List<String> arabicWords;
@@ -208,92 +212,28 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
       children: [
         Column(
           children: [
-            // 1. Ayah Navigation & Header
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: colors.surface,
-                border: Border(bottom: BorderSide(color: colors.border)),
-              ),
+            // 1. The ayah, and the ones beside it
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 2),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Previous Ayah button
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_rounded, size: 18),
-                    color: _currentAyahIndex > 0 ? colors.foreground : colors.muted.withValues(alpha: 0.3),
-                    onPressed: _currentAyahIndex > 0
-                        ? () {
-                            _pageController.previousPage(
-                              duration: const Duration(milliseconds: 250),
-                              curve: Curves.easeInOut,
-                            );
-                            _showMinimapTemporarily();
-                          }
-                        : null,
-                  ),
-
-                  // Surah Name & Ayah Number
-                  Column(
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            currentAyah.surah.name,
-                            style: TextStyle(
-                              fontFamily: 'Amiri',
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: colors.foreground,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            '•  ${currentAyah.surah.englishName}',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: colors.muted,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: colors.accent.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        child: Text(
+                  _round(colors, Qalam.chevronLeft, 'Previous ayah', _currentAyahIndex > 0 ? () => _turn(-1) : null),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Text(
                           'Ayah ${currentAyah.numberInSurah}',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: colors.accent,
-                          ),
+                          style: AppText.title(colors.foreground, size: 19),
                         ),
-                      ),
-                    ],
+                        Text(
+                          '${_currentAyahIndex + 1} of ${ayahs.length} on this page',
+                          style: TextStyle(fontSize: 13, color: colors.foreground.withValues(alpha: 0.75)),
+                        ),
+                      ],
+                    ),
                   ),
-
-                  // Next Ayah button
-                  IconButton(
-                    icon: const Icon(Icons.arrow_forward_ios_rounded, size: 18),
-                    color: _currentAyahIndex < ayahs.length - 1
-                        ? colors.foreground
-                        : colors.muted.withValues(alpha: 0.3),
-                    onPressed: _currentAyahIndex < ayahs.length - 1
-                        ? () {
-                            _pageController.nextPage(
-                              duration: const Duration(milliseconds: 250),
-                              curve: Curves.easeInOut,
-                            );
-                            _showMinimapTemporarily();
-                          }
-                        : null,
-                  ),
+                  _round(colors, Qalam.chevronRight, 'Next ayah',
+                      _currentAyahIndex < ayahs.length - 1 ? () => _turn(1) : null),
                 ],
               ),
             ),
@@ -329,56 +269,39 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
               ),
             ),
 
-            // 3. Bottom Ayah Indicator Dots & Page info
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              decoration: BoxDecoration(
-                color: colors.surface,
-                border: Border(top: BorderSide(color: colors.border)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Dot indicators
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(ayahs.length, (i) {
-                        final isSel = i == _currentAyahIndex;
-                        return GestureDetector(
-                          onTap: () {
-                            _pageController.animateToPage(
-                              i,
-                              duration: const Duration(milliseconds: 250),
-                              curve: Curves.easeInOut,
-                            );
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
-                            width: isSel ? 16 : 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: isSel ? colors.accent : colors.muted.withValues(alpha: 0.35),
-                              borderRadius: BorderRadius.circular(3),
+            // 3. Where this ayah is on the page
+            Padding(
+              padding: const EdgeInsets.fromLTRB(58, 7, 58, 7),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (var i = 0; i < ayahs.length; i++)
+                      Semantics(
+                        button: true,
+                        label: 'Ayah ${ayahs[i].numberInSurah}',
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => _turn(i - _currentAyahIndex),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 260),
+                              curve: Curves.easeOutBack,
+                              width: i == _currentAyahIndex ? 22 : 7,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                color: i == _currentAyahIndex
+                                    ? auraOfSurah(currentAyah.surah.number).mid
+                                    : colors.foreground.withValues(alpha: 0.28),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
                             ),
                           ),
-                        );
-                      }),
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Page ${widget.currentPage}  •  ${ayahs.length} ayahs',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: colors.muted,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -389,55 +312,37 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
           Positioned(
             right: 14,
             bottom: 74,
-            child: Material(
-              color: Colors.transparent,
-              elevation: 4,
-              borderRadius: BorderRadius.circular(14),
-              child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: (settings.theme == AppThemeMode.dark
-                          ? const Color(0xFF18181B)
-                          : const Color(0xFFFFFFFF))
-                      .withValues(alpha: 0.95),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: colors.border),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.15),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
+            child: GlassPanel(
+              colors: colors,
+              radius: 16,
+              padding: const EdgeInsets.all(9),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'P${widget.currentPage}',
+                    style: TextStyle(
+                      fontSize: 9,
+                      fontWeight: FontWeight.bold,
+                      color: colors.muted,
                     ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'P${widget.currentPage}',
-                      style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.bold,
-                        color: colors.muted,
+                  ),
+                  const SizedBox(height: 6),
+                  ...List.generate(15, (lineIdx) {
+                    final isActive = activeLines.contains(lineIdx);
+                    return Container(
+                      margin: const EdgeInsets.symmetric(vertical: 1.5),
+                      width: 32,
+                      height: 3,
+                      decoration: BoxDecoration(
+                        color: isActive
+                            ? auraOfSurah(currentAyah.surah.number).mid
+                            : colors.foreground.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(1.5),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    ...List.generate(15, (lineIdx) {
-                      final isActive = activeLines.contains(lineIdx);
-                      return Container(
-                        margin: const EdgeInsets.symmetric(vertical: 1.5),
-                        width: 32,
-                        height: 3,
-                        decoration: BoxDecoration(
-                          color: isActive
-                              ? colors.accent
-                              : colors.muted.withValues(alpha: 0.25),
-                          borderRadius: BorderRadius.circular(1.5),
-                        ),
-                      );
-                    }),
-                  ],
-                ),
+                    );
+                  }),
+                ],
               ),
             ),
           ),
@@ -445,39 +350,42 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
         // Minimap Pin Button
         Positioned(
           right: 14,
-          bottom: 40,
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
-                setState(() => _minimapPinned = !_minimapPinned);
-              },
-              borderRadius: BorderRadius.circular(20),
-              child: Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: colors.border),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 4,
-                    ),
-                  ],
-                ),
-                child: Icon(
-                  _minimapPinned ? Icons.push_pin : Icons.push_pin_outlined,
-                  size: 14,
-                  color: _minimapPinned ? colors.accent : colors.muted,
-                ),
-              ),
-            ),
-          ),
+          bottom: 0,
+          child: _round(
+              colors,
+              _minimapPinned ? Qalam.pinned : Qalam.pin,
+              _minimapPinned ? 'Put the small page away' : 'Keep the small page in sight',
+              () => setState(() => _minimapPinned = !_minimapPinned),
+              size: 38),
         ),
       ],
     );
   }
+
+  void _turn(int by) {
+    _pageController.animateToPage(
+      _currentAyahIndex + by,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeInOutCubic,
+    );
+    _showMinimapTemporarily();
+  }
+
+  Widget _round(AppColors colors, IconData icon, String tooltip, VoidCallback? onPressed, {double size = 44}) =>
+      SizedBox.square(
+        dimension: size,
+        child: GlassPanel(
+          colors: colors,
+          padding: EdgeInsets.zero,
+          child: IconButton(
+            padding: EdgeInsets.zero,
+            tooltip: tooltip,
+            onPressed: onPressed,
+            icon:
+                Icon(icon, size: size * 0.44, color: colors.foreground.withValues(alpha: onPressed == null ? 0.3 : 1)),
+          ),
+        ),
+      );
 
   Widget _buildAyahCard(
     BuildContext context, {
@@ -491,85 +399,54 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
     final vk = ayah.verseKey;
     final hlVerse = quranState.highlightVerseKey;
     final hlWord = quranState.highlightWord;
-    final isDark = settings.theme == AppThemeMode.dark;
+    final aura = auraOfSurah(ayah.surah.number);
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         // Full Ayah Translation Card at top
         if (fullTranslation.isNotEmpty)
-          Container(
-            margin: const EdgeInsets.only(bottom: 16),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                color: hlVerse == vk ? colors.accent.withValues(alpha: 0.5) : colors.border,
-                width: hlVerse == vk ? 1.5 : 1.0,
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: AppCard(
+              colors: colors,
+              padding: const EdgeInsets.fromLTRB(18, 8, 10, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Meaning', style: AppText.eyebrow(colors.foreground.withValues(alpha: 0.75))),
+                      IconButton(
+                        icon: const Icon(Qalam.sound, size: 18),
+                        tooltip: 'Listen to translation',
+                        color: colors.foreground,
+                        onPressed: () => _speakMeaning(fullTranslation, settings.language),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    fullTranslation,
+                    textDirection: settings.language.rightToLeft ? TextDirection.rtl : TextDirection.ltr,
+                    style: TextStyle(
+                      fontSize: 16 * (settings.mlFontSize / 100.0),
+                      height: 1.5,
+                      fontWeight: FontWeight.w500,
+                      color: colors.foreground,
+                    ),
+                  ),
+                ],
               ),
-              boxShadow: [
-                if (hlVerse == vk)
-                  BoxShadow(
-                    color: colors.accent.withValues(alpha: 0.1),
-                    blurRadius: 10,
-                  ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: colors.muted.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        vk,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: colors.foreground,
-                          fontFamily: 'Courier',
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.volume_up_rounded, size: 18),
-                      tooltip: 'Listen to translation',
-                      color: colors.accent,
-                      onPressed: () => _speakMeaning(fullTranslation, settings.language),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  fullTranslation,
-                  textDirection: settings.language.rightToLeft ? TextDirection.rtl : TextDirection.ltr,
-                  style: TextStyle(
-                    fontSize: 13.5 * (settings.mlFontSize / 100.0),
-                    height: 1.5,
-                    fontWeight: FontWeight.w500,
-                    color: colors.foreground,
-                  ),
-                ),
-              ],
             ),
           ),
 
         // Word-by-Word Breakdown Rows
-        Text(
-          'Word by word',
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.0,
-            color: colors.muted,
-          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(6, 10, 6, 0),
+          child: Text('Word by word',
+              style: AppText.eyebrow(colors.foreground.withValues(alpha: 0.75)).copyWith(fontSize: 13)),
         ),
         const SizedBox(height: 8),
 
@@ -577,32 +454,29 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
           final isGrpActive = hlVerse == vk &&
               hlWord != null &&
               hlWord.verseKey == vk &&
-              ((hlWord.wordIndices != null &&
-                      hlWord.wordIndices!.any((idx) => grp.wordIndices.contains(idx))) ||
+              ((hlWord.wordIndices != null && hlWord.wordIndices!.any((idx) => grp.wordIndices.contains(idx))) ||
                   grp.wordIndices.contains(hlWord.wordIndex));
+          final ink = isGrpActive ? Aura.ink : colors.foreground;
 
           return GestureDetector(
             onDoubleTap: () {
               final firstIdx = grp.wordIndices.isNotEmpty ? grp.wordIndices.first : 0;
               ref.read(audioPlayerProvider.notifier).seekToWord(vk, firstIdx);
             },
-            child: Container(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 240),
               margin: const EdgeInsets.symmetric(vertical: 4),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              foregroundDecoration: isGrpActive
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: aura.mid.withValues(alpha: 0.6), width: 1.2),
+                    )
+                  : null,
               decoration: BoxDecoration(
-                color: isGrpActive
-                    ? (hlWord.bundle
-                        ? (isDark ? const Color(0xFF1E3A8A).withValues(alpha: 0.45) : const Color(0xFFDBEAFE))
-                        : (isDark ? const Color(0xFF78350F).withValues(alpha: 0.45) : const Color(0xFFFEF3C7)))
-                    : colors.surface,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: isGrpActive
-                      ? (hlWord.bundle
-                          ? const Color(0xFF3B82F6)
-                          : const Color(0xFFF59E0B))
-                      : colors.border,
-                  width: isGrpActive ? 1.5 : 1.0,
+                borderRadius: BorderRadius.circular(22),
+                gradient: LinearGradient(
+                  colors: isGrpActive ? [aura.shift, aura.edge] : [colors.glass, colors.glass],
                 ),
               ),
               child: Row(
@@ -617,10 +491,11 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                             icon: Icon(
-                              Icons.volume_up_rounded,
+                              Qalam.sound,
                               size: 16,
-                              color: isGrpActive ? colors.accent : colors.muted,
+                              color: ink,
                             ),
+                            tooltip: 'Hear the meaning',
                             onPressed: () => _speakMeaning(grp.meaning!, settings.language.wordLanguage),
                           ),
                         const SizedBox(width: 4),
@@ -628,11 +503,9 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
                           child: Text(
                             grp.meaning ?? '',
                             style: TextStyle(
-                              fontSize: 13.0 * (settings.mlFontSize / 100.0),
-                              fontWeight: isGrpActive ? FontWeight.bold : FontWeight.w500,
-                              color: isGrpActive
-                                  ? (isDark ? Colors.white : Colors.black87)
-                                  : colors.foreground,
+                              fontSize: 15 * (settings.mlFontSize / 100.0),
+                              fontWeight: FontWeight.w500,
+                              color: ink,
                             ),
                           ),
                         ),
@@ -645,7 +518,7 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
                     width: 1,
                     height: 24,
                     margin: const EdgeInsets.symmetric(horizontal: 10),
-                    color: colors.border,
+                    color: ink.withValues(alpha: 0.16),
                   ),
 
                   // Arabic Word(s) in RTL
@@ -657,11 +530,9 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
                       textDirection: TextDirection.rtl,
                       style: TextStyle(
                         fontFamily: 'Amiri',
-                        fontSize: 20 * (settings.arFontSize / 100.0),
-                        fontWeight: isGrpActive ? FontWeight.bold : FontWeight.w600,
-                        color: isGrpActive
-                            ? (isDark ? const Color(0xFFFDE68A) : const Color(0xFFB45309))
-                            : colors.foreground,
+                        fontSize: 24 * (settings.arFontSize / 100.0),
+                        height: 1.7,
+                        color: ink,
                       ),
                     ),
                   ),
