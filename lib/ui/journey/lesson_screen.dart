@@ -14,6 +14,7 @@ import '../../providers/tajweed_provider.dart';
 import '../tajweed/tajweed_hints_view.dart';
 import '../../providers/settings_provider.dart';
 import '../common/app_ui.dart';
+import 'listen_view.dart';
 
 const _arabicStyle = TextStyle(fontFamily: 'Amiri', fontSize: 26, height: 1.9);
 
@@ -39,6 +40,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
   bool _checked = false;
   bool _wasRight = false;
   bool _finished = false;
+  JourneyNode? _upNext;
 
   // Answer being built for the current exercise.
   int? _picked;
@@ -130,6 +132,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
             pool: data.pool,
             level: _level,
             recitation: canRecite.valueOrNull ?? false,
+            listen: true,
             // Seeded by node and day, so going back to a lesson is not a
             // memory test of the previous shuffle.
             random: Random(widget.node.id.hashCode ^ DateTime.now().day),
@@ -152,6 +155,10 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
               wordsClean: _wordsClean,
               wordsRecited: _wordsRecited,
               recitesSkipped: _recitesSkipped,
+              next: _upNext,
+              onNext: () => Navigator.of(context).pushReplacement(
+                MaterialPageRoute<void>(builder: (_) => LessonScreen(node: _upNext!)),
+              ),
               onDone: () => Navigator.of(context).pop(),
             );
           }
@@ -170,7 +177,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
         _Progress(colors: colors, value: (_index + (_checked ? 1 : 0)) / exercises.length),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+            padding: const EdgeInsets.fromLTRB(AppSpace.gutter, 16, AppSpace.gutter, 16),
             children: [
               Text(exercise.instruction, style: AppText.display(colors.foreground, size: 24)),
               const SizedBox(height: 20),
@@ -179,11 +186,20 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
                 MatchMeaningExercise e => _matchMeaning(colors, e),
                 OrderWordsExercise e => _orderWords(colors, e),
                 ReciteExercise e => _reciteBody(colors, e),
+                ListenExercise e => ListenView(colors: colors, ayahs: e.ayahs),
               },
             ],
           ),
         ),
-        if (reciting && !_checked)
+        if (exercise is ListenExercise)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpace.gutter, 10, AppSpace.gutter, 10),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton(onPressed: () => _next(exercises.length), child: const Text("I'm ready")),
+            ),
+          )
+        else if (reciting && !_checked)
           _SkipFooter(colors: colors, onSkip: () => _skipRecitation(exercises.length))
         else
           _Footer(
@@ -350,7 +366,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (e.cue != null) ...[
-          Text('AFTER THIS AYAH', style: AppText.eyebrow(colors.muted)),
+          Text('After this ayah', style: AppText.eyebrow(colors.muted)),
           const SizedBox(height: 8),
           AppCard(
             colors: colors,
@@ -370,10 +386,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
             colors: colors,
             ayahs: e.ayahs,
             show: (word) =>
-                e.mode == ReciteMode.readAlong ||
-                _recited != null ||
-                live.recited(word) ||
-                _mistaken(live, word),
+                e.mode == ReciteMode.readAlong || _recited != null || live.recited(word) || _mistaken(live, word),
             tint: (word) {
               if (_recited != null) {
                 return _recited!.marked.contains(word) ? Colors.redAccent : colors.accent;
@@ -419,7 +432,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
         ChooseWordExercise() || MatchMeaningExercise() => _picked != null,
         OrderWordsExercise e => _ordered.length == e.correct.length,
         // Reciting is checked by the checker, not by a button.
-        ReciteExercise() => false,
+        ReciteExercise() || ListenExercise() => false,
       };
 
   void _check(Exercise exercise) {
@@ -427,7 +440,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
       ChooseWordExercise e => _picked == e.answerIndex,
       MatchMeaningExercise e => _picked == e.answerIndex,
       OrderWordsExercise e => _ordered.join(' ') == e.correct.join(' '),
-      ReciteExercise() => false,
+      ReciteExercise() || ListenExercise() => false,
     };
     setState(() {
       _checked = true;
@@ -486,7 +499,12 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with WidgetsBinding
       if (_results.isNotEmpty) {
         ref.read(journeyProvider.notifier).recordLesson(widget.node.id, _lessonScore);
       }
-      setState(() => _finished = true);
+      final next = ref.read(journeyProvider).today(DateTime.now()).next;
+      setState(() {
+        _finished = true;
+        // A lesson that went badly is due again at once; let it rest first.
+        _upNext = next?.id == widget.node.id ? null : next;
+      });
       return;
     }
     setState(() {
@@ -530,8 +548,7 @@ class _AyahText extends StatelessWidget {
         runSpacing: 4,
         children: [
           for (final ayah in ayahs) ...[
-            for (var w = 0; w < ayah.arabic.length; w++)
-              _word(ayah.arabic[w], WordRef(ayah.surah, ayah.ayah, w + 1)),
+            for (var w = 0; w < ayah.arabic.length; w++) _word(ayah.arabic[w], WordRef(ayah.surah, ayah.ayah, w + 1)),
             Container(
               width: 30,
               height: 30,
@@ -653,7 +670,7 @@ class _Progress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.pill),
         child: TweenAnimationBuilder<double>(
@@ -671,6 +688,11 @@ class _Progress extends StatelessWidget {
     );
   }
 }
+
+final _rightToLeft = RegExp(r'[\u0590-\u08FF]');
+
+/// Meanings may be in Urdu, Persian or Pashto, as well as the ayah in Arabic.
+TextDirection _directionOf(String text) => _rightToLeft.hasMatch(text) ? TextDirection.rtl : TextDirection.ltr;
 
 class _OptionTile extends StatelessWidget {
   final AppColors colors;
@@ -705,23 +727,26 @@ class _OptionTile extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: selected && correct == null ? colors.accent.withValues(alpha: 0.08) : colors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.tile),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.tile),
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: GestureDetector(
           onTap: onTap,
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.tile),
-              border: Border.all(color: border, width: selected || correct != null ? 2 : 1),
+              color: selected && correct == null
+                  ? Color.alphaBlend(colors.accent.withValues(alpha: 0.1), colors.surface)
+                  : colors.surface,
+              borderRadius: BorderRadius.circular(AppRadius.button),
+              border: Border.all(color: border, width: 1.6),
+              // Raised on its edge, like the buttons.
+              boxShadow: [BoxShadow(color: border, offset: const Offset(0, 3))],
             ),
             child: Text(
               text,
-              textAlign: arabic ? TextAlign.right : TextAlign.left,
-              textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+              textDirection: _directionOf(text),
               style: arabic
                   ? _arabicStyle.copyWith(fontSize: 24, color: colors.foreground)
                   : TextStyle(fontSize: 17, color: colors.foreground),
@@ -820,7 +845,7 @@ class _Footer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+      padding: const EdgeInsets.fromLTRB(AppSpace.gutter, 10, AppSpace.gutter, 10),
       decoration: BoxDecoration(
         color: checked
             ? (wasRight ? colors.accent.withValues(alpha: 0.10) : Colors.redAccent.withValues(alpha: 0.08))
@@ -844,10 +869,8 @@ class _Footer extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(wasRight ? rightText : wrongText,
-                            style: AppText.title(colors.foreground, size: 17)),
-                        if (detail != null)
-                          Text(detail!, style: TextStyle(fontSize: 13, color: colors.muted)),
+                        Text(wasRight ? rightText : wrongText, style: AppText.title(colors.foreground, size: 17)),
+                        if (detail != null) Text(detail!, style: TextStyle(fontSize: 13, color: colors.muted)),
                       ],
                     ),
                   ),
@@ -857,16 +880,10 @@ class _Footer extends StatelessWidget {
           SizedBox(
             height: 52,
             child: FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: colors.pill,
-                foregroundColor: colors.onPill,
-                disabledBackgroundColor: colors.border,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.pill)),
-              ),
               onPressed: checked ? onNext : (canCheck ? onCheck : null),
               child: Text(
                 checked ? (isLast ? 'Finish' : 'Continue') : 'Check',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                style: const TextStyle(fontSize: 16),
               ),
             ),
           ),
@@ -888,16 +905,11 @@ class _SkipFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+      padding: const EdgeInsets.fromLTRB(AppSpace.gutter, 10, AppSpace.gutter, 10),
       decoration: BoxDecoration(border: Border(top: BorderSide(color: colors.border))),
       child: SizedBox(
         height: 52,
         child: OutlinedButton(
-          style: OutlinedButton.styleFrom(
-            foregroundColor: colors.foreground,
-            side: BorderSide(color: colors.border),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.pill)),
-          ),
           onPressed: onSkip,
           child: const Text("Can't recite now", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         ),
@@ -917,6 +929,10 @@ class _Result extends StatelessWidget {
   final bool heldBack;
   final VoidCallback onDone;
 
+  /// The next of today's lessons, if any are left.
+  final JourneyNode? next;
+  final VoidCallback onNext;
+
   const _Result({
     required this.colors,
     required this.score,
@@ -927,6 +943,8 @@ class _Result extends StatelessWidget {
     required this.wordsRecited,
     required this.recitesSkipped,
     required this.onDone,
+    required this.next,
+    required this.onNext,
   });
 
   @override
@@ -943,12 +961,12 @@ class _Result extends StatelessWidget {
       if (recitesSkipped > 0) 'Reciting skipped this time',
     ];
     return Padding(
-      padding: const EdgeInsets.all(28),
+      padding: const EdgeInsets.all(20),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(headline, style: AppText.display(colors.foreground, size: 38)),
+          Text(headline, style: AppText.display(colors.foreground, size: 33)),
           const SizedBox(height: 12),
           for (final line in lines)
             Padding(
@@ -958,18 +976,12 @@ class _Result extends StatelessWidget {
           const SizedBox(height: 8),
           Text(note, style: TextStyle(fontSize: 15, color: colors.muted, height: 1.4)),
           const SizedBox(height: 32),
-          SizedBox(
-            height: 52,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: colors.pill,
-                foregroundColor: colors.onPill,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.pill)),
-              ),
-              onPressed: onDone,
-              child: const Text('Back to the path', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-            ),
-          ),
+          if (next != null) ...[
+            FilledButton(onPressed: onNext, child: Text('Next: ${next!.title}')),
+            const SizedBox(height: AppSpace.gap),
+            OutlinedButton(onPressed: onDone, child: const Text('Stop here')),
+          ] else
+            FilledButton(onPressed: onDone, child: const Text('Finish')),
         ],
       ),
     );
@@ -986,7 +998,7 @@ class _Message extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(28),
+      padding: const EdgeInsets.all(20),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../models/meaning_language.dart';
 import '../models/gemini_toast_event.dart';
 import '../models/quran_types.dart';
 import 'ar_ml_alignments_service.dart';
@@ -66,7 +67,7 @@ class GeminiAlignmentService {
     try {
       final res = await _dio.get(
         'https://api.alquran.cloud/v1/ayah/$vk/ml.karakunnu',
-        options: Options(headers: {"User-Agent": "QuranEasyMalayalam/1.0"}),
+        options: Options(headers: {"User-Agent": "HolyQuranAI/1.0"}),
       );
       if (res.statusCode == 200 && res.data != null) {
         mlText = res.data['data']?['text'] ?? '';
@@ -209,7 +210,7 @@ Rules:
     try {
       final res = await _dio.get(
         'https://api.alquran.cloud/v1/ayah/$vk/ml.karakunnu',
-        options: Options(headers: {"User-Agent": "QuranEasyMalayalam/1.0"}),
+        options: Options(headers: {"User-Agent": "HolyQuranAI/1.0"}),
       );
       if (res.statusCode == 200 && res.data != null) {
         mlText = res.data['data']?['text'] ?? '';
@@ -228,12 +229,12 @@ Rules:
 
     if (audioBytes == null || audioBytes.isEmpty) {
       try {
-        final url = getRemoteMalayalamAudioUrl(surahNumber, ayahNumber);
+        final url = translationAudioUrl(const TranslationAudio.lalithasaram(), surahNumber, ayahNumber);
         final res = await _dio.get<List<int>>(
           url,
           options: Options(
             responseType: ResponseType.bytes,
-            headers: {"User-Agent": "QuranEasyMalayalam/1.0"},
+            headers: {"User-Agent": "HolyQuranAI/1.0"},
           ),
         );
         if (res.statusCode == 200 && res.data != null) {

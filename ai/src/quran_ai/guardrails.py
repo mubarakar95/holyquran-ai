@@ -32,6 +32,22 @@ MESSAGES = {
 }
 
 
+# Languages a summary can be written in. Urdu, Persian and Pashto are left out:
+# they use Arabic letters, which `verify` rejects so that scripture is never
+# misquoted. Their readers get English, with the ayahs in their own language.
+ANSWER_LANGUAGES = {
+    "en": "English", "ml": "Malayalam", "sq": "Albanian", "bn": "Bengali", "bs": "Bosnian", "zh": "Chinese",
+    "nl": "Dutch", "fr": "French", "de": "German", "ha": "Hausa in Latin script", "hi": "Hindi",
+    "id": "Indonesian", "it": "Italian", "ms": "Malay in Latin script", "pt": "Portuguese", "ru": "Russian",
+    "so": "Somali", "es": "Spanish", "sw": "Swahili", "ta": "Tamil", "tr": "Turkish", "uz": "Uzbek in Latin script",
+}
+
+
+def messages(language: str) -> dict[str, str]:
+    """The fixed texts, in English where they have not been translated."""
+    return MESSAGES.get(language, MESSAGES["en"])
+
+
 def is_ruling_request(question: str) -> bool:
     return bool(RULING.search(question))
 

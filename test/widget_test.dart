@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:quran_easy_native/core/models/meaning_language.dart';
 import 'package:quran_easy_native/core/models/quran_types.dart';
 import 'package:quran_easy_native/core/models/qcf4_models.dart';
 import 'package:quran_easy_native/core/models/qvp_models.dart';
@@ -17,6 +18,8 @@ import 'package:quran_easy_native/ui/mushaf/page_flip_book_widget.dart';
 import 'package:quran_easy_native/ui/settings/quran_dressing_screen.dart';
 
 class FakeLocalStorage extends Fake implements LocalStorageService {
+  @override
+  String? get language => 'ml';
   @override
   double get arabicPlaybackRate => 1.0;
   @override
@@ -89,6 +92,8 @@ class FakeLocalStorage extends Fake implements LocalStorageService {
 
 class FakeLocalStorageWBW extends Fake implements LocalStorageService {
   @override
+  String? get language => 'ml';
+  @override
   double get arabicPlaybackRate => 1.0;
   @override
   set arabicPlaybackRate(double value) {}
@@ -159,6 +164,8 @@ class FakeLocalStorageWBW extends Fake implements LocalStorageService {
 }
 
 class FakeLocalStorageTwoPage extends Fake implements LocalStorageService {
+  @override
+  String? get language => 'ml';
   @override
   String get reciterId => 'ar.alafasy';
   @override
@@ -294,7 +301,7 @@ void main() {
   });
 
   test('Malayalam Lalithasaram audio URL is generated correctly', () {
-    final url = getRemoteMalayalamAudioUrl(1, 1);
+    final url = translationAudioUrl(MeaningLanguage.byCode('ml').audio!, 1, 1);
     expect(url, 'https://lalithasaram.net/audio/qtaud/transl/001_001.mp3');
   });
 
@@ -469,7 +476,7 @@ void main() {
       qvpPageProvider(3).overrideWith((ref) => Future.value(createMockQvpPage(3))),
       qcf4PageProvider(1).overrideWith((ref) => Future.value(page1Mock)),
       qcf4PageProvider(3).overrideWith((ref) => Future.value(page3Mock)),
-      wbwDataProvider.overrideWith((ref) => Future.value(<String, List<String>>{})),
+      wbwDataProvider.overrideWith((ref, page) => Future.value(<String, List<String>>{})),
       translationPageProvider(1).overrideWith((ref) => Future.value(<String, String>{})),
       translationPageProvider(3).overrideWith((ref) => Future.value(<String, String>{})),
       uthmaniPageProvider(1).overrideWith((ref) => Future.value(const PageData(number: 1, ayahs: []))),
@@ -639,7 +646,7 @@ void main() {
       localStorageServiceProvider.overrideWithValue(FakeLocalStorageWBW()),
       qvpPageProvider(3).overrideWith((ref) => Future.value(createMockQvpPage(3))),
       qcf4PageProvider(3).overrideWith((ref) => Future.value(page3Mock)),
-      wbwDataProvider.overrideWith((ref) => Future.value(mockWbw)),
+      wbwDataProvider.overrideWith((ref, page) => Future.value(mockWbw)),
       translationPageProvider(3).overrideWith((ref) => Future.value(<String, String>{})),
       uthmaniPageProvider(3).overrideWith((ref) => Future.value(const PageData(number: 3, ayahs: []))),
     ];
@@ -722,7 +729,7 @@ void main() {
       qvpPageProvider(4).overrideWith((ref) => Future.value(createMockQvpPage(4))),
       qcf4PageProvider(3).overrideWith((ref) => Future.value(page3Mock)),
       qcf4PageProvider(4).overrideWith((ref) => Future.value(page4Mock)),
-      wbwDataProvider.overrideWith((ref) => Future.value(<String, List<String>>{})),
+      wbwDataProvider.overrideWith((ref, page) => Future.value(<String, List<String>>{})),
       translationPageProvider(3).overrideWith((ref) => Future.value(<String, String>{})),
       translationPageProvider(4).overrideWith((ref) => Future.value(<String, String>{})),
       uthmaniPageProvider(3).overrideWith((ref) => Future.value(const PageData(number: 3, ayahs: []))),

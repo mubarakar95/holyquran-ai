@@ -7,6 +7,8 @@ import 'core/services/supabase_service.dart';
 import 'core/theme/app_theme.dart';
 import 'providers/service_providers.dart';
 import 'providers/settings_provider.dart';
+import 'providers/welcome_provider.dart';
+import 'ui/onboarding/welcome_screen.dart';
 import 'ui/recite/recite_host.dart';
 import 'ui/shell/app_shell.dart';
 
@@ -55,7 +57,7 @@ class QuranEasyApp extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
 
     return MaterialApp(
-      title: 'Quran Easy Malayalam',
+      title: 'HolyQuran AI',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.getTheme(settings.theme),
       // The recitation checker's page sits out of sight above the navigator,
@@ -67,7 +69,7 @@ class QuranEasyApp extends ConsumerWidget {
           if (child != null) Positioned.fill(child: child),
         ],
       ),
-      home: const AppShell(),
+      home: ref.watch(welcomedProvider) ? const AppShell() : const WelcomeScreen(),
     );
   }
 }

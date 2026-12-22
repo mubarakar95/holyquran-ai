@@ -41,7 +41,7 @@ class FakeAsk extends AskService {
   String? usedKey;
 
   @override
-  Stream<AskEvent> ask(String question, String apiKey) {
+  Stream<AskEvent> ask(String question, String apiKey, {String language = 'auto'}) {
     usedKey = apiKey;
     return Stream.value(AskAnswer.fromJson(answer));
   }

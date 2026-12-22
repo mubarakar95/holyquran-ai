@@ -5,7 +5,6 @@ import logging
 import time
 from collections import defaultdict, deque
 from collections.abc import AsyncIterator, Callable
-from typing import Literal
 
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import StreamingResponse
@@ -22,7 +21,8 @@ log = logging.getLogger("quran_ai")
 
 class Ask(BaseModel):
     question: str = Field(min_length=3, max_length=500)
-    language: Literal["auto", "en", "ml"] = "auto"
+    # A language code; answers fall back to English where it is not supported.
+    language: str = Field(default="auto", max_length=8, pattern="^[a-z]+$")
 
 
 def failure(error: Exception) -> tuple[int, str]:
@@ -61,8 +61,10 @@ def create_app(
         if not key:
             raise HTTPException(401, "Add your Gemini API key.")
         language = body.language
-        if language == "auto":
-            language = "ml" if MALAYALAM.search(body.question) else "en"
+        if MALAYALAM.search(body.question):
+            language = "ml"
+        elif language == "auto":
+            language = "en"
         return key, language
 
     def events(body: Ask, key: str, language: str) -> AsyncIterator[tuple[str, dict]]:

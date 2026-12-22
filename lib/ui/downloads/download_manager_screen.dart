@@ -38,6 +38,7 @@ class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
     final downloadState = ref.watch(downloadProvider);
     final settings = ref.watch(settingsProvider);
     final colors = AppColors.fromMode(settings.theme);
+    final language = settings.language;
     final downloadNotifier = ref.read(downloadProvider.notifier);
 
     // Filter surahs by search and status
@@ -99,7 +100,7 @@ class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'TOTAL AUDIO STORAGE',
+                        'Total audio storage',
                         style: TextStyle(
                           fontSize: 10,
                           letterSpacing: 0.8,
@@ -140,8 +141,8 @@ class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        downloadState.isMalayalam
-                            ? 'Malayalam: ${_formatBytes(downloadState.reciterStorageBytes)}'
+                        downloadState.translated
+                            ? '${language.englishName}: ${_formatBytes(downloadState.reciterStorageBytes)}'
                             : '${downloadState.selectedReciter.name}: ${_formatBytes(downloadState.reciterStorageBytes)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -161,8 +162,8 @@ class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
                           backgroundColor: colors.surface,
                           title: const Text('Delete This Audio?'),
                           content: Text(
-                            downloadState.isMalayalam
-                                ? 'Delete all downloaded Malayalam audio files?'
+                            downloadState.translated
+                                ? 'Delete all downloaded ${language.englishName} audio files?'
                                 : 'Delete all audio for ${downloadState.selectedReciter.name}?',
                           ),
                           actions: [
@@ -188,7 +189,7 @@ class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
                           backgroundColor: colors.surface,
                           title: const Text('Clear All Offline Audio?'),
                           content: const Text(
-                            'This will delete all downloaded audio files across all reciters and Malayalam. You will need network connectivity to listen again.',
+                            'This deletes every downloaded recitation and translation. You will need a connection to listen again.',
                           ),
                           actions: [
                             TextButton(
@@ -212,8 +213,8 @@ class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
                     PopupMenuItem(
                       value: 'clear_current',
                       child: Text(
-                        downloadState.isMalayalam
-                            ? 'Clear Malayalam Audio'
+                        downloadState.translated
+                            ? 'Clear ${language.englishName} Audio'
                             : 'Clear ${downloadState.selectedReciter.name} Audio',
                         style: const TextStyle(fontSize: 13),
                       ),
@@ -231,29 +232,29 @@ class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
             ),
           ),
 
-          // ── Language Selector (Arabic Reciter vs Malayalam) ──
-          Padding(
+          // ── Language Selector (Arabic reciter or translation) ──
+          if (language.audio != null) Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: Row(
               children: [
                 Expanded(
                   child: SegmentedButton<bool>(
                     showSelectedIcon: false,
-                    segments: const [
-                      ButtonSegment(
+                    segments: [
+                      const ButtonSegment(
                         value: false,
                         label: Text('Arabic Recitation', style: TextStyle(fontSize: 12)),
                         icon: Icon(Icons.record_voice_over_rounded, size: 15),
                       ),
                       ButtonSegment(
                         value: true,
-                        label: Text('Malayalam Audio', style: TextStyle(fontSize: 12)),
-                        icon: Icon(Icons.translate_rounded, size: 15),
+                        label: Text('${language.englishName} Audio', style: const TextStyle(fontSize: 12)),
+                        icon: const Icon(Icons.translate_rounded, size: 15),
                       ),
                     ],
-                    selected: {downloadState.isMalayalam},
+                    selected: {downloadState.translated},
                     onSelectionChanged: (set) {
-                      downloadNotifier.toggleMalayalam(set.first);
+                      downloadNotifier.showTranslation(set.first);
                     },
                     style: SegmentedButton.styleFrom(
                       selectedBackgroundColor: colors.accent,
@@ -269,7 +270,7 @@ class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
           ),
 
           // ── Reciter Dropdown (when Arabic selected - Overflow Protected) ──
-          if (!downloadState.isMalayalam) ...[
+          if (!downloadState.translated) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
               child: Container(

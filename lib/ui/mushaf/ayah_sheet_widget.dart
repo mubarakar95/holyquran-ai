@@ -33,7 +33,7 @@ class _AyahSheetWidgetState extends ConsumerState<AyahSheetWidget> {
     final isReported = ref.watch(timingReportProvider).isAyahReported(widget.verseKey);
 
     final quranState = ref.watch(quranPageProvider);
-    final wbwAsync = ref.watch(wbwDataProvider);
+    final wbwAsync = ref.watch(wbwDataProvider(quranState.currentPage));
     final translationAsync = ref.watch(translationPageProvider(quranState.currentPage));
     final alignmentsAsync = ref.watch(pageAlignmentsProvider(quranState.currentPage));
 
@@ -126,15 +126,15 @@ class _AyahSheetWidgetState extends ConsumerState<AyahSheetWidget> {
                                   padding: const EdgeInsets.symmetric(horizontal: 10),
                                 ),
                               ),
-                              OutlinedButton.icon(
+                              if (settings.language.audio != null) OutlinedButton.icon(
                                 onPressed: () {
                                   ref.read(audioPlayerProvider.notifier).playAyah(
                                     widget.verseKey,
-                                    modeOverride: AudioMode.malayalam,
+                                    modeOverride: AudioMode.translation,
                                   );
                                 },
                                 icon: Icon(Icons.play_arrow_rounded, size: 16, color: colors.accent),
-                                label: const Text('മലയാളം', style: TextStyle(fontSize: 11)),
+                                label: Text(settings.language.name, style: const TextStyle(fontSize: 11)),
                                 style: OutlinedButton.styleFrom(
                                   visualDensity: VisualDensity.compact,
                                   padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -176,10 +176,10 @@ class _AyahSheetWidgetState extends ConsumerState<AyahSheetWidget> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                // Full Malayalam translation with phrase highlights
+                // Full translation with phrase highlights
                 if (translation.isNotEmpty) ...[
                   Text(
-                    'വിവർത്തനം',
+                    'Translation · ${settings.language.translator}',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -238,6 +238,7 @@ class _AyahSheetWidgetState extends ConsumerState<AyahSheetWidget> {
                   else
                     Text(
                       translation,
+                      textDirection: settings.language.rightToLeft ? TextDirection.rtl : TextDirection.ltr,
                       style: TextStyle(
                         fontSize: 13,
                         color: colors.foreground,
@@ -252,7 +253,7 @@ class _AyahSheetWidgetState extends ConsumerState<AyahSheetWidget> {
 
                 // Word by word table
                 Text(
-                  'പദാനുപദ അർത്ഥം',
+                  'Word by word',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -299,6 +300,8 @@ class _AyahSheetWidgetState extends ConsumerState<AyahSheetWidget> {
                           Expanded(
                             child: Text(
                               meaning,
+                              textDirection:
+                                  settings.language.wordLanguage.rightToLeft ? TextDirection.rtl : TextDirection.ltr,
                               style: TextStyle(
                                 fontSize: 13,
                                 color: colors.foreground,
@@ -313,7 +316,7 @@ class _AyahSheetWidgetState extends ConsumerState<AyahSheetWidget> {
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
-                              'പദം $position',
+                              'Word $position',
                               style: TextStyle(
                                 fontSize: 10,
                                 color: colors.muted,

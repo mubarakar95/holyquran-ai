@@ -12,7 +12,7 @@ import '../common/app_ui.dart';
 String _megabytes(num bytes) => '${(bytes / 1000000).round()} MB';
 
 /// The AI advisory notice, as the model's licence requires it: the phone's
-/// language, English, Malayalam and Arabic first, every other language below.
+/// language, the chosen language, English and Arabic first, every other language below.
 class AiNoticeView extends ConsumerWidget {
   final AppColors colors;
   final bool showAll;
@@ -22,7 +22,7 @@ class AiNoticeView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final all = ref.watch(aiNoticeProvider).valueOrNull;
     if (all == null) return const SizedBox(height: 80);
-    final first = noticesFor(all, deviceLanguage);
+    final first = noticesFor(all, [ref.watch(settingsProvider.select((s) => s.language.code)), deviceLanguage]);
     final rest = [for (final n in all) if (!first.contains(n)) n];
 
     Widget block(NoticeText n) => Padding(
@@ -192,7 +192,7 @@ class TajweedScreen extends ConsumerWidget {
           const SizedBox(height: 18),
           action,
           const SizedBox(height: 24),
-          Text('ABOUT THE MODEL', style: AppText.eyebrow(colors.muted)),
+          Text('About the model', style: AppText.eyebrow(colors.muted)),
           const SizedBox(height: 8),
           Text(
             'Quran Muaalem by obadx (${TajweedModel.repository}), run on this phone. Audio never leaves it. '

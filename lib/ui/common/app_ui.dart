@@ -117,13 +117,17 @@ class AppCard extends StatelessWidget {
   final AppColors colors;
   final Widget child;
   final EdgeInsetsGeometry padding;
+
+  /// Fill, when it is not the plain card colour.
+  final Color? color;
   final VoidCallback? onTap;
 
   const AppCard({
     super.key,
     required this.colors,
     required this.child,
-    this.padding = const EdgeInsets.all(20),
+    this.padding = const EdgeInsets.all(AppSpace.pad),
+    this.color,
     this.onTap,
   });
 
@@ -138,17 +142,17 @@ class AppCard extends StatelessWidget {
             : [
                 BoxShadow(
                   color: colors.foreground.withValues(alpha: 0.06),
-                  blurRadius: 22,
-                  offset: const Offset(0, 8),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
                 ),
               ],
       ),
       child: Material(
-        color: colors.surface,
+        color: color ?? colors.surface,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: corners,
-          side: colors.isDark ? BorderSide(color: colors.border) : BorderSide.none,
+          side: colors.isDark && color == null ? BorderSide(color: colors.border) : BorderSide.none,
         ),
         child: InkWell(
           onTap: onTap,
@@ -174,7 +178,7 @@ class AppGroup extends StatelessWidget {
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const Divider(indent: 20, endIndent: 20),
+            if (i > 0) const Divider(indent: 60, endIndent: AppSpace.pad),
             children[i],
           ],
         ],
@@ -191,6 +195,9 @@ class AppRow extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
 
+  /// Colour of the icon tile.
+  final Color? tint;
+
   const AppRow({
     super.key,
     required this.colors,
@@ -199,6 +206,7 @@ class AppRow extends StatelessWidget {
     this.subtitle,
     this.trailing,
     this.onTap,
+    this.tint,
   });
 
   @override
@@ -206,23 +214,23 @@ class AppRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.pad, vertical: 9),
         child: Row(
           children: [
-            Icon(icon, size: 22, color: colors.accent),
-            const SizedBox(width: 16),
+            IconTile(icon, tint: tint ?? colors.accent),
+            const SizedBox(width: AppSpace.pad),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: colors.foreground),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: colors.foreground),
                   ),
                   if (subtitle != null)
                     Padding(
-                      padding: const EdgeInsets.only(top: 3),
-                      child: Text(subtitle!, style: TextStyle(fontSize: 13, color: colors.muted)),
+                      padding: const EdgeInsets.only(top: 1),
+                      child: Text(subtitle!, style: TextStyle(fontSize: 12.5, color: colors.muted)),
                     ),
                 ],
               ),
@@ -253,17 +261,17 @@ class SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 28, 4, 12),
+      padding: const EdgeInsets.fromLTRB(4, AppSpace.section, 0, AppSpace.gap),
       child: Row(
         children: [
-          Expanded(child: Text(title, style: AppText.title(colors.foreground))),
+          Expanded(child: Text(title, style: AppText.title(colors.foreground, size: 17))),
           if (action != null)
             InkWell(
               onTap: onAction,
               borderRadius: BorderRadius.circular(AppRadius.pill),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Text('$action ›', style: TextStyle(fontSize: 14, color: colors.muted)),
+                child: Text(action!, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: colors.accent)),
               ),
             ),
         ],
@@ -277,6 +285,9 @@ class WashScreen extends StatelessWidget {
   final AppColors colors;
   final String title;
   final String? subtitle;
+
+  /// Beside the title, such as a streak.
+  final Widget? trailing;
   final List<Widget> children;
 
   const WashScreen({
@@ -284,6 +295,7 @@ class WashScreen extends StatelessWidget {
     required this.colors,
     required this.title,
     this.subtitle,
+    this.trailing,
     required this.children,
   });
 
@@ -296,20 +308,15 @@ class WashScreen extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [colors.wash, colors.background],
-          stops: const [0.0, 0.45],
+          stops: const [0.0, 0.38],
         ),
       ),
       child: ListView(
         // Bottom padding clears the floating tab bar.
-        padding: EdgeInsets.fromLTRB(20, padding.top + 24, 20, padding.bottom + 24),
+        padding: EdgeInsets.fromLTRB(AppSpace.gutter, padding.top + 14, AppSpace.gutter, padding.bottom + 20),
         children: [
-          Text(title, style: AppText.display(colors.foreground, size: 38)),
-          if (subtitle != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(subtitle!, style: TextStyle(fontSize: 16, color: colors.muted)),
-            ),
-          const SizedBox(height: 24),
+          ScreenTitle(colors: colors, title: title, subtitle: subtitle, trailing: trailing),
+          const SizedBox(height: 14),
           ...children,
         ],
       ),
@@ -335,10 +342,10 @@ class PillSegments<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: colors.border.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(AppRadius.pill),
+        borderRadius: BorderRadius.circular(AppRadius.button),
       ),
       child: Row(
         children: [
@@ -355,8 +362,10 @@ class PillSegments<T> extends StatelessWidget {
                     color: entry.key != selected
                         ? Colors.transparent
                         // The card colour is too close to the track in dark.
-                        : colors.isDark ? const Color(0xFF45454D) : colors.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                        : colors.isDark
+                            ? const Color(0xFF45454D)
+                            : colors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.inside(AppRadius.button, 3)),
                   ),
                   child: Text(
                     entry.value,
@@ -374,4 +383,224 @@ class PillSegments<T> extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A screen's name, a line under it, and something small beside it.
+class ScreenTitle extends StatelessWidget {
+  final AppColors colors;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+
+  const ScreenTitle({super.key, required this.colors, required this.title, this.subtitle, this.trailing});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: AppText.display(colors.foreground, size: 30)),
+                if (subtitle != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 3),
+                    child: Text(subtitle!, style: TextStyle(fontSize: 14, color: colors.muted)),
+                  ),
+              ],
+            ),
+          ),
+          if (trailing != null) ...[const SizedBox(width: AppSpace.gap), trailing!],
+        ],
+      ),
+    );
+  }
+}
+
+/// An icon on a small coloured tile, its corners in step with its size.
+class IconTile extends StatelessWidget {
+  final IconData icon;
+  final Color tint;
+  final double size;
+
+  const IconTile(this.icon, {super.key, required this.tint, this.size = 36});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * 0.32),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color.lerp(tint, Colors.white, 0.16)!, tint],
+        ),
+      ),
+      child: Icon(icon, size: size * 0.56, color: Colors.white),
+    );
+  }
+}
+
+/// A short fact in a capsule, such as the length of a streak.
+class StatPill extends StatelessWidget {
+  final AppColors colors;
+  final IconData icon;
+  final Color tint;
+  final String text;
+  final String? semantics;
+
+  const StatPill({
+    super.key,
+    required this.colors,
+    required this.icon,
+    required this.tint,
+    required this.text,
+    this.semantics,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: semantics,
+      excludeSemantics: semantics != null,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(9, 7, 12, 7),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          border: Border.all(color: colors.border),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 18, color: tint),
+            const SizedBox(width: 5),
+            Text(text, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: colors.foreground)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A square of the bento grid: an icon, then what it is and one line on it.
+class BentoTile extends StatelessWidget {
+  final AppColors colors;
+  final IconData icon;
+  final Color tint;
+  final String title;
+  final String subtitle;
+  final Widget? corner;
+  final VoidCallback? onTap;
+
+  const BentoTile({
+    super.key,
+    required this.colors,
+    required this.icon,
+    required this.tint,
+    required this.title,
+    required this.subtitle,
+    this.corner,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      colors: colors,
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              IconTile(icon, tint: tint),
+              const Spacer(),
+              if (corner != null) corner!,
+            ],
+          ),
+          const SizedBox(height: 14),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: colors.foreground),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 12.5, height: 1.25, color: colors.muted),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tiles side by side, all as tall as the tallest.
+class BentoRow extends StatelessWidget {
+  final List<Widget> children;
+  final List<int>? flex;
+
+  const BentoRow({super.key, required this.children, this.flex});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.gap),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0) const SizedBox(width: AppSpace.gap),
+              Expanded(flex: flex?[i] ?? 1, child: children[i]),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A surah or juz number on a small tile.
+class NumberBadge extends StatelessWidget {
+  final AppColors colors;
+  final int number;
+  final bool active;
+
+  const NumberBadge({super.key, required this.colors, required this.number, this.active = false});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 36,
+        height: 36,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(36 * 0.32),
+          color: active ? colors.accent : colors.border.withValues(alpha: 0.55),
+        ),
+        child: Text(
+          '$number',
+          textScaler: TextScaler.noScaling,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: active ? colors.onAccent : colors.muted,
+          ),
+        ),
+      );
 }

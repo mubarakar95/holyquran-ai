@@ -1,6 +1,6 @@
 # Ask the Quran: AI service
 
-Ask a question in English or Malayalam and get short points that cite ayahs, with each ayah quoted verbatim
+Ask a question in any of 22 languages and get short points that cite ayahs, with each ayah quoted verbatim
 from the translation. **You only add a Gemini API key.**
 
 ## Quick start
@@ -89,3 +89,6 @@ Locally with Docker: in `ai/`, `docker compose up --build` (service and pgvector
 - One question at a time: no follow-up conversation.
 - The rate limit is per server process and per client address.
 - The Malayalam messages and Malayalam answers need review by a Malayalam reader.
+- The evaluation covers English and Malayalam only. The other 20 answer languages have not been evaluated, and
+  their fixed messages are in English. Urdu, Persian and Pashto readers get English answers, because `verify`
+  rejects Arabic script outside quoted ayahs.

@@ -236,8 +236,8 @@ void main() {
             expect(e.shuffled.toSet(), e.correct.toSet());
             expect(e.shuffled.join(' '), isNot(e.correct.join(' ')),
                 reason: 'the answer must not already be laid out');
-          case ReciteExercise():
-            fail('reciting is off unless asked for');
+          case ReciteExercise() || ListenExercise():
+            fail('reciting and listening are off unless asked for');
         }
       }
     });
@@ -284,6 +284,7 @@ void main() {
           MatchMeaningExercise e => 'mean:${e.verseKey}:${e.arabic}',
           OrderWordsExercise e => 'order:${e.verseKey}',
           ReciteExercise e => 'recite:${e.verseKey}:${e.mode}',
+          ListenExercise e => 'listen:${e.verseKey}',
         };
         expect(seen.add(signature), isTrue, reason: '$signature was asked twice');
       }

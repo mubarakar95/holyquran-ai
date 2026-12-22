@@ -1,6 +1,6 @@
 import 'dart:math';
 
-/// One ayah, split into words, with the Malayalam meaning of each word.
+/// One ayah, split into words, with the meaning of each word.
 ///
 /// The two lists are the same length; an ayah where they are not is skipped.
 /// A meaning may be empty: the word-by-word data folds particles into the
@@ -14,13 +14,13 @@ class AyahWords {
   const AyahWords({required this.verseKey, required this.arabic, required this.meanings});
 
   bool get isUsable =>
-      arabic.length == meanings.length &&
-      arabic.length >= 2 &&
-      arabic.every((w) => w.trim().isNotEmpty);
+      arabic.length == meanings.length && arabic.length >= 2 && arabic.every((w) => w.trim().isNotEmpty);
 
   /// Word positions that carry a meaning of their own.
-  List<int> get translatedWords =>
-      [for (var i = 0; i < meanings.length; i++) if (meanings[i].trim().isNotEmpty) i];
+  List<int> get translatedWords => [
+        for (var i = 0; i < meanings.length; i++)
+          if (meanings[i].trim().isNotEmpty) i
+      ];
 
   int get surah => int.parse(verseKey.split(':')[0]);
   int get ayah => int.parse(verseKey.split(':')[1]);
@@ -86,6 +86,20 @@ class OrderWordsExercise extends Exercise {
 
   @override
   String get instruction => 'Put the ayah in order';
+}
+
+/// Hear the lesson from a reciter, as often as wanted, before being asked
+/// anything. Nothing is scored.
+class ListenExercise extends Exercise {
+  final List<AyahWords> ayahs;
+
+  ListenExercise(this.ayahs) : super(ayahs.first.verseKey);
+
+  @override
+  double get weight => 0;
+
+  @override
+  String get instruction => 'Listen, and repeat after the reciter';
 }
 
 /// How a recitation exercise shows the text.
@@ -157,9 +171,25 @@ List<Exercise> buildLesson({
   int count = 6,
   int level = 0,
   bool recitation = false,
+  bool listen = false,
 }) {
-  final usable = [for (final a in ayahs) if (a.isUsable) a];
+  final usable = [
+    for (final a in ayahs)
+      if (a.isUsable) a
+  ];
   if (usable.isEmpty) return const [];
+  // New ayahs are heard before anything is asked about them.
+  if (listen && level <= 0) {
+    final rest = buildLesson(
+      ayahs: ayahs,
+      pool: pool,
+      random: random,
+      count: count,
+      level: level,
+      recitation: recitation,
+    );
+    return rest.isEmpty ? rest : [ListenExercise(usable), ...rest];
+  }
 
   if (!recitation || !_inOneRun(usable)) {
     return _textExercises(usable, pool, random, count);
@@ -226,15 +256,17 @@ List<Exercise> _textExercises(
 
 /// Picks a word position that has not been asked about yet in this lesson.
 int? _freePosition(List<int> candidates, String tag, Set<String> asked, Random random) {
-  final free = [for (final i in candidates) if (!asked.contains('$tag:$i')) i];
+  final free = [
+    for (final i in candidates)
+      if (!asked.contains('$tag:$i')) i
+  ];
   if (free.isEmpty) return null;
   final chosen = free[random.nextInt(free.length)];
   asked.add('$tag:$chosen');
   return chosen;
 }
 
-ChooseWordExercise? _chooseWord(
-    AyahWords ayah, Set<String> pool, Random random, Set<String> asked) {
+ChooseWordExercise? _chooseWord(AyahWords ayah, Set<String> pool, Random random, Set<String> asked) {
   final blank = _freePosition(
     [for (var i = 0; i < ayah.arabic.length; i++) i],
     'blank:${ayah.verseKey}',
@@ -254,8 +286,7 @@ ChooseWordExercise? _chooseWord(
   );
 }
 
-MatchMeaningExercise? _matchMeaning(
-    AyahWords ayah, Set<String> pool, Random random, Set<String> asked) {
+MatchMeaningExercise? _matchMeaning(AyahWords ayah, Set<String> pool, Random random, Set<String> asked) {
   // Only words that carry a meaning of their own can be asked about.
   final index = _freePosition(
     ayah.translatedWords,
@@ -299,7 +330,10 @@ bool _sameOrder(List<String> a, List<String> b) {
 /// The answer plus distinct wrong answers, shuffled. Null when the pool is
 /// too small to make a fair question.
 List<String>? _optionsAround(String answer, Set<String> pool, Random random) {
-  final others = [for (final w in pool) if (w != answer) w]..shuffle(random);
+  final others = [
+    for (final w in pool)
+      if (w != answer) w
+  ]..shuffle(random);
   if (others.length < _optionCount - 1) return null;
   final options = [answer, ...others.take(_optionCount - 1)]..shuffle(random);
   return options;

@@ -16,7 +16,18 @@ class Mastery {
 
   final int attempts;
 
-  const Mastery({this.level = 0, this.ease = 2.0, this.due, this.attempts = 0});
+  /// Marked by the reader as learned before, and not yet gone over here.
+  final bool known;
+
+  const Mastery({this.level = 0, this.ease = 2.0, this.due, this.attempts = 0, this.known = false});
+
+  /// Something learned before using the app: held well, and due for a first
+  /// review on [due].
+  const Mastery.alreadyKnown(DateTime this.due)
+      : level = 3,
+        ease = 2.0,
+        attempts = 1,
+        known = true;
 
   static const maxLevel = 5;
   static const _minEase = 1.3;
@@ -27,6 +38,9 @@ class Mastery {
 
   bool get isNew => attempts == 0;
   bool get isMastered => level >= maxLevel;
+
+  /// Slipping: it was missed last time, or keeps being missed.
+  bool get isWeak => !isNew && (level == 0 || ease < 1.9);
 
   bool isDue(DateTime now) => due == null || !due!.isAfter(now);
 
@@ -64,6 +78,7 @@ class Mastery {
         'ease': ease,
         if (due != null) 'due': due!.toIso8601String(),
         'attempts': attempts,
+        if (known) 'known': true,
       };
 
   factory Mastery.fromJson(Map<String, dynamic> json) => Mastery(
@@ -71,6 +86,7 @@ class Mastery {
         ease: (json['ease'] as num?)?.toDouble() ?? 2.0,
         due: json['due'] == null ? null : DateTime.tryParse(json['due'] as String),
         attempts: (json['attempts'] as num?)?.toInt() ?? 0,
+        known: json['known'] == true,
       );
 }
 
@@ -106,12 +122,8 @@ Map<String, NodeState> nodeStates({
   var reachable = true;
   for (final id in orderedNodeIds) {
     final held = mastery[id];
-    if (!reachable) {
-      states[id] = NodeState.locked;
-      continue;
-    }
     if (held == null || held.isNew) {
-      states[id] = NodeState.open;
+      states[id] = reachable ? NodeState.open : NodeState.locked;
       reachable = false; // Nothing past the first unseen node is open yet.
       continue;
     }
@@ -120,7 +132,8 @@ Map<String, NodeState> nodeStates({
     } else {
       states[id] = held.isMastered ? NodeState.mastered : NodeState.resting;
     }
-    reachable = held.level >= 1;
+    // What was learned before is never locked, wherever it sits on the path.
+    reachable = reachable && held.level >= 1;
   }
   return states;
 }
@@ -131,7 +144,7 @@ List<String> dueForReview({
   required List<String> orderedNodeIds,
   required Map<String, Mastery> mastery,
   required DateTime now,
-  int limit = 10,
+  int? limit = 10,
 }) {
   final due = <MapEntry<String, DateTime>>[];
   for (final id in orderedNodeIds) {
@@ -141,5 +154,5 @@ List<String> dueForReview({
     due.add(MapEntry(id, held.due ?? DateTime.fromMillisecondsSinceEpoch(0)));
   }
   due.sort((a, b) => a.value.compareTo(b.value));
-  return [for (final e in due.take(limit)) e.key];
+  return [for (final e in limit == null ? due : due.take(limit)) e.key];
 }

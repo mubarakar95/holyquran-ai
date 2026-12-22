@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,102 +8,196 @@ import '../../core/journey/review.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/journey_provider.dart';
 import '../../providers/settings_provider.dart';
-import '../common/app_ui.dart';
+import '../practice/plan_screen.dart';
 import 'lesson_screen.dart';
 
-/// The learning path: stages of Juz Amma, one bubble per short lesson.
-class JourneyScreen extends ConsumerWidget {
+const _nodeHeight = 116.0;
+const _stageHeight = 66.0;
+const _cardHeight = 88.0;
+
+/// The learning path of the plan: its stages, one coin for each lesson.
+class JourneyScreen extends ConsumerStatefulWidget {
   const JourneyScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<JourneyScreen> createState() => _JourneyScreenState();
+}
+
+class _JourneyScreenState extends ConsumerState<JourneyScreen> {
+  late ScrollController _scroll = _openAtNext();
+
+  /// Opens with the next lesson in view, however long the path is.
+  ScrollController _openAtNext() {
+    final journey = ref.read(journeyProvider);
+    final states = journey.statesAt(DateTime.now());
+    var offset = 0.0;
+    for (final stage in journey.stages) {
+      offset += _stageHeight;
+      for (final node in stage.nodes) {
+        if (states[node.id] == NodeState.open) {
+          return ScrollController(initialScrollOffset: max(0, offset - 220));
+        }
+        offset += _nodeHeight;
+      }
+    }
+    return ScrollController();
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Future<void> _editPlan() async {
+    final before = ref.read(journeyProvider).stages;
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PlanScreen()));
+    if (!mounted || identical(before, ref.read(journeyProvider).stages)) return;
+    final old = _scroll;
+    setState(() => _scroll = _openAtNext());
+    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final colors = AppColors.fromMode(ref.watch(settingsProvider.select((s) => s.theme)));
     final journey = ref.watch(journeyProvider);
-    final now = DateTime.now();
-    final states = journey.statesAt(now);
-    final dueCount = journey.dueAt(now).length;
+    final states = journey.statesAt(DateTime.now());
+    final rows = <Object>[
+      for (final stage in journey.stages) ...[stage, ...stage.nodes],
+    ];
+    final places = {for (final (i, n) in journey.allNodes.indexed) n.id: i};
 
     return Scaffold(
       backgroundColor: colors.background,
-      appBar: AppBar(
-        backgroundColor: colors.background,
-        surfaceTintColor: Colors.transparent,
-        foregroundColor: colors.foreground,
-        elevation: 0,
-        title: Text('Journey', style: AppText.title(colors.foreground)),
-      ),
-      body: WashScreen(
-        colors: colors,
-        title: 'Juz Amma',
-        subtitle: dueCount > 0
-            ? '$dueCount ${dueCount == 1 ? 'lesson is' : 'lessons are'} ready to go over again.'
-            : 'A few ayahs at a time, starting from the end.',
-        children: [
-          _Summary(colors: colors, journey: journey),
-          const SizedBox(height: 28),
-          for (final stage in journey.stages) ...[
-            _StageHeader(colors: colors, stage: stage, states: states),
-            const SizedBox(height: 12),
-            for (var i = 0; i < stage.nodes.length; i++)
-              _NodeBubble(
-                colors: colors,
-                node: stage.nodes[i],
-                state: states[stage.nodes[i].id] ?? NodeState.locked,
-                mastery: journey.mastery[stage.nodes[i].id],
-                // Gently alternate so the column reads as a path.
-                lean: switch (i % 4) { 0 => 0.0, 1 => 0.34, 2 => 0.0, _ => -0.34 },
+      appBar: AppBar(backgroundColor: colors.wash, title: const Text('Learning path')),
+      body: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [colors.wash, colors.background],
+            stops: const [0, 0.5],
+          ),
+        ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpace.gutter, 4, AppSpace.gutter, AppSpace.gap),
+              child: _PlanTicket(colors: colors, journey: journey, onEdit: _editPlan),
+            ),
+            Expanded(
+              child: ListView.builder(
+                key: ObjectKey(journey.stages),
+                controller: _scroll,
+                padding:
+                    EdgeInsets.fromLTRB(AppSpace.gutter, 0, AppSpace.gutter, MediaQuery.paddingOf(context).bottom + 24),
+                itemCount: rows.length,
+                itemExtentBuilder: (i, _) => i >= rows.length
+                    ? null
+                    : rows[i] is JourneyStage
+                        ? _stageHeight
+                        : _nodeHeight,
+                itemBuilder: (context, i) => switch (rows[i]) {
+                  JourneyStage stage => _StageHeader(colors: colors, stage: stage, states: states),
+                  JourneyNode node => _Coin(
+                      colors: colors,
+                      node: node,
+                      state: states[node.id] ?? NodeState.locked,
+                      mastery: journey.mastery[node.id],
+                      // A slow curve, so the column reads as a path.
+                      lean: 0.42 * sin(places[node.id]! * pi / 3),
+                    ),
+                  _ => const SizedBox.shrink(),
+                },
               ),
-            const SizedBox(height: 28),
+            ),
           ],
-        ],
+        ),
       ),
     );
   }
 }
 
-class _Summary extends StatelessWidget {
+/// The plan at the head of its path, with a stub to change it.
+class _PlanTicket extends StatelessWidget {
   final AppColors colors;
   final JourneyState journey;
+  final VoidCallback onEdit;
 
-  const _Summary({required this.colors, required this.journey});
+  const _PlanTicket({required this.colors, required this.journey, required this.onEdit});
 
   @override
   Widget build(BuildContext context) {
-    final total = journey.allNodes.length;
-    final started = journey.nodesStarted;
-    return AppCard(
-      colors: colors,
-      child: Row(
-        children: [
-          _Stat(colors: colors, value: '$started', label: 'LESSONS DONE'),
-          _Stat(colors: colors, value: '${journey.nodesMastered}', label: 'MASTERED'),
-          _Stat(colors: colors, value: '$total', label: 'IN THE PATH'),
-        ],
+    final now = DateTime.now();
+    final finish = journey.finishDate(now);
+    final faint = colors.onHero.withValues(alpha: 0.72);
+    return Material(
+      color: colors.hero,
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        height: _cardHeight,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      planName(journey.plan),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.display(colors.onHero, size: 23),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${journey.nodesStarted} of ${journey.allNodes.length} lessons'
+                      '${finish == null ? '' : ', by ${shortDate(finish, now)}'}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 13.5, color: faint),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            CustomPaint(size: const Size(1.5, _cardHeight), painter: _Perforation(faint)),
+            Semantics(
+              button: true,
+              label: 'Change plan',
+              child: InkWell(
+                onTap: onEdit,
+                child: SizedBox(width: 66, child: Icon(Icons.edit_calendar_rounded, color: colors.onHero, size: 26)),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _Stat extends StatelessWidget {
-  final AppColors colors;
-  final String value;
-  final String label;
-
-  const _Stat({required this.colors, required this.value, required this.label});
+class _Perforation extends CustomPainter {
+  final Color color;
+  const _Perforation(this.color);
 
   @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(value, style: AppText.display(colors.foreground, size: 30)),
-          const SizedBox(height: 4),
-          Text(label, style: AppText.eyebrow(colors.muted)),
-        ],
-      ),
-    );
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.5;
+    for (var y = 3.0; y < size.height; y += 8) {
+      canvas.drawLine(Offset(0, y), Offset(0, y + 4), paint);
+    }
   }
+
+  @override
+  bool shouldRepaint(_Perforation old) => old.color != color;
 }
 
 class _StageHeader extends StatelessWidget {
@@ -113,33 +209,48 @@ class _StageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final done = stage.nodes
-        .where((n) => (states[n.id] ?? NodeState.locked) != NodeState.locked)
-        .where((n) => states[n.id] != NodeState.open)
-        .length;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(stage.title, style: AppText.display(colors.foreground, size: 24)),
-        const SizedBox(height: 4),
-        Text(
-          '${stage.subtitle}  ·  $done of ${stage.nodes.length}',
-          style: TextStyle(fontSize: 14, color: colors.muted),
-        ),
-      ],
+    final done = stage.nodes.where((n) => states[n.id] != NodeState.locked && states[n.id] != NodeState.open).length;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  stage.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.title(colors.foreground, size: 17),
+                ),
+              ),
+              Text('$done of ${stage.nodes.length}', style: AppText.eyebrow(colors.muted).copyWith(fontSize: 13)),
+            ],
+          ),
+          const SizedBox(height: 1),
+          Text(
+            stage.subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 13, color: colors.muted),
+          ),
+        ],
+      ),
     );
   }
 }
 
-/// One lesson on the path.
-class _NodeBubble extends ConsumerWidget {
+/// One lesson on the path: a thick coin that sinks when pressed.
+class _Coin extends StatefulWidget {
   final AppColors colors;
   final JourneyNode node;
   final NodeState state;
   final Mastery? mastery;
   final double lean;
 
-  const _NodeBubble({
+  const _Coin({
     required this.colors,
     required this.node,
     required this.state,
@@ -148,82 +259,115 @@ class _NodeBubble extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  State<_Coin> createState() => _CoinState();
+}
+
+class _CoinState extends State<_Coin> {
+  static const _size = 60.0;
+  static const _depth = 6.0;
+  bool _down = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = widget.colors;
+    final state = widget.state;
     final locked = state == NodeState.locked;
-    final (fill, icon) = switch (state) {
-      NodeState.locked => (colors.surface, Icons.lock_outline_rounded),
+    final open = state == NodeState.open;
+    final (Color face, IconData icon) = switch (state) {
+      NodeState.locked => (Color.alphaBlend(colors.border, colors.surface), Icons.lock_rounded),
       NodeState.open => (colors.accent, Icons.play_arrow_rounded),
-      NodeState.due => (colors.accent.withValues(alpha: 0.75), Icons.refresh_rounded),
-      NodeState.resting => (colors.surface, Icons.check_rounded),
+      NodeState.due => (AppTint.recent, Icons.replay_rounded),
+      NodeState.resting => (colors.accent, Icons.check_rounded),
       NodeState.mastered => (colors.accent, Icons.star_rounded),
     };
-    final onFill = switch (state) {
-      NodeState.open || NodeState.due || NodeState.mastered => colors.onPill,
-      _ => colors.muted,
-    };
+    final press = locked ? null : (bool down) => setState(() => _down = down);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Align(
-        alignment: Alignment(lean, 0),
-        child: Semantics(
-          button: !locked,
-          label: '${node.title}, ${_stateWord(state)}',
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            onTap: locked
-                ? null
-                : () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => LessonScreen(node: node)),
-                    ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              child: Column(
-                children: [
-                  Container(
-                    width: 62,
-                    height: 62,
-                    decoration: BoxDecoration(
-                      color: fill,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: locked ? colors.border : Colors.transparent,
-                        width: 1,
+    return Align(
+      alignment: Alignment(widget.lean, 0),
+      child: Semantics(
+        button: !locked,
+        label: '${widget.node.title}, ${_stateWord(state)}',
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => press?.call(true),
+          onTapCancel: () => press?.call(false),
+          onTapUp: (_) => press?.call(false),
+          onTap: locked
+              ? null
+              : () =>
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LessonScreen(node: widget.node))),
+          child: SizedBox(
+            width: 170,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.topCenter,
+                  children: [
+                    if (open)
+                      Positioned(
+                        top: -5,
+                        child: Container(
+                          width: _size + 12,
+                          height: _size + _depth + 10,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(_size),
+                            border: Border.all(color: colors.accent.withValues(alpha: 0.35), width: 3),
+                          ),
+                        ),
                       ),
-                      boxShadow: locked || colors.isDark
-                          ? null
-                          : [
-                              BoxShadow(
-                                color: colors.accent.withValues(alpha: 0.22),
-                                blurRadius: 16,
-                                offset: const Offset(0, 6),
-                              ),
-                            ],
-                    ),
-                    child: Icon(icon, color: onFill, size: 28),
-                  ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    width: 130,
-                    child: Text(
-                      node.title,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: locked ? colors.muted : colors.foreground,
+                    Container(
+                      width: _size,
+                      height: _size + _depth,
+                      decoration: BoxDecoration(
+                        color: colors.lip(face),
+                        borderRadius: BorderRadius.circular(_size / 2 + _depth / 2),
                       ),
                     ),
-                  ),
-                  if (mastery != null && mastery!.level > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: _Crowns(colors: colors, level: mastery!.level),
+                    AnimatedPositioned(
+                      duration: const Duration(milliseconds: 70),
+                      top: _down ? _depth - 1 : 0,
+                      child: Container(
+                        width: _size,
+                        height: _size,
+                        decoration: BoxDecoration(color: face, shape: BoxShape.circle),
+                        child: Icon(
+                          icon,
+                          size: 30,
+                          color: locked
+                              ? colors.muted
+                              : state == NodeState.due
+                                  ? Colors.white
+                                  : colors.onAccent,
+                        ),
+                      ),
                     ),
-                ],
-              ),
+                  ],
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  open ? 'Start ${widget.node.title}' : widget.node.title,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: open ? FontWeight.w700 : FontWeight.w600,
+                    color: open
+                        ? colors.accent
+                        : locked
+                            ? colors.muted
+                            : colors.foreground,
+                  ),
+                ),
+                if ((widget.mastery?.level ?? 0) > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: _Levels(colors: colors, level: widget.mastery!.level),
+                  ),
+              ],
             ),
           ),
         ),
@@ -240,11 +384,11 @@ class _NodeBubble extends ConsumerWidget {
       };
 }
 
-class _Crowns extends StatelessWidget {
+class _Levels extends StatelessWidget {
   final AppColors colors;
   final int level;
 
-  const _Crowns({required this.colors, required this.level});
+  const _Levels({required this.colors, required this.level});
 
   @override
   Widget build(BuildContext context) {
@@ -252,15 +396,13 @@ class _Crowns extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 0; i < Mastery.maxLevel; i++)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 1),
-            child: Container(
-              width: 6,
-              height: 6,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: i < level ? colors.accent : colors.border,
-              ),
+          Container(
+            width: 10,
+            height: 4,
+            margin: const EdgeInsets.symmetric(horizontal: 1),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(2),
+              color: i < level ? colors.accent : colors.border,
             ),
           ),
       ],

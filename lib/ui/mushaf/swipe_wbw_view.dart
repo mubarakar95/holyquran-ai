@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import '../../core/models/quran_types.dart';
+import '../../core/models/meaning_language.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/audio_player_provider.dart';
 import '../../providers/quran_page_provider.dart';
@@ -124,7 +125,6 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
 
   Future<void> _initTts() async {
     try {
-      await _flutterTts.setLanguage("ml-IN");
       await _flutterTts.setSpeechRate(0.85);
       await _flutterTts.setVolume(1.0);
     } catch (_) {}
@@ -148,9 +148,10 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
     super.dispose();
   }
 
-  Future<void> _speakMalayalam(String text) async {
+  Future<void> _speakMeaning(String text, MeaningLanguage language) async {
     if (text.trim().isEmpty) return;
     try {
+      await _flutterTts.setLanguage(language.voice);
       await _flutterTts.stop();
       await _flutterTts.speak(text);
     } catch (_) {}
@@ -175,7 +176,7 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
 
     final uthmaniAsync = ref.watch(uthmaniPageProvider(widget.currentPage));
     final qvpAsync = ref.watch(qvpPageProvider(widget.currentPage));
-    final wbwAsync = ref.watch(wbwDataProvider);
+    final wbwAsync = ref.watch(wbwDataProvider(widget.currentPage));
     final translationAsync = ref.watch(translationPageProvider(widget.currentPage));
 
     final pageData = uthmaniAsync.value;
@@ -541,13 +542,14 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
                       icon: const Icon(Icons.volume_up_rounded, size: 18),
                       tooltip: 'Listen to translation',
                       color: colors.accent,
-                      onPressed: () => _speakMalayalam(fullTranslation),
+                      onPressed: () => _speakMeaning(fullTranslation, settings.language),
                     ),
                   ],
                 ),
                 const SizedBox(height: 6),
                 Text(
                   fullTranslation,
+                  textDirection: settings.language.rightToLeft ? TextDirection.rtl : TextDirection.ltr,
                   style: TextStyle(
                     fontSize: 13.5 * (settings.mlFontSize / 100.0),
                     height: 1.5,
@@ -561,7 +563,7 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
 
         // Word-by-Word Breakdown Rows
         Text(
-          'WORD BY WORD',
+          'Word by word',
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.bold,
@@ -605,7 +607,7 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
               ),
               child: Row(
                 children: [
-                  // Malayalam Meaning + Speaker Button
+                  // Meaning + Speaker Button
                   Expanded(
                     flex: 5,
                     child: Row(
@@ -619,7 +621,7 @@ class _SwipeWBWViewState extends ConsumerState<SwipeWBWView> {
                               size: 16,
                               color: isGrpActive ? colors.accent : colors.muted,
                             ),
-                            onPressed: () => _speakMalayalam(grp.meaning!),
+                            onPressed: () => _speakMeaning(grp.meaning!, settings.language.wordLanguage),
                           ),
                         const SizedBox(width: 4),
                         Expanded(

@@ -32,7 +32,7 @@ class WbwBundleHelper {
   /// Resolves the multi-word bundle for a given word index within an ayah.
   ///
   /// In the Word-by-Word translation dataset, adjacent words that share a single
-  /// Malayalam meaning have the full meaning assigned to the first word (head),
+  /// meaning have the full meaning assigned to the first word (head),
   /// and subsequent continuation words in the bundle have empty string meanings ("").
   ///
   /// Given any word index in the bundle (head, middle, or tail), this function:

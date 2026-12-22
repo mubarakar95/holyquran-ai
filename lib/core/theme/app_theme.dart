@@ -104,10 +104,20 @@ class AppColors {
   }
 
   bool get isDark => brightness == Brightness.dark;
+
+  /// Text and icons on [accent].
+  Color get onAccent => isDark ? const Color(0xFF06291A) : Colors.white;
+
+  /// The deep green card that says what to do next, and the text on it.
+  Color get hero => isDark ? const Color(0xFF12301F) : const Color(0xFF17351F);
+  Color get onHero => const Color(0xFFF3F8F1);
+
+  /// The edge under a raised button of [face].
+  Color lip(Color face) => Color.lerp(face, Colors.black, isDark ? 0.42 : 0.26)!;
 }
 
-/// Text styles that carry the look: serif titles and small spaced mono labels.
-/// Both use fonts already on the device.
+/// Text styles that carry the look: serif titles and small labels. Both use
+/// fonts already on the device.
 class AppText {
   static TextStyle display(Color color, {double size = 34}) => TextStyle(
         fontFamily: 'Georgia',
@@ -126,18 +136,43 @@ class AppText {
       );
 
   static TextStyle eyebrow(Color color) => TextStyle(
-        fontFamily: 'Menlo',
-        fontFamilyFallback: const ['monospace'],
         fontSize: 11,
-        letterSpacing: 1.2,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.3,
         color: color,
       );
 }
 
+/// Distances. Screens keep one narrow gutter, and what belongs together sits
+/// one [gap] apart.
+class AppSpace {
+  static const double gutter = 14;
+  static const double gap = 8;
+  static const double pad = 12;
+  static const double section = 20;
+}
+
+/// Corners are concentric: a shape inside another has the outer radius less
+/// the space between them, so both curves share one centre.
 class AppRadius {
-  static const double card = 24;
-  static const double tile = 18;
+  static const double card = 26;
+
+  /// Anything set directly inside a card's padding, and shapes standing alone.
+  static const double tile = card - AppSpace.pad;
+  static const double button = 16;
   static const double pill = 100;
+
+  static double inside(double outer, double space) => outer - space < 6 ? 6 : outer - space;
+}
+
+/// Colours that tell kinds of work apart, the same on every screen.
+class AppTint {
+  static const fresh = Color(0xFF16945F);
+  static const recent = Color(0xFFDB8A1F);
+  static const older = Color(0xFF3F74D1);
+  static const plum = Color(0xFF8257C9);
+  static const rose = Color(0xFFCB5070);
+  static const teal = Color(0xFF14909B);
 }
 
 class AppTheme {
@@ -149,6 +184,54 @@ class AppTheme {
       statusBarBrightness: colors.brightness,
       systemNavigationBarColor: Colors.transparent,
       systemNavigationBarIconBrightness: icons,
+    );
+  }
+
+  /// A button that stands on a darker edge and sinks onto it when pressed.
+  static ButtonStyle _raised(AppColors colors, {required Color face, required Color text, Color? edge}) {
+    const depth = 4.0;
+    return ButtonStyle(
+      backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
+      foregroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.disabled) ? colors.muted : text,
+      ),
+      iconColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.disabled) ? colors.muted : text,
+      ),
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+      shadowColor: const WidgetStatePropertyAll(Colors.transparent),
+      side: const WidgetStatePropertyAll(BorderSide.none),
+      minimumSize: const WidgetStatePropertyAll(Size(48, 48 + depth)),
+      padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
+      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.button))),
+      textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: -0.2)),
+      backgroundBuilder: (context, states, child) {
+        final off = states.contains(WidgetState.disabled);
+        final down = off || states.contains(WidgetState.pressed);
+        final corners = BorderRadius.circular(AppRadius.button);
+        final fill = off ? colors.border.withValues(alpha: 0.7) : face;
+        return AnimatedPadding(
+          duration: const Duration(milliseconds: 70),
+          padding: EdgeInsets.only(top: down ? depth : 0),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: off ? Colors.transparent : edge ?? colors.lip(face),
+              borderRadius: corners,
+            ),
+            child: Padding(
+              padding: EdgeInsets.only(bottom: down ? 0 : depth),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: fill,
+                  borderRadius: corners,
+                  border: edge == null || off ? null : Border.all(color: edge, width: 1.2),
+                ),
+                child: child,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -167,6 +250,13 @@ class AppTheme {
       dividerColor: colors.border,
       dividerTheme: DividerThemeData(color: colors.border, thickness: 0.6, space: 1),
       splashFactory: InkSparkle.splashFactory,
+      // Material spaces its letters for its own font; the device's sets tighter.
+      textTheme: const TextTheme(
+        bodyLarge: TextStyle(letterSpacing: 0),
+        bodyMedium: TextStyle(letterSpacing: 0),
+        bodySmall: TextStyle(letterSpacing: 0),
+        labelLarge: TextStyle(letterSpacing: 0),
+      ),
       colorScheme: ColorScheme(
         brightness: colors.brightness,
         primary: colors.accent,
@@ -197,28 +287,18 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: colors.pill,
-          foregroundColor: colors.onPill,
-          minimumSize: const Size(64, 50),
-          shape: stadium,
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        ),
+        style: _raised(colors, face: colors.accent, text: colors.onAccent),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: colors.pill,
-          foregroundColor: colors.onPill,
+          backgroundColor: colors.accent,
+          foregroundColor: colors.onAccent,
           elevation: 0,
-          shape: stadium,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.button)),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: colors.foreground,
-          side: BorderSide(color: colors.border),
-          shape: stadium,
-        ),
+        style: _raised(colors, face: colors.surface, text: colors.foreground, edge: colors.border),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(foregroundColor: colors.accent, shape: stadium),

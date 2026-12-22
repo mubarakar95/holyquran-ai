@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/models/vocabulary_models.dart';
 import '../../core/theme/app_theme.dart';
+import '../../providers/service_providers.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/vocabulary_provider.dart';
 
@@ -30,6 +31,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
   int? _selectedOption;
   int _score = 0;
   bool _isLoading = true;
+  bool _offline = false;
 
   @override
   void initState() {
@@ -37,7 +39,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
     _generateQuestions();
   }
 
-  void _generateQuestions() {
+  Future<void> _generateQuestions() async {
     final vocabState = ref.read(vocabularyProvider);
     final words = List<VocabularyWord>.from(vocabState.filteredWords);
     if (words.length < 4) {
@@ -46,18 +48,27 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
     }
 
     words.shuffle();
-    final questionWords = words.take(15).toList();
+    var asked = const <VocabularyWord>[];
+    try {
+      // A few more than are asked about, to draw wrong answers from.
+      asked = await ref
+          .read(meaningsServiceProvider)
+          .translateVocabulary(words.take(24).toList(), ref.read(settingsProvider).language);
+    } catch (_) {
+      _offline = true;
+    }
+    if (!mounted) return;
 
     final questions = <QuizQuestion>[];
-    for (final word in questionWords) {
-      final otherWords = words.where((w) => w.malayalam != word.malayalam).toList()..shuffle();
-      final distractors = otherWords.take(3).map((w) => w.malayalam).toList();
-      final options = [word.malayalam, ...distractors]..shuffle();
+    for (final word in asked.take(15)) {
+      final others = {for (final w in asked) if (w.meaning != word.meaning) w.meaning}.toList()..shuffle();
+      if (others.length < 3) continue;
+      final options = [word.meaning, ...others.take(3)]..shuffle();
 
       questions.add(QuizQuestion(
         word: word,
         options: options,
-        correctIndex: options.indexOf(word.malayalam),
+        correctIndex: options.indexOf(word.meaning),
       ));
     }
 
@@ -119,7 +130,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
         ),
         body: Center(
           child: Text(
-            'Need at least 4 words in this scope to start a quiz',
+            _offline ? 'Connect once to fetch these meanings.' : 'Need at least 4 words in this scope to start a quiz',
             style: TextStyle(color: colors.muted),
           ),
         ),

@@ -69,20 +69,22 @@ class _AppShellState extends ConsumerState<AppShell> {
       audioNotifier.setRepeatMode(nextRepeat);
     } else if (event.logicalKey == LogicalKeyboardKey.keyP) {
       const speeds = [1.0, 1.25, 1.5, 2.0];
-      final currentSpeed = audio.audioMode == AudioMode.malayalam
+      final currentSpeed = audio.audioMode == AudioMode.translation
           ? audio.malayalamPlaybackRate
           : audio.arabicPlaybackRate;
       final idx = speeds.indexOf(currentSpeed);
       final nextSpeed = speeds[(idx + 1) % speeds.length];
-      if (audio.audioMode == AudioMode.malayalam) {
+      if (audio.audioMode == AudioMode.translation) {
         audioNotifier.setMalayalamSpeed(nextSpeed);
       } else {
         audioNotifier.setArabicSpeed(nextSpeed);
       }
     } else if (event.logicalKey == LogicalKeyboardKey.keyE) {
-      const modes = [AudioMode.arabic, AudioMode.malayalam, AudioMode.both];
+      const modes = [AudioMode.arabic, AudioMode.translation, AudioMode.both];
       final idx = modes.indexOf(audio.audioMode);
-      audioNotifier.setAudioMode(modes[(idx + 1) % modes.length]);
+      if (ref.read(settingsProvider).language.audio != null) {
+        audioNotifier.setAudioMode(modes[(idx + 1) % modes.length]);
+      }
     }
   }
 
@@ -198,8 +200,8 @@ class _AppShellState extends ConsumerState<AppShell> {
                     child: IndexedStack(
                       index: tab.index,
                       children: [
-                        const ExploreScreen(),
                         const PracticeScreen(),
+                        const ExploreScreen(),
                         // Built only while showing, so its word popup closes with it.
                         reading ? const ReaderScreen() : const SizedBox.shrink(),
                         AskService.enabled ? const AskScreen() : const SizedBox.shrink(),

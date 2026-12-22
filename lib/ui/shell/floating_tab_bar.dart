@@ -6,8 +6,8 @@ import '../../providers/app_tab_provider.dart';
 import '../common/app_ui.dart';
 
 const _tabs = {
-  AppTab.explore: (Icons.explore_outlined, Icons.explore_rounded, 'Explore'),
-  AppTab.practice: (Icons.play_circle_outline_rounded, Icons.play_circle_fill_rounded, 'Practice'),
+  AppTab.practice: (Icons.psychology_outlined, Icons.psychology_rounded, 'Hifz'),
+  AppTab.explore: (Icons.local_library_outlined, Icons.local_library_rounded, 'Read'),
   AppTab.mushaf: (Icons.menu_book_outlined, Icons.menu_book_rounded, 'Mushaf'),
   AppTab.ask: (Icons.auto_awesome_outlined, Icons.auto_awesome_rounded, 'Ask'),
   AppTab.you: (Icons.account_circle_outlined, Icons.account_circle_rounded, 'You'),
@@ -37,7 +37,7 @@ class FloatingTabBar extends StatelessWidget {
       top: false,
       minimum: const EdgeInsets.only(bottom: 10),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+        padding: const EdgeInsets.fromLTRB(AppSpace.gutter, 4, AppSpace.gutter, 0),
         child: Center(
           heightFactor: 1,
           child: ConstrainedBox(

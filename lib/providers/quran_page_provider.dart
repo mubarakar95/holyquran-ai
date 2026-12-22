@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/models/quran_types.dart';
@@ -196,8 +197,31 @@ final quranPageProvider = StateNotifierProvider<QuranPageNotifier, QuranPageStat
 });
 
 // ── Data Providers ──────────────────────────────────────────────────────────
-final wbwDataProvider = FutureProvider<Map<String, List<String>>>((ref) async {
-  return ref.watch(quranDataServiceProvider).loadMalayalamWBW();
+/// The surahs a page shows any part of.
+final _pageSurahsProvider = FutureProvider.family<Set<int>, int>((ref, page) async {
+  final decoded = await ref.watch(qvpPageProvider(page).future);
+  return {for (final ayah in decoded.ayahs) ayah.surah};
+});
+
+/// Collects [read] for every surah on [page]. A surah that can't be fetched is
+/// left out, and tried again the next time the page is opened.
+Future<Map<String, T>> _forPage<T>(Ref ref, int page, Future<Map<String, T>> Function(int surah) read) async {
+  final surahs = await ref.watch(_pageSurahsProvider(page).future);
+  final parts = await Future.wait([
+    for (final surah in surahs)
+      read(surah).catchError((Object e) {
+        debugPrint('Meanings for surah $surah are not available: $e');
+        return <String, T>{};
+      }),
+  ]);
+  return {for (final part in parts) ...part};
+}
+
+/// Word meanings for the surahs on a page, in the chosen language.
+final wbwDataProvider = FutureProvider.autoDispose.family<Map<String, List<String>>, int>((ref, page) {
+  final language = ref.watch(settingsProvider.select((s) => s.language));
+  final meanings = ref.watch(meaningsServiceProvider);
+  return _forPage(ref, page, (surah) => meanings.words(language, surah));
 });
 
 final qvpPageProvider = FutureProvider.family<QvpDecodedPage, int>((ref, page) async {
@@ -212,11 +236,16 @@ final uthmaniPageProvider = FutureProvider.family<PageData, int>((ref, page) asy
   return ref.watch(quranDataServiceProvider).fetchUthmaniPage(page);
 });
 
-final translationPageProvider = FutureProvider.family<Map<String, String>, int>((ref, page) async {
-  return ref.watch(quranDataServiceProvider).fetchTranslationPage(page);
+/// Translations for the surahs on a page, in the chosen language.
+final translationPageProvider = FutureProvider.autoDispose.family<Map<String, String>, int>((ref, page) {
+  final language = ref.watch(settingsProvider.select((s) => s.language));
+  final meanings = ref.watch(meaningsServiceProvider);
+  return _forPage(ref, page, (surah) => meanings.translation(language, surah));
 });
 
 final pageAlignmentsProvider = FutureProvider.family<Map<String, List<PhraseAlignment>>, int>((ref, page) async {
+  // Only the Malayalam translation has been matched to the Arabic phrase by phrase.
+  if (ref.watch(settingsProvider.select((s) => s.language.code)) != 'ml') return {};
   try {
     final uthmani = await ref.watch(uthmaniPageProvider(page).future);
     final vks = uthmani.ayahs.map((a) => a.verseKey).toList();

@@ -16,16 +16,16 @@ const _standard = [
   'Recitation check on your phone: wrong, missed and extra words, skipped passages',
   'Tajweed hints on your phone: madd lengths, ghunna, qalqala and letter sounds',
   'Hide the text while you recite from memory',
-  'Journey: learn Juz Amma step by step, with reviews',
-  'Listening, word meanings and translation',
-  'Daily goal and streak',
+  'A hifz plan for any surah, any juz or the whole Quran, with daily reviews',
+  'Listening, word meanings and translations in 25 languages',
+  'Daily training and streak',
 ];
 
 /// None of these exist yet.
 const _plus = [
   'Higher-accuracy checking with larger models',
   'Mistake history across sessions',
-  'Memorisation plans and revision reminders',
+  'Revision reminders',
 ];
 
 /// A demonstration of how plans could look. It takes no payment and unlocks nothing.
@@ -37,7 +37,7 @@ class PlansScreen extends ConsumerWidget {
     final colors = AppColors.fromMode(ref.watch(settingsProvider.select((s) => s.theme)));
 
     Widget feature(String text, {required bool ready}) => Padding(
-          padding: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.only(top: 9),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -57,8 +57,8 @@ class PlansScreen extends ConsumerWidget {
     Widget heading(String name, String price, String note) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(name.toUpperCase(), style: AppText.eyebrow(colors.muted)),
-            const SizedBox(height: 8),
+            Text(name, style: AppText.eyebrow(colors.muted).copyWith(fontSize: 13)),
+            const SizedBox(height: 4),
             Text(price, style: AppText.display(colors.foreground, size: 32)),
             const SizedBox(height: 4),
             Text(note, style: TextStyle(fontSize: 13, color: colors.muted)),
@@ -70,10 +70,10 @@ class PlansScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: colors.background,
         scrolledUnderElevation: 0,
-        title: const Text('Plans'),
+        title: const Text('Membership'),
       ),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(20, 8, 20, MediaQuery.paddingOf(context).bottom + 32),
+        padding: EdgeInsets.fromLTRB(AppSpace.gutter, 4, AppSpace.gutter, MediaQuery.paddingOf(context).bottom + 32),
         children: [
           Text(
             'Preview only. Plus is not on sale, and nothing here is charged.',
@@ -93,8 +93,9 @@ class PlansScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.gap),
           DecoratedBox(
+            position: DecorationPosition.foreground,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.card),
               border: Border.all(color: colors.accent, width: 1.5),
@@ -104,7 +105,7 @@ class PlansScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  heading('Plus', plusPrice, 'per month · planned'),
+                  heading('Plus', plusPrice, 'a month, planned'),
                   const SizedBox(height: 6),
                   for (final text in _plus) feature(text, ready: false),
                   const SizedBox(height: 18),
@@ -163,7 +164,7 @@ class _FreeRoute extends ConsumerWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: colors.accent.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.tile),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

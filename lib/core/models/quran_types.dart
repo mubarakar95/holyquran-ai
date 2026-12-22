@@ -114,7 +114,7 @@ class PageData {
 }
 
 enum AudioFormat { global, surah }
-enum AudioMode { arabic, malayalam, both }
+enum AudioMode { arabic, translation, both }
 enum QuranRepeatMode { none, ayah, page }
 enum ClausePhase { ml, ar }
 
@@ -339,7 +339,6 @@ class HighlightWord {
   int get hashCode => Object.hash(verseKey, wordIndex, bundle, Object.hashAll(wordIndices ?? []));
 }
 
-const String MALAYALAM_EDITION = "ml.karakunnu";
 const int TOTAL_PAGES = 604;
 
 class JuzInfo {

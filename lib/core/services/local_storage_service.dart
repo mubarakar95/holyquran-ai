@@ -50,12 +50,17 @@ class LocalStorageService {
   bool get segmentedMode => _prefs.getBool('quran-segmented-mode') ?? true;
   set segmentedMode(bool val) => _prefs.setBool('quran-segmented-mode', val);
 
-  // Audio Mode ('arabic', 'malayalam', 'both')
+  // Audio Mode ('arabic', 'translation', 'both')
   String get audioMode => _prefs.getString('quran-audio-mode') ?? 'arabic';
   set audioMode(String mode) => _prefs.setString('quran-audio-mode', mode);
 
   bool get twoPageMode => _prefs.getBool('quran-two-page-mode') ?? false;
   set twoPageMode(bool val) => _prefs.setBool('quran-two-page-mode', val);
+
+  /// Language code for meanings and translations, or null to follow the phone.
+  String? get language => _prefs.getString('quran-language');
+  set language(String? code) =>
+      code == null ? _prefs.remove('quran-language') : _prefs.setString('quran-language', code);
 
   // Font scales & Line height
   int get arFontSize => _prefs.getInt('quran-ar-font-size') ?? 100;

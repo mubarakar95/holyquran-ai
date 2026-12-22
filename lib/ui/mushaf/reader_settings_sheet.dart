@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../providers/quran_page_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../common/app_ui.dart';
+import '../settings/language_screen.dart';
 import '../settings/quran_dressing_screen.dart';
 
 Future<void> showReaderSettings(BuildContext context) {
@@ -39,7 +40,7 @@ class _ReaderSettings extends ConsumerWidget {
 
     Widget label(String text) => Padding(
           padding: const EdgeInsets.fromLTRB(4, 22, 4, 8),
-          child: Text(text.toUpperCase(), style: AppText.eyebrow(colors.muted)),
+          child: Text(text, style: AppText.eyebrow(colors.muted)),
         );
 
     return ListView(
@@ -61,10 +62,11 @@ class _ReaderSettings extends ConsumerWidget {
         AppGroup(
           colors: colors,
           children: [
-            toggle(Icons.translate_rounded, 'Word by word', 'Malayalam meanings under Arabic words', quran.showWordByWord,
+            const LanguageRow(),
+            toggle(Icons.translate_rounded, 'Word by word', '${settings.language.wordLanguage.englishName} meanings under the Arabic', quran.showWordByWord,
                 pages.toggleWordByWord),
             toggle(Icons.swipe_rounded, 'Swipe mode', 'Ayah-by-ayah word cards', quran.showSwipeWBW, pages.toggleSwipeWBW),
-            toggle(Icons.subject_rounded, 'Translation', 'Ayah-by-ayah Malayalam translation', quran.showTranslation,
+            toggle(Icons.subject_rounded, 'Translation', '${settings.language.englishName}, ayah by ayah', quran.showTranslation,
                 pages.toggleTranslation),
             toggle(Icons.auto_stories_rounded, 'Two page mode', 'Open book spread', quran.twoPageMode, pages.toggleTwoPageMode),
             AppRow(
@@ -99,7 +101,7 @@ class _ReaderSettings extends ConsumerWidget {
           max: 200,
           onChanged: (value) => prefs.setArFontSize(value.toInt()),
         ),
-        label('Malayalam text size ${settings.mlFontSize}%'),
+        label('Meaning text size ${settings.mlFontSize}%'),
         Slider(
           value: settings.mlFontSize.toDouble(),
           min: 60,

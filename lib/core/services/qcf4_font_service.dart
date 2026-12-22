@@ -61,7 +61,7 @@ class Qcf4FontService {
             url,
             options: Options(
               responseType: ResponseType.plain,
-              headers: {"User-Agent": "QuranEasyMalayalam/1.0"},
+              headers: {"User-Agent": "HolyQuranAI/1.0"},
             ),
           );
           if (res.data != null && res.statusCode == 200) {
@@ -150,7 +150,7 @@ class Qcf4FontService {
             url,
             options: Options(
               responseType: ResponseType.bytes,
-              headers: {"User-Agent": "QuranEasyMalayalam/1.0"},
+              headers: {"User-Agent": "HolyQuranAI/1.0"},
             ),
           );
           if (res.data != null && res.statusCode == 200) {

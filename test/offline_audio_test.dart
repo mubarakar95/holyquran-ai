@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quran_easy_native/core/models/meaning_language.dart';
 import 'package:quran_easy_native/core/models/quran_types.dart';
 import 'package:quran_easy_native/core/services/offline_audio_service.dart';
 
@@ -22,10 +23,13 @@ void main() {
       final alafasyUrl = getRemoteAudioUrl(alafasy, 1, 1);
       expect(alafasyUrl, 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3');
 
-      final mlUrl = getRemoteMalayalamAudioUrl(1, 1);
+      final mlUrl = translationAudioUrl(MeaningLanguage.byCode('ml').audio!, 1, 1);
       expect(mlUrl, 'https://lalithasaram.net/audio/qtaud/transl/001_001.mp3');
 
-      final mlUrlBaqarah = getRemoteMalayalamAudioUrl(2, 255);
+      final frUrl = translationAudioUrl(MeaningLanguage.byCode('fr').audio!, 2, 1);
+      expect(frUrl, 'https://cdn.islamic.network/quran/audio/128/fr.leclerc/8.mp3');
+
+      final mlUrlBaqarah = translationAudioUrl(MeaningLanguage.byCode('ml').audio!, 2, 255);
       expect(mlUrlBaqarah, 'https://lalithasaram.net/audio/qtaud/transl/002_255.mp3');
     });
 

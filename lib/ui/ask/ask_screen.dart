@@ -14,7 +14,12 @@ import '../common/gemini_key_dialog.dart';
 
 final askServiceProvider = Provider<AskService>((ref) => AskService());
 
-final _malayalam = RegExp('[ഀ-ൿ]');
+/// The cited ayahs in the reader's language, as they become available.
+final _ayahMeaningProvider = FutureProvider.autoDispose.family<String?, String>((ref, verseKey) async {
+  final language = ref.watch(settingsProvider.select((s) => s.language));
+  final surah = int.parse(verseKey.split(':').first);
+  return (await ref.watch(meaningsServiceProvider).translation(language, surah))[verseKey];
+});
 
 /// Ask what the Quran says. Answers cite ayahs, and each opens in the mushaf,
 /// which is where the Arabic is shown.
@@ -31,7 +36,6 @@ class _AskScreenState extends ConsumerState<AskScreen> {
   AskAnswer? _answer;
   String? _status;
   String? _error;
-  bool _inMalayalam = false;
 
   @override
   void dispose() {
@@ -49,13 +53,12 @@ class _AskScreenState extends ConsumerState<AskScreen> {
       _answer = null;
       _error = null;
       _status = 'Thinking…';
-      _inMalayalam = _malayalam.hasMatch(question);
     });
     void finish() => setState(() {
           _running = null;
           _status = null;
         });
-    _running = ref.read(askServiceProvider).ask(question, key).listen(
+    _running = ref.read(askServiceProvider).ask(question, key, language: ref.read(settingsProvider).language.code).listen(
       (event) {
         setState(() {
           if (event is AskSearching) _status = 'Searching: ${event.query}';
@@ -118,7 +121,7 @@ class _AskScreenState extends ConsumerState<AskScreen> {
               textInputAction: TextInputAction.send,
               onSubmitted: (_) => _ask(),
               decoration: const InputDecoration(
-                labelText: 'Your question (English or Malayalam)',
+                labelText: 'Your question',
               ),
             ),
             FilledButton(onPressed: _running == null ? _ask : null, child: const Text('Ask')),
@@ -159,7 +162,7 @@ class _AskScreenState extends ConsumerState<AskScreen> {
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: ListTile(
               title: Text('${ayah.surahName} ${ayah.key}', style: const TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: Text(_inMalayalam ? ayah.ml : ayah.en),
+              subtitle: Text(ref.watch(_ayahMeaningProvider(ayah.key)).valueOrNull ?? ayah.en),
               trailing: Icon(Icons.menu_book_rounded, color: colors.accent),
               onTap: () => _openInMushaf(ayah.key),
             ),

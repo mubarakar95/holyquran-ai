@@ -21,7 +21,7 @@ class SurahBrowser extends ConsumerStatefulWidget {
     super.key,
     required this.onOpenPage,
     this.header = const [],
-    this.padding = const EdgeInsets.all(20),
+    this.padding = const EdgeInsets.all(AppSpace.gutter),
     this.controller,
   });
 
@@ -65,7 +65,7 @@ class _SurahBrowserState extends ConsumerState<SurahBrowser> {
           isDense: true,
         ),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppSpace.gap),
       if (page != null && page >= 1 && page <= TOTAL_PAGES)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
@@ -100,47 +100,32 @@ class _SurahBrowserState extends ConsumerState<SurahBrowser> {
         final i = index - rows.length;
         if (_by == _By.juz) {
           final juz = JUZ_DATA[i];
-          return _entry(colors, juz.number, juz.nameEn, 'Page ${juz.startPage}', juz.name,
-              juz.number == currentJuz, juz.startPage);
+          return _entry(colors, juz.number, juz.nameEn, 'Page ${juz.startPage}', juz.name, juz.number == currentJuz,
+              juz.startPage);
         }
         final n = surahs[i];
         final start = SURAH_PAGE_MAP[n]!;
-        return _entry(colors, n, SURAH_NAMES[n]!.englishName, 'Page $start', SURAH_NAMES[n]!.name,
-            n == currentSurah, start);
+        return _entry(
+            colors, n, SURAH_NAMES[n]!.englishName, 'Page $start', SURAH_NAMES[n]!.name, n == currentSurah, start);
       },
     );
   }
 
-  Widget _entry(AppColors colors, int number, String title, String subtitle, String arabic,
-      bool current, int page) {
+  Widget _entry(AppColors colors, int number, String title, String subtitle, String arabic, bool current, int page) {
     return InkWell(
       onTap: () => widget.onOpenPage(page),
       borderRadius: BorderRadius.circular(AppRadius.tile),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 11),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
         child: Row(
           children: [
-            Container(
-              width: 38,
-              height: 38,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: current ? colors.accent : colors.border.withValues(alpha: 0.5),
-              ),
-              child: Text(
-                '$number',
-                textScaler: TextScaler.noScaling,
-                style: AppText.eyebrow(current ? Colors.white : colors.muted),
-              ),
-            ),
-            const SizedBox(width: 14),
+            NumberBadge(colors: colors, number: number, active: current),
+            const SizedBox(width: AppSpace.pad),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: colors.foreground)),
+                  Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: colors.foreground)),
                   const SizedBox(height: 2),
                   Text(subtitle, style: TextStyle(fontSize: 12, color: colors.muted)),
                 ],

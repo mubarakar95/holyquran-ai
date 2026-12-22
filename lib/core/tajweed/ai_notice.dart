@@ -90,9 +90,9 @@ List<NoticeText> parseNotice(String notice) {
 
 /// The versions to show first: the phone's language if there is one, then
 /// English, the app's language, and Arabic, which is always shown.
-List<NoticeText> noticesFor(List<NoticeText> all, String languageCode) {
+List<NoticeText> noticesFor(List<NoticeText> all, List<String> languageCodes) {
   final picked = <NoticeText>[];
-  for (final code in [languageCode, 'en', 'ml', 'ar']) {
+  for (final code in [...languageCodes, 'en', 'ar']) {
     for (final n in all) {
       if (n.code == code && !picked.contains(n)) picked.add(n);
     }

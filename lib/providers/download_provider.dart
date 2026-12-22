@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
+import '../core/models/meaning_language.dart';
 import '../core/models/quran_types.dart';
 import '../core/services/offline_audio_service.dart';
 import 'service_providers.dart';
+import 'settings_provider.dart';
 
 enum DownloadFilter {
   all,
@@ -12,7 +14,7 @@ enum DownloadFilter {
 
 class DownloadState {
   final Reciter selectedReciter;
-  final bool isMalayalam;
+  final bool translated;
   final Map<int, SurahDownloadInfo> surahInfoMap;
   final int? downloadingSurah;
   final int currentProgress;
@@ -28,7 +30,7 @@ class DownloadState {
 
   const DownloadState({
     required this.selectedReciter,
-    required this.isMalayalam,
+    required this.translated,
     required this.surahInfoMap,
     this.downloadingSurah,
     this.currentProgress = 0,
@@ -52,7 +54,7 @@ class DownloadState {
 
   DownloadState copyWith({
     Reciter? selectedReciter,
-    bool? isMalayalam,
+    bool? translated,
     Map<int, SurahDownloadInfo>? surahInfoMap,
     int? Function()? downloadingSurah,
     int? currentProgress,
@@ -68,7 +70,7 @@ class DownloadState {
   }) {
     return DownloadState(
       selectedReciter: selectedReciter ?? this.selectedReciter,
-      isMalayalam: isMalayalam ?? this.isMalayalam,
+      translated: translated ?? this.translated,
       surahInfoMap: surahInfoMap ?? this.surahInfoMap,
       downloadingSurah: downloadingSurah != null ? downloadingSurah() : this.downloadingSurah,
       currentProgress: currentProgress ?? this.currentProgress,
@@ -93,14 +95,18 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
   DownloadNotifier(this._ref)
       : super(DownloadState(
           selectedReciter: RECITERS[0],
-          isMalayalam: false,
+          translated: false,
           surahInfoMap: {},
         )) {
     refreshStatus();
   }
 
+  /// The recording being shown, or null while showing a reciter.
+  TranslationAudio? get _translation =>
+      state.translated ? _ref.read(settingsProvider).language.audio : null;
+
   String get currentReciterKey =>
-      state.isMalayalam ? 'malayalam' : state.selectedReciter.id;
+      _translation?.key ?? state.selectedReciter.id;
 
   Future<void> refreshStatus() async {
     final offline = _ref.read(offlineAudioServiceProvider);
@@ -122,18 +128,18 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
     }
     state = state.copyWith(
       selectedReciter: reciter,
-      isMalayalam: false,
+      translated: false,
       errorMessage: () => null,
     );
     refreshStatus();
   }
 
-  void toggleMalayalam(bool isMl) {
+  void showTranslation(bool translated) {
     if (state.downloadingSurah != null || state.isBatchDownloading) {
       cancelDownload();
     }
     state = state.copyWith(
-      isMalayalam: isMl,
+      translated: translated,
       errorMessage: () => null,
     );
     refreshStatus();
@@ -164,7 +170,7 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
       await offline.downloadSurahAudio(
         reciter: state.selectedReciter,
         surahNumber: surahNumber,
-        isMalayalam: state.isMalayalam,
+        translation: _translation,
         cancelToken: _cancelToken,
         onProgress: (current, total) {
           state = state.copyWith(
@@ -229,7 +235,7 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
         await offline.downloadSurahAudio(
           reciter: state.selectedReciter,
           surahNumber: surahNum,
-          isMalayalam: state.isMalayalam,
+          translation: _translation,
           cancelToken: _cancelToken,
           onProgress: (current, total) {
             state = state.copyWith(

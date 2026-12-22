@@ -142,7 +142,7 @@ def response(retriever: Retriever, language: str, kind: str, points=(), seen=())
             "surah_name": corpus.surahs[a.surah].transliteration,
             "arabic": a.arabic, "en": a.en, "ml": a.ml,
         })
-    text = guardrails.MESSAGES[language]
+    text = guardrails.messages(language)
     return {
         "kind": kind,
         "message": "" if kind == "answer" else text[kind],
@@ -159,7 +159,7 @@ async def run(model: Any, retriever: Retriever, api_key: str, question: str, lan
         yield "answer", response(retriever, language, "ruling")
         return
 
-    name = "Malayalam" if language == "ml" else "English"
+    name = guardrails.ANSWER_LANGUAGES.get(language, "English")
     state: State = {
         "messages": [SystemMessage(PROMPT.format(language=name)), HumanMessage(question)],
         "seen": [],

@@ -28,23 +28,32 @@ enum WordStatus {
 @immutable
 class VocabularyWord {
   final String arabic;
-  final String malayalam;
+  /// What it means, in the reader's language. The bundled list is Malayalam.
+  final String meaning;
   final int wordCount;
   final int count;
   final List<String> verses;
 
   const VocabularyWord({
     required this.arabic,
-    required this.malayalam,
+    required this.meaning,
     required this.wordCount,
     required this.count,
     required this.verses,
   });
 
+  VocabularyWord withMeaning(String meaning) => VocabularyWord(
+        arabic: arabic,
+        meaning: meaning,
+        wordCount: wordCount,
+        count: count,
+        verses: verses,
+      );
+
   factory VocabularyWord.fromJson(Map<String, dynamic> json) {
     return VocabularyWord(
       arabic: json['arabic'] as String? ?? '',
-      malayalam: json['malayalam'] as String? ?? '',
+      meaning: json['malayalam'] as String? ?? '',
       wordCount: json['wordCount'] as int? ?? 1,
       count: json['count'] as int? ?? 1,
       verses: (json['verses'] as List<dynamic>? ?? []).cast<String>(),
@@ -53,7 +62,7 @@ class VocabularyWord {
 
   Map<String, dynamic> toJson() => {
     'arabic': arabic,
-    'malayalam': malayalam,
+    'malayalam': meaning,
     'wordCount': wordCount,
     'count': count,
     'verses': verses,

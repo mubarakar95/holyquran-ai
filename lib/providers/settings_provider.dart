@@ -1,8 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/models/meaning_language.dart';
 import '../core/theme/app_theme.dart';
 import 'service_providers.dart';
 
 class SettingsState {
+  /// What the Quran's meaning is shown, heard and practised in.
+  final MeaningLanguage language;
   final AppThemeMode theme;
   final int arFontSize;
   final int mlFontSize;
@@ -15,6 +21,7 @@ class SettingsState {
   final String geminiApiKey;
 
   const SettingsState({
+    required this.language,
     required this.theme,
     required this.arFontSize,
     required this.mlFontSize,
@@ -28,6 +35,7 @@ class SettingsState {
   });
 
   SettingsState copyWith({
+    MeaningLanguage? language,
     AppThemeMode? theme,
     int? arFontSize,
     int? mlFontSize,
@@ -40,6 +48,7 @@ class SettingsState {
     String? geminiApiKey,
   }) {
     return SettingsState(
+      language: language ?? this.language,
       theme: theme ?? this.theme,
       arFontSize: arFontSize ?? this.arFontSize,
       mlFontSize: mlFontSize ?? this.mlFontSize,
@@ -59,6 +68,10 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
 
   SettingsNotifier(this._ref)
       : super(SettingsState(
+          language: switch (_ref.read(localStorageServiceProvider).language) {
+            final code? => MeaningLanguage.byCode(code),
+            null => MeaningLanguage.forLocale(Platform.localeName),
+          },
           theme: AppThemeMode.fromString(_ref.read(localStorageServiceProvider).theme),
           arFontSize: _ref.read(localStorageServiceProvider).arFontSize,
           mlFontSize: _ref.read(localStorageServiceProvider).mlFontSize,
@@ -70,6 +83,11 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
           surahHeaderDress: _ref.read(localStorageServiceProvider).surahHeaderDress,
           geminiApiKey: _ref.read(localStorageServiceProvider).geminiApiKey,
         ));
+
+  void setLanguage(MeaningLanguage language) {
+    state = state.copyWith(language: language);
+    _ref.read(localStorageServiceProvider).language = language.code;
+  }
 
   void setTheme(AppThemeMode mode) {
     state = state.copyWith(theme: mode);

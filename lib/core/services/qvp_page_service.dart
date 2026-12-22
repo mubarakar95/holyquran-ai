@@ -90,7 +90,7 @@ class QvpPageService {
             url,
             options: Options(
               responseType: ResponseType.bytes,
-              headers: {"User-Agent": "QuranEasyMalayalam/1.0"},
+              headers: {"User-Agent": "HolyQuranAI/1.0"},
               sendTimeout: const Duration(seconds: 10),
               receiveTimeout: const Duration(seconds: 15),
             ),

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
+import '../models/meaning_language.dart';
 import '../models/quran_types.dart';
 
 const List<int> SURAH_AYAH_COUNTS = [
@@ -42,13 +43,8 @@ String getRemoteAudioUrl(Reciter reciter, int surahNumber, int ayahInSurah) {
   return '${reciter.audioBase}/$s$a.mp3';
 }
 
-const String LALITHASARAM_AUDIO_BASE = "https://lalithasaram.net/audio/qtaud/transl";
-
-String getRemoteMalayalamAudioUrl(int surahNumber, int ayahInSurah) {
-  final s = surahNumber.toString().padLeft(3, '0');
-  final a = ayahInSurah.toString().padLeft(3, '0');
-  return '$LALITHASARAM_AUDIO_BASE/${s}_$a.mp3';
-}
+String translationAudioUrl(TranslationAudio audio, int surahNumber, int ayahInSurah) =>
+    audio.url(surahNumber, ayahInSurah, numberInQuran: getGlobalAyahNumber(surahNumber, ayahInSurah));
 
 class SurahDownloadInfo {
   final int surahNumber;
@@ -105,7 +101,7 @@ class OfflineAudioService {
     required String reciterKey,
     required int surahNumber,
     required int ayahNumber,
-    required bool isMalayalam,
+    required TranslationAudio? translation,
   }) async {
     final file = await getAudioFile(reciterKey, surahNumber, ayahNumber);
     if (await file.exists() && (await file.length()) > 0) {
@@ -114,8 +110,8 @@ class OfflineAudioService {
 
     try {
       await file.parent.create(recursive: true);
-      final url = isMalayalam
-          ? getRemoteMalayalamAudioUrl(surahNumber, ayahNumber)
+      final url = translation != null
+          ? translationAudioUrl(translation, surahNumber, ayahNumber)
           : getRemoteAudioUrl(reciter!, surahNumber, ayahNumber);
 
       final tmpFile = File('${file.path}.tmp_${DateTime.now().millisecondsSinceEpoch}');
@@ -123,7 +119,7 @@ class OfflineAudioService {
         url,
         tmpFile.path,
         options: Options(
-          headers: {"User-Agent": "QuranEasyMalayalam/1.0"},
+          headers: {"User-Agent": "HolyQuranAI/1.0"},
           sendTimeout: const Duration(seconds: 15),
           receiveTimeout: const Duration(seconds: 30),
         ),
@@ -266,11 +262,11 @@ class OfflineAudioService {
   Future<void> downloadSurahAudio({
     required Reciter reciter,
     required int surahNumber,
-    bool isMalayalam = false,
+    TranslationAudio? translation,
     void Function(int current, int total)? onProgress,
     CancelToken? cancelToken,
   }) async {
-    final reciterKey = isMalayalam ? 'malayalam' : reciter.id;
+    final reciterKey = translation?.key ?? reciter.id;
     final totalAyahs = SURAH_AYAH_COUNTS[surahNumber - 1];
 
     // Identify which ayahs still need downloading
@@ -309,7 +305,7 @@ class OfflineAudioService {
           reciterKey: reciterKey,
           surahNumber: surahNumber,
           ayahNumber: ayah,
-          isMalayalam: isMalayalam,
+          translation: translation,
           cancelToken: cancelToken,
         );
 
@@ -327,15 +323,15 @@ class OfflineAudioService {
     required String reciterKey,
     required int surahNumber,
     required int ayahNumber,
-    required bool isMalayalam,
+    required TranslationAudio? translation,
     CancelToken? cancelToken,
     int maxRetries = 3,
   }) async {
     final file = await getAudioFile(reciterKey, surahNumber, ayahNumber);
     await file.parent.create(recursive: true);
 
-    final url = isMalayalam
-        ? getRemoteMalayalamAudioUrl(surahNumber, ayahNumber)
+    final url = translation != null
+        ? translationAudioUrl(translation, surahNumber, ayahNumber)
         : getRemoteAudioUrl(reciter, surahNumber, ayahNumber);
 
     final tmpFile = File('${file.path}.tmp');
@@ -359,7 +355,7 @@ class OfflineAudioService {
           tmpFile.path,
           cancelToken: cancelToken,
           options: Options(
-            headers: {"User-Agent": "QuranEasyMalayalam/1.0"},
+            headers: {"User-Agent": "HolyQuranAI/1.0"},
             sendTimeout: const Duration(seconds: 15),
             receiveTimeout: const Duration(seconds: 25),
           ),

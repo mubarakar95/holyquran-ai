@@ -26,6 +26,8 @@ class _AudioPlayerWidgetState extends ConsumerState<AudioPlayerWidget> {
     final audioState = ref.watch(audioPlayerProvider);
     final settings = ref.watch(settingsProvider);
     final colors = AppColors.fromMode(settings.theme);
+    final language = settings.language;
+    final hasTranslation = language.audio != null;
 
     final timingReports = ref.watch(timingReportProvider);
     final currentVerse = audioState.currentVerseKey;
@@ -102,34 +104,36 @@ class _AudioPlayerWidgetState extends ConsumerState<AudioPlayerWidget> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        // Mode Selector (Ar, Ml, Both)
+                        // Mode Selector (Arabic, translation, both)
                         Row(
                           children: [
-                            _buildModeChip('Ar', AudioMode.arabic, audioState.audioMode, colors, () {
+                            _buildModeChip('AR', AudioMode.arabic, audioState.audioMode, colors, () {
                               audioNotifier.setAudioMode(AudioMode.arabic);
                             }),
+                            if (hasTranslation) ...[
                             const SizedBox(width: 4),
-                            _buildModeChip('Ml', AudioMode.malayalam, audioState.audioMode, colors, () {
-                              audioNotifier.setAudioMode(AudioMode.malayalam);
+                            _buildModeChip(language.code.toUpperCase(), AudioMode.translation, audioState.audioMode, colors, () {
+                              audioNotifier.setAudioMode(AudioMode.translation);
                             }),
                             const SizedBox(width: 4),
-                            _buildModeChip('Ml+Ar', AudioMode.both, audioState.audioMode, colors, () {
+                            _buildModeChip('${language.code.toUpperCase()}+AR', AudioMode.both, audioState.audioMode, colors, () {
                               audioNotifier.setAudioMode(AudioMode.both);
                             }),
+                            ],
                           ],
                         ),
 
                         // Speed selectors
                         Row(
                           children: [1.0, 1.25, 1.5, 2.0].map((spd) {
-                            final curSpd = audioState.audioMode == AudioMode.malayalam
+                            final curSpd = audioState.audioMode == AudioMode.translation
                                 ? audioState.malayalamPlaybackRate
                                 : audioState.arabicPlaybackRate;
                             final isSel = curSpd == spd;
 
                             return GestureDetector(
                               onTap: () {
-                                if (audioState.audioMode == AudioMode.malayalam) {
+                                if (audioState.audioMode == AudioMode.translation) {
                                   audioNotifier.setMalayalamSpeed(spd);
                                 } else {
                                   audioNotifier.setArabicSpeed(spd);
@@ -160,7 +164,7 @@ class _AudioPlayerWidgetState extends ConsumerState<AudioPlayerWidget> {
                       ],
                     ),
 
-                    if (audioState.audioMode == AudioMode.both) ...[
+                    if (audioState.audioMode == AudioMode.both && language.code == 'ml') ...[
                       const SizedBox(height: 8),
                       GestureDetector(
                         onTap: audioNotifier.toggleSegmentedMode,

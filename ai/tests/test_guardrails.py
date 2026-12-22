@@ -1,6 +1,6 @@
 import pytest
 
-from quran_ai.guardrails import is_ruling_request, verify
+from quran_ai.guardrails import ANSWER_LANGUAGES, is_ruling_request, messages, verify
 
 
 @pytest.mark.parametrize("question", [
@@ -30,3 +30,12 @@ def test_only_cited_retrieved_and_arabic_free_points_survive():
         "not a point",
     ]
     assert verify(points, seen) == [{"text": "fine", "refs": ["1:1"]}]
+
+
+def test_fixed_texts_exist_for_every_language():
+    for code in [*ANSWER_LANGUAGES, "ur", "xx"]:
+        assert set(messages(code)) == set(messages("en"))
+
+
+def test_languages_in_arabic_letters_are_answered_in_english():
+    assert not {"ur", "fa", "ps", "ar"} & set(ANSWER_LANGUAGES)

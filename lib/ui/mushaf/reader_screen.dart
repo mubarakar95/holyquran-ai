@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/models/qcf4_models.dart';
 import '../../core/models/recitation.dart';
 import '../../core/models/surah_pages.dart';
+import '../../core/models/quran_types.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/app_tab_provider.dart';
 import '../../providers/audio_player_provider.dart';
@@ -57,6 +58,42 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     _recite = ref.read(reciteProvider.notifier);
     WidgetsBinding.instance.addObserver(this);
     _barsTimer = Timer(_barsLinger, () => _setBarsHidden(true));
+    WidgetsBinding.instance.addPostFrameCallback((_) => _takeUpIntent());
+  }
+
+  /// Begins what another screen sent the reader here to do.
+  Future<void> _takeUpIntent() async {
+    if (!mounted) return;
+    final intent = ref.read(readerIntentProvider);
+    if (intent == null) return;
+    ref.read(readerIntentProvider.notifier).state = null;
+    final verseKey = intent.verseKey;
+    if (verseKey != null) {
+      final target = (await ref.read(quranDataServiceProvider).loadVersePageMap())[verseKey];
+      if (!mounted) return;
+      final quran = ref.read(quranPageProvider.notifier);
+      final from = ref.read(quranPageProvider).currentPage;
+      if (target != null && target != from) {
+        ref.read(readingPlaceProvider.notifier).keep(from);
+        quran.goToPage(target);
+      }
+      quran.setHighlightVerseKey(verseKey);
+    }
+    final page = ref.read(quranPageProvider).currentPage;
+    switch (intent.task) {
+      case ReaderTask.reciteHidden:
+        if (!ref.read(reciteProvider).hideText) _recite.toggleHideText();
+        await _startReciting(page);
+      case ReaderTask.listenRepeat:
+        ref.read(audioPlayerProvider.notifier).setRepeatMode(QuranRepeatMode.ayah);
+        await _listen(page);
+      case ReaderTask.listen:
+        // Plain listening reads on, even if the last drill repeated one ayah.
+        if (ref.read(audioPlayerProvider).repeatMode == QuranRepeatMode.ayah) {
+          ref.read(audioPlayerProvider.notifier).setRepeatMode(QuranRepeatMode.none);
+        }
+        await _listen(page);
+    }
   }
 
   @override

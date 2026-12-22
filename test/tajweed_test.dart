@@ -113,9 +113,9 @@ void main() {
     });
 
     test('always shows Arabic, and the phone\'s language first', () {
-      expect(noticesFor(all, 'fr').map((n) => n.code), ['fr', 'en', 'ml', 'ar']);
-      expect(noticesFor(all, 'xx').map((n) => n.code), ['en', 'ml', 'ar']);
-      expect(noticesFor(all, 'ar').map((n) => n.code), ['ar', 'en', 'ml']);
+      expect(noticesFor(all, ['fr', 'ml']).map((n) => n.code), ['fr', 'ml', 'en', 'ar']);
+      expect(noticesFor(all, ['xx', 'xx']).map((n) => n.code), ['en', 'ar']);
+      expect(noticesFor(all, ['ar', 'ar']).map((n) => n.code), ['ar', 'en']);
     });
   });
 

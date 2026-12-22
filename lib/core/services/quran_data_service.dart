@@ -17,12 +17,11 @@ class QuranDataService {
   Map<String, dynamic>? _arMlAlignmentsLocal;
 
   final Map<int, PageData> _uthmaniPageCache = {};
-  final Map<int, Map<String, String>> _translationPageCache = {};
 
   QuranDataService([Dio? dio]) : _dio = dio ?? Dio();
 
-  // ── Word-by-Word Malayalam dictionary ─────────────────────────────────────
-  Future<Map<String, List<String>>> loadMalayalamWBW() async {
+  // ── Malayalam word meanings, part of the app ─────────────────────────────────────
+  Future<Map<String, List<String>>> loadMalayalamWords() async {
     if (_wbwData != null) return _wbwData!;
     final str = await rootBundle.loadString('assets/data/malayalam-wbw.json');
     final map = jsonDecode(str) as Map<String, dynamic>;
@@ -114,7 +113,7 @@ class QuranDataService {
       final res = await _dio.get(
         'https://api.alquran.cloud/v1/page/$page/quran-uthmani',
         options: Options(
-          headers: {"User-Agent": "QuranEasyMalayalam/1.0"},
+          headers: {"User-Agent": "HolyQuranAI/1.0"},
           sendTimeout: const Duration(seconds: 5),
           receiveTimeout: const Duration(seconds: 5),
         ),
@@ -130,38 +129,5 @@ class QuranDataService {
       debugPrint('Error fetching uthmani page $page: $e');
     }
     return PageData(number: page, ayahs: []);
-  }
-
-  // ── Fetch Malayalam translation page ─────────────────────────────────────
-  Future<Map<String, String>> fetchTranslationPage(int page) async {
-    if (_translationPageCache.containsKey(page)) {
-      return _translationPageCache[page]!;
-    }
-
-    try {
-      final res = await _dio.get(
-        'https://api.alquran.cloud/v1/page/$page/$MALAYALAM_EDITION',
-        options: Options(
-          headers: {"User-Agent": "QuranEasyMalayalam/1.0"},
-          sendTimeout: const Duration(seconds: 5),
-          receiveTimeout: const Duration(seconds: 5),
-        ),
-      );
-
-      if (res.statusCode == 200 && res.data != null) {
-        final ayahs = res.data['data']['ayahs'] as List<dynamic>;
-        final map = <String, String>{};
-        for (final a in ayahs) {
-          final surahNum = a['surah']['number'];
-          final ayahInSurah = a['numberInSurah'];
-          map['$surahNum:$ayahInSurah'] = a['text'] as String? ?? '';
-        }
-        _translationPageCache[page] = map;
-        return map;
-      }
-    } catch (e) {
-      debugPrint('Error fetching translation page $page: $e');
-    }
-    return <String, String>{};
   }
 }

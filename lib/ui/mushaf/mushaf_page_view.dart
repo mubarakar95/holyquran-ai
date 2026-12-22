@@ -351,7 +351,7 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
     final surahHeaderDress = surahHeaderDressAsync.value;
     final frameDressAsync = ref.watch(frameDressProvider);
     final frameDressData = frameDressAsync.value;
-    final wbwAsync = ref.watch(wbwDataProvider);
+    final wbwAsync = ref.watch(wbwDataProvider(widget.pageNumber));
     // A preview needs no text from the network.
     final uthmaniAsync = widget.pageOnly ? null : ref.watch(uthmaniPageProvider(widget.pageNumber));
     final translationAsync = widget.pageOnly ? null : ref.watch(translationPageProvider(widget.pageNumber));
@@ -576,7 +576,7 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
                 if (translation.isNotEmpty)
                   Text(
                     translation,
-                    textDirection: TextDirection.ltr,
+                    textDirection: settings.language.rightToLeft ? TextDirection.rtl : TextDirection.ltr,
                     style: TextStyle(
                       fontSize: (14 * (settings.mlFontSize / 100)),
                       color: colors.foreground.withValues(alpha: 0.85),
@@ -1461,7 +1461,7 @@ class _QvpPagePainter extends CustomPainter {
       }
     }
 
-    // 5. Word-by-Word Malayalam text overlay if enabled
+    // 5. Word-by-word meanings overlay if enabled
     if (pageState.showWordByWord) {
       final double fontSizeInPageUnits = (5.0 * (settings.mlFontSize / 100.0)).clamp(4.0, 7.5);
       final isDark = settings.theme == AppThemeMode.dark;
@@ -1490,10 +1490,16 @@ class _QvpPagePainter extends CustomPainter {
 
             final tp = TextPainter(
               text: TextSpan(text: meaning, style: isSelected ? selectedTextStyle : textStyle),
-              textDirection: TextDirection.ltr,
+              textDirection: settings.language.wordLanguage.rightToLeft ? TextDirection.rtl : TextDirection.ltr,
               maxLines: 1,
             );
             tp.layout();
+            // A gloss much wider than its word would run into the next one.
+            final room = word.width * 1.15;
+            if (tp.width > room) {
+              tp.textScaler = TextScaler.linear((room / tp.width).clamp(0.5, 1.0));
+              tp.layout();
+            }
             final textX = word.centerX - tp.width / 2.0;
             final textY = word.y1 + 0.6;
 

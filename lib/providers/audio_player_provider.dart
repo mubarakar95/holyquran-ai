@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:audio_session/audio_session.dart';
+import '../core/models/meaning_language.dart';
 import '../core/models/quran_types.dart';
 import '../core/services/offline_audio_service.dart';
 import '../core/services/ml_audio_segments_service.dart';
@@ -138,6 +139,11 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
     _initAudioSession();
     _initAudioListeners();
     _initCurrentAyahs();
+    // What was loaded belongs to the old language.
+    _ref.listen(settingsProvider.select((s) => s.language), (_, __) {
+      _malayalamSegments = {};
+      if (state.audioMode != AudioMode.arabic) stop();
+    });
   }
 
   void _initCurrentAyahs() {
@@ -198,7 +204,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
       }
 
       if (ps.processingState == ProcessingState.completed && isArActive) {
-        if (state.audioMode == AudioMode.both && state.segmentedMode) {
+        if (state.audioMode == AudioMode.both && _byClause) {
           final isLastClause = _currentClauses.length <= 1 ||
               state.currentClauseIndex >= _currentClauses.length - 1;
           if (isLastClause) {
@@ -223,7 +229,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
         );
         _handleArabicPositionHighlight(pos);
 
-        if (state.audioMode == AudioMode.both && state.segmentedMode && !_isTransitioning) {
+        if (state.audioMode == AudioMode.both && _byClause && !_isTransitioning) {
           final isLastClause = _currentClauses.length <= 1 ||
               state.currentClauseIndex >= _currentClauses.length - 1;
           if (!isLastClause && _targetArEndMs > 0 && pos.inMilliseconds >= _targetArEndMs - 80) {
@@ -241,9 +247,9 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
       }
     });
 
-    // ── Malayalam Player Listeners ──
+    // ── Translation Player Listeners ──
     _mlStateSub = _mlPlayer.playerStateStream.listen((ps) {
-      final isMlActive = state.audioMode == AudioMode.malayalam ||
+      final isMlActive = state.audioMode == AudioMode.translation ||
           (state.audioMode == AudioMode.both && state.clausePhase == ClausePhase.ml);
 
       if (isMlActive) {
@@ -255,7 +261,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
 
       if (ps.processingState == ProcessingState.completed && isMlActive) {
         if (state.audioMode == AudioMode.both) {
-          if (state.segmentedMode) {
+          if (_byClause) {
             _scheduleTransitionToAr(state.currentClauseIndex);
           } else {
             _scheduleTransitionToArFull();
@@ -267,7 +273,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
     });
 
     _mlPosSub = _mlPlayer.positionStream.listen((pos) {
-      final isMlActive = state.audioMode == AudioMode.malayalam ||
+      final isMlActive = state.audioMode == AudioMode.translation ||
           (state.audioMode == AudioMode.both && state.clausePhase == ClausePhase.ml);
 
       if (isMlActive) {
@@ -277,7 +283,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
         );
         _handleMalayalamPositionHighlight(pos);
 
-        if (state.audioMode == AudioMode.both && state.segmentedMode && !_isTransitioning) {
+        if (state.audioMode == AudioMode.both && _byClause && !_isTransitioning) {
           if (_targetMlEndMs > 0 && pos.inMilliseconds >= _targetMlEndMs - 80) {
             _mlPlayer.pause();
             _scheduleTransitionToAr(state.currentClauseIndex);
@@ -287,7 +293,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
     });
 
     _mlDurSub = _mlPlayer.durationStream.listen((dur) {
-      if (state.audioMode == AudioMode.malayalam ||
+      if (state.audioMode == AudioMode.translation ||
           (state.audioMode == AudioMode.both && state.clausePhase == ClausePhase.ml)) {
         state = state.copyWith(duration: dur ?? Duration.zero);
       }
@@ -359,10 +365,12 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
     _transitionTimer?.cancel();
     _isTransitioning = false;
 
-    final mode = modeOverride ?? state.audioMode;
-    if (modeOverride != null) {
-      state = state.copyWith(audioMode: modeOverride);
-      _ref.read(localStorageServiceProvider).audioMode = modeOverride.name;
+    // Without a recording in the reader's language, only the Arabic can play.
+    final asked = modeOverride ?? state.audioMode;
+    final mode = _translationAudio == null ? AudioMode.arabic : asked;
+    if (mode != state.audioMode) {
+      state = state.copyWith(audioMode: mode);
+      _ref.read(localStorageServiceProvider).audioMode = mode.name;
     }
 
     final parts = verseKey.split(':');
@@ -385,6 +393,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
     _ref.read(quranPageProvider.notifier).setHighlightVerseKey(verseKey);
 
     final offlineService = _ref.read(offlineAudioServiceProvider);
+    final translationAudio = _translationAudio;
 
     if (mode == AudioMode.arabic) {
       try {
@@ -421,7 +430,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
             reciterKey: state.reciter.id,
             surahNumber: surahNum,
             ayahNumber: ayahNum,
-            isMalayalam: false,
+            translation: null,
           );
         }
 
@@ -443,7 +452,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
         debugPrint('[AudioPlayer] Error playing Arabic audio: $e');
         state = state.copyWith(isBuffering: false, isPlaying: false);
       }
-    } else if (mode == AudioMode.malayalam) {
+    } else if (mode == AudioMode.translation) {
       try {
         await _arPlayer.stop();
         await _mlPlayer.stop();
@@ -452,12 +461,12 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
       _loadMalayalamSegments(surahNum, ayahNum);
 
       try {
-        final localPath = await offlineService.getLocalAudioPathIfExists('malayalam', surahNum, ayahNum);
+        final localPath = await offlineService.getLocalAudioPathIfExists(translationAudio!.key, surahNum, ayahNum);
         if (_playingVerseKey != verseKey) return;
         if (localPath != null) {
           await _mlPlayer.setFilePath(localPath);
         } else {
-          final url = getRemoteMalayalamAudioUrl(surahNum, ayahNum);
+          final url = translationAudioUrl(translationAudio, surahNum, ayahNum);
           try {
             await _mlPlayer.setUrl(url);
           } catch (e) {
@@ -470,10 +479,10 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
           // Cache on-demand in background for future offline playback
           offlineService.cacheAyahAudio(
             reciter: null,
-            reciterKey: 'malayalam',
+            reciterKey: translationAudio.key,
             surahNumber: surahNum,
             ayahNumber: ayahNum,
-            isMalayalam: true,
+            translation: translationAudio,
           );
         }
 
@@ -505,7 +514,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
 
         _preCacheNextAyahs(offlineService, mode, surahNum, ayahNum);
       } catch (e) {
-        debugPrint('[AudioPlayer] Error playing Malayalam audio: $e');
+        debugPrint('[AudioPlayer] Error playing translation audio: $e');
         state = state.copyWith(isBuffering: false, isPlaying: false);
       }
     } else {
@@ -532,39 +541,39 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
               reciterKey: state.reciter.id,
               surahNumber: surahNum,
               ayahNumber: ayahNum,
-              isMalayalam: false,
+              translation: null,
             );
           }
           _arPlayer.setSpeed(state.arabicPlaybackRate);
         } catch (_) {}
       });
 
-      // Prepare Malayalam
+      // Prepare the translation
       try {
-        final mlLocalPath = await offlineService.getLocalAudioPathIfExists('malayalam', surahNum, ayahNum);
+        final mlLocalPath = await offlineService.getLocalAudioPathIfExists(translationAudio!.key, surahNum, ayahNum);
         if (_playingVerseKey != verseKey) return;
         if (mlLocalPath != null) {
           await _mlPlayer.setFilePath(mlLocalPath);
         } else {
-          final url = getRemoteMalayalamAudioUrl(surahNum, ayahNum);
+          final url = translationAudioUrl(translationAudio, surahNum, ayahNum);
           await _mlPlayer.setUrl(url);
           offlineService.cacheAyahAudio(
             reciter: null,
-            reciterKey: 'malayalam',
+            reciterKey: translationAudio.key,
             surahNumber: surahNum,
             ayahNumber: ayahNum,
-            isMalayalam: true,
+            translation: translationAudio,
           );
         }
         if (_playingVerseKey != verseKey) return;
         await _mlPlayer.setSpeed(state.malayalamPlaybackRate);
       } catch (e) {
-        debugPrint('[AudioPlayer] Error preparing Malayalam audio in dual mode: $e');
+        debugPrint('[AudioPlayer] Error preparing translation audio in dual mode: $e');
       }
 
       _preCacheNextAyahs(offlineService, mode, surahNum, ayahNum);
 
-      if (state.segmentedMode) {
+      if (_byClause) {
         _currentClauses = [AyahClause(startMs: 0, endMs: 999999, wordIndices: const [])];
         final initialClause = initialWordIndex != null
             ? (_findClauseIndexForWord(initialWordIndex) ?? 0)
@@ -617,7 +626,15 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
     }
   }
 
+  /// The recording of the chosen language, or null when it has none.
+  TranslationAudio? get _translationAudio => _ref.read(settingsProvider).language.audio;
+
+  /// Only the Malayalam recording has been timed clause by clause.
+  bool get _timed => _ref.read(settingsProvider).language.code == 'ml';
+  bool get _byClause => _timed && state.segmentedMode;
+
   void _loadMalayalamSegments(int surahNum, int ayahNum, {void Function(AyahSegments)? onReady}) {
+    if (!_timed) return;
     final pageNum = _ref.read(quranPageProvider).currentPage;
     final geminiKey = _ref.read(settingsProvider).geminiApiKey;
     final vk = '$surahNum:$ayahNum';
@@ -630,7 +647,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
     }
 
     // In Malayalam-only mode without segmentation, linear playback doesn't need AI generation
-    if (state.audioMode == AudioMode.malayalam && !state.segmentedMode) {
+    if (state.audioMode == AudioMode.translation && !_byClause) {
       return;
     }
 
@@ -654,7 +671,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
 
           // Immediately update highlight if playback already started
           if (state.isPlaying &&
-              (state.audioMode == AudioMode.malayalam ||
+              (state.audioMode == AudioMode.translation ||
                   (state.audioMode == AudioMode.both && state.clausePhase == ClausePhase.ml))) {
             _handleMalayalamPositionHighlight(_mlPlayer.position);
           }
@@ -695,7 +712,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
     int startMs = 0;
     int endMs = _arPlayer.duration?.inMilliseconds ?? 999999;
 
-    if (state.segmentedMode && _currentClauses.length > 1 && clause != null) {
+    if (_byClause && _currentClauses.length > 1 && clause != null) {
       final timings = _ref.read(audioSegmentsServiceProvider).getArabicClauseTimings(
         verseKey: vk,
         wordIndices: clause.wordIndices,
@@ -746,7 +763,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
     final clause = cIdx < _currentClauses.length ? _currentClauses[cIdx] : null;
     int startMs = 0;
 
-    if (state.segmentedMode && _currentClauses.length > 1 && clause != null) {
+    if (_byClause && _currentClauses.length > 1 && clause != null) {
       if (cIdx > 0 && _currentClauses[cIdx - 1].endMs > 0) {
         final minStartMs = _currentClauses[cIdx - 1].endMs;
         startMs = max(clause.startMs, minStartMs);
@@ -796,7 +813,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
   }
 
   void seek(Duration pos) {
-    if (state.audioMode == AudioMode.malayalam ||
+    if (state.audioMode == AudioMode.translation ||
         (state.audioMode == AudioMode.both && state.clausePhase == ClausePhase.ml)) {
       _mlPlayer.seek(pos);
     } else {
@@ -894,7 +911,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
     _isTransitioning = false;
 
     final isSameAyah = _playingVerseKey == verseKey;
-    final activePlayer = state.audioMode == AudioMode.malayalam ? _mlPlayer : _arPlayer;
+    final activePlayer = state.audioMode == AudioMode.translation ? _mlPlayer : _arPlayer;
     final isLoaded = isSameAyah && activePlayer.audioSource != null;
 
     if (!isLoaded) {
@@ -920,7 +937,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
           bundle: false,
         ),
       );
-    } else if (state.audioMode == AudioMode.malayalam) {
+    } else if (state.audioMode == AudioMode.translation) {
       final targetMs = _resolveMalayalamWordTimestamp(verseKey, wordIndex);
       await _mlPlayer.seek(Duration(milliseconds: targetMs));
       await _mlPlayer.play();
@@ -952,7 +969,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
       }
     } else {
       // AudioMode.both
-      if (state.segmentedMode && _currentClauses.isNotEmpty) {
+      if (_byClause && _currentClauses.isNotEmpty) {
         final cIdx = _findClauseIndexForWord(wordIndex) ?? 0;
         if (state.clausePhase == ClausePhase.ar) {
           await _playArabicClause(cIdx);
@@ -1014,7 +1031,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
       return;
     }
 
-    final activePlayer = state.audioMode == AudioMode.malayalam ? _mlPlayer : _arPlayer;
+    final activePlayer = state.audioMode == AudioMode.translation ? _mlPlayer : _arPlayer;
     final isLoaded = _playingVerseKey == targetKey && activePlayer.audioSource != null;
 
     if (!isLoaded) {
@@ -1035,7 +1052,7 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
           }
           await _arPlayer.play();
         }
-      } else if (state.audioMode == AudioMode.malayalam) {
+      } else if (state.audioMode == AudioMode.translation) {
         if (_mlPlayer.processingState == ProcessingState.completed) {
           await _mlPlayer.seek(Duration.zero);
         }
@@ -1104,16 +1121,17 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
                 reciterKey: state.reciter.id,
                 surahNumber: nSurah,
                 ayahNumber: nAyah,
-                isMalayalam: false,
+                translation: null,
               );
             }
-            if (mode == AudioMode.malayalam || mode == AudioMode.both) {
+            final translationAudio = _translationAudio;
+            if (translationAudio != null && mode != AudioMode.arabic) {
               offlineService.cacheAyahAudio(
                 reciter: null,
-                reciterKey: 'malayalam',
+                reciterKey: translationAudio.key,
                 surahNumber: nSurah,
                 ayahNumber: nAyah,
-                isMalayalam: true,
+                translation: translationAudio,
               );
             }
           }

@@ -8,6 +8,8 @@ import 'package:quran_easy_native/ui/downloads/download_manager_screen.dart';
 
 class FakeLocalStorage extends Fake implements LocalStorageService {
   @override
+  String? get language => 'ml';
+  @override
   String get theme => 'light';
   @override
   int get arFontSize => 100;
@@ -166,7 +168,7 @@ void main() {
     expect(find.text('Offline Audio Manager'), findsOneWidget);
 
     // Verify Storage Overview exists
-    expect(find.text('TOTAL AUDIO STORAGE'), findsOneWidget);
+    expect(find.text('Total audio storage'), findsOneWidget);
     expect(find.text('Arabic Recitation'), findsOneWidget);
     expect(find.text('Malayalam Audio'), findsOneWidget);
 

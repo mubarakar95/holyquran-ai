@@ -3,8 +3,9 @@
 [![CI](https://github.com/mubarakar95/holyquran-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/mubarakar95/holyquran-ai/actions/workflows/ci.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)
 
-A Flutter app for reading and studying the Quran on real mushaf pages, with Malayalam translation,
-word-by-word meanings, synchronized audio, an AI question service and a recitation check that runs on the phone.
+A self-paced hifz app: set a plan, learn a few ayahs a day, recite them from memory to a checker that runs on the
+phone, and review them before they fade. It is also a full mushaf reader with translations in 25 languages,
+word-by-word meanings, synchronized audio and an AI question service.
 
 > **Status:** in development, not on the app stores. The redesign and recitation check (this README) live on the
 > `feat/ui-redesign` branch, stacked on the unmerged Ask the Quran work (`feat/ask-quran-ai`, PR 1).
@@ -13,23 +14,53 @@ word-by-word meanings, synchronized audio, an AI question service and a recitati
 
 Taken on the iPhone 17 simulator. Full-size versions are not stored in the repository.
 
-| Explore | Practice | Mushaf reader |
+| Hifz home | Your hifz plan | Learning path |
 | --- | --- | --- |
-| <img src="docs/screenshots/01-explore.jpg" width="240"> | <img src="docs/screenshots/02-practice.jpg" width="240"> | <img src="docs/screenshots/03-mushaf-reader.jpg" width="240"> |
+| <img src="docs/screenshots/02-hifz.jpg" width="240"> | <img src="docs/screenshots/21-hifz-plan.jpg" width="240"> | <img src="docs/screenshots/15-journey-path.jpg" width="240"> |
+| **Listen and repeat** (Urdu) | **Lesson question** | **Recite from memory** |
+| <img src="docs/screenshots/23-lesson-listen.jpg" width="240"> | <img src="docs/screenshots/16-journey-lesson.jpg" width="240"> | <img src="docs/screenshots/24-recite-hidden.jpg" width="240"> |
+| **Welcome** | **Language** | **Hifz home, dark** |
+| <img src="docs/screenshots/20-welcome.jpg" width="240"> | <img src="docs/screenshots/22-language.jpg" width="240"> | <img src="docs/screenshots/25-hifz-dark.jpg" width="240"> |
+| **Read** | **Word by word** (English) | **Mushaf reader** |
+| <img src="docs/screenshots/01-read.jpg" width="240"> | <img src="docs/screenshots/26-word-by-word.jpg" width="240"> | <img src="docs/screenshots/03-mushaf-reader.jpg" width="240"> |
 | **Reciting** (top bar hides) | **Surah picker** | **Ask the Quran** |
 | <img src="docs/screenshots/04-recite-listening.jpg" width="240"> | <img src="docs/screenshots/05-surah-picker.jpg" width="240"> | <img src="docs/screenshots/06-ask.jpg" width="240"> |
-| **You** | **Plans (preview)** | **Reading options** |
+| **You** | **Membership (preview)** | **Reading options** |
 | <img src="docs/screenshots/07-you.jpg" width="240"> | <img src="docs/screenshots/11-plans.jpg" width="240"> | <img src="docs/screenshots/12-reading-options.jpg" width="240"> |
 | **Page frame** | **Surah header** | **Ayah marker** |
 | <img src="docs/screenshots/08-ornaments-page-frame.jpg" width="240"> | <img src="docs/screenshots/09-ornaments-surah-header.jpg" width="240"> | <img src="docs/screenshots/10-ornaments-ayah-marker.jpg" width="240"> |
 | **Dark theme** | **Tab bar hidden** | |
 | <img src="docs/screenshots/13-reader-dark.jpg" width="240"> | <img src="docs/screenshots/14-reader-tabbar-hidden.jpg" width="240"> | |
-| **Journey (path)** | **Journey (lesson)** | **What comes next?** |
-| <img src="docs/screenshots/15-journey-path.jpg" width="240"> | <img src="docs/screenshots/16-journey-lesson.jpg" width="240"> | <img src="docs/screenshots/17-journey-recite-next.jpg" width="240"> |
-| **Recite from memory** | **Tajweed hints** | |
-| <img src="docs/screenshots/18-journey-recite-memory.jpg" width="240"> | <img src="docs/screenshots/19-tajweed-notice.jpg" width="240"> | |
+| **What comes next?** | **Lesson, from memory** | **Tajweed hints** |
+| <img src="docs/screenshots/17-journey-recite-next.jpg" width="240"> | <img src="docs/screenshots/18-journey-recite-memory.jpg" width="240"> | <img src="docs/screenshots/19-tajweed-notice.jpg" width="240"> |
 
 ## Features
+
+**Hifz (memorisation training)**
+
+- **A plan you set:** Juz Amma, any juz, any surah, or the whole Quran from either end; 1 to 5 new lessons a day, on
+  the days you choose. The app works out the finish date as you change it. What you learn under one plan counts
+  under the next.
+- **Today's training** follows the three strands hifz is taught in: **new** (sabaq), **recent** (sabqi) and **older**
+  (manzil). At most five reviews of each kind come up in a day, and nothing new is given until the last lesson is
+  passed.
+- **Already memorised?** Mark surahs you know. They join the review cycle, spread over two weeks.
+- **Progress:** a streak, the week's training days, ayahs held, and a 30-juz map filled by how much of each is held.
+- **Drills:** recite from memory with the page hidden, listen and repeat, weak spots, similar ayahs, tajweed and
+  vocabulary. The first two open at the lesson being learned and keep your reading place.
+
+**Languages**
+
+- One choice sets translations, word meanings, translation audio, vocabulary and lesson questions. It starts from the
+  phone's language, or English. The app's own labels are in English for now.
+- **25 translations:** English, Albanian, Bengali, Bosnian, Chinese, Dutch, French, German, Hausa, Hindi, Indonesian,
+  Italian, Malay, Malayalam, Pashto, Persian, Portuguese, Russian, Somali, Spanish, Swahili, Tamil, Turkish, Urdu and
+  Uzbek, each naming its translator.
+- **Word meanings** in English, Urdu, Indonesian, Bengali, Turkish, Persian, Hindi, Tamil and Malayalam; the other
+  languages show English ones. **Spoken translation** where a recording exists.
+- Each surah is fetched once per language from [Quran.com](https://api-docs.quran.com/) (words) or
+  [Al Quran Cloud](https://alquran.cloud/api) (translations) and then kept for offline use. Malayalam word meanings
+  ship with the app.
 
 **Reading**
 
@@ -40,11 +71,12 @@ Taken on the iPhone 17 simulator. Full-size versions are not stored in the repos
 - **Mushaf style:** choose the page frame (shown cropped to its top in the picker), surah header and ayah marker,
   with a live preview of a real page.
 - **Themes:** light, creme and dark. Surah and juz picker with search by name, number or page.
-- **Malayalam translation** list, **word-by-word** meanings, and **swipe mode** with ayah-by-ayah word cards.
+- **Translation** list, **word-by-word** meanings, and **swipe mode** with ayah-by-ayah word cards.
 
 **Listening**
 
-- Several reciters, Arabic, Malayalam or both, clause-level playback and word highlighting that follows audio.
+- Several reciters, with Arabic, the translation or both, and word highlighting that follows the audio. Malayalam
+  also plays clause by clause.
 - Offline audio: download whole surahs and manage them from the downloads screen.
 - Gemini-assisted word timing alignment, using your own key.
 
@@ -62,13 +94,13 @@ Taken on the iPhone 17 simulator. Full-size versions are not stored in the repos
 - Hints only: they never change a lesson's score. Free for everyone. The 121 MB model downloads once, from the
   Tajweed hints screen, and then works offline. See [Tajweed hints](#tajweed-hints).
 
-**Journey (guided learning)**
+**Lessons**
 
-- A path through **Juz Amma**, 124 lessons long, running the way the juz is usually learned: An-Nas first, then
-  backwards towards An-Naba. Surahs of seven ayahs or fewer are one lesson; longer ones are split evenly, so no
-  lesson is a single stray ayah.
-- Each lesson is about six steps built from the app's own data, with wrong answers drawn from the same
-  surah: **fill the missing word**, **match the word to its Malayalam meaning**, **put the ayah in order**.
+- The whole Quran is laid out in 1,703 lessons. Juz Amma has 124, starting from An-Nas and working back towards
+  An-Naba; elsewhere a lesson is at most seven ayahs or about 60 words, and never crosses into another juz.
+- A new lesson opens by **listening**: each ayah is read one, three or five times, with its translation beneath.
+- About six steps follow, built from the ayahs themselves, with wrong answers drawn from the same
+  surah: **fill the missing word**, **match the word to its meaning**, **put the ayah in order**.
 - **Reciting, in the order hifz is taught.** Lessons end at the microphone, checked word by word by the same
   on-device checker as Recite. The first time through, you **read the lesson aloud** with the text shown. After
   that, **"what comes next?"** shows one ayah and hides the next for you to recite, and the lesson ends by
@@ -81,18 +113,19 @@ Taken on the iPhone 17 simulator. Full-size versions are not stored in the repos
   (1, 3, 7, 16 then 35 days, scaled by an SM-2-style ease). A shaky lesson simply returns sooner — nothing is
   ever locked after a mistake, and there are no points that could imply religious reward.
 - Progress is kept on the device only. See [`lib/core/journey/`](lib/core/journey): the curriculum, the review
-  engine, the lesson builder and the recitation scoring are pure Dart with no Flutter imports, and are covered by
-  37 tests.
+  engine, the plan, the day's session, the lesson builder and the recitation scoring are pure Dart with no Flutter
+  imports, and are covered by tests.
 
-**Practice and progress**
+**Also**
 
-- Daily goal, reading streak and pages read, quizzes and flashcards, mushtabihat (similar verses) browsing, bookmarks.
+- Daily reading goal and pages read, quizzes and flashcards, mushtabihat (similar verses) browsing, bookmarks.
 
 **Ask the Quran (AI)**
 
-- Ask in English or Malayalam and get short points that cite ayahs quoted verbatim. See [Ask the Quran](#ask-the-quran-ai).
+- Ask in your language and get short points that cite ayahs quoted verbatim. Answers for Urdu, Persian and Pashto
+  come in English, because the service rejects Arabic script outside quoted ayahs. See [Ask the Quran](#ask-the-quran-ai).
 
-**Plans (preview only)**
+**Membership (preview only)**
 
 - A mock-up of a free Standard plan and a paid plan. There are no payments and the price is a placeholder.
 
@@ -185,7 +218,7 @@ use their own Gemini key. The app shows it in debug builds, or in release builds
 ```mermaid
 flowchart TD
   shell[App shell<br/>5 tabs, glass tab bar] --> reader[Reader<br/>page turner, bars, toolbar]
-  shell --> other[Explore, Practice, Ask, You]
+  shell --> other[Hifz, Read, Ask, You]
   reader --> pages[Mushaf pages<br/>QVP vector data + page dressing]
   reader --> audio[Audio player<br/>just_audio, offline downloads]
   reader --> recite[Recite panel]
@@ -211,14 +244,15 @@ flowchart TD
 ```
 lib/
   core/        models, services (incl. recite_server), theme, utils
-    journey/   curriculum, review engine and question builder (pure Dart)
+    journey/   lessons, plan, daily session, reviews and questions (pure Dart)
     tajweed/   tajweed comparison, hints and AI notice (pure Dart)
     access/    free route to paid features
   providers/   Riverpod providers (audio, pages, settings, downloads, recite, progress, tabs)
   ui/
     shell/     app shell and floating tab bar
-    explore/ practice/ profile/ ask/    the five tabs (profile holds Plans)
-    journey/   the Juz Amma path and its lessons
+    explore/ practice/ profile/ ask/    the tabs (explore is Read, practice is Hifz)
+    journey/   the learning path and its lessons
+    onboarding/ the welcome screen
     mushaf/    reader, page turner, book page, pages and ornaments
     recite/    recite host and panel
     tajweed/   tajweed screen, AI notice and hints list
@@ -254,11 +288,14 @@ backend, replace the URL and publishable key there.
   the app. They need trying with real recitation on a phone, and their 6% phoneme error rate means some hints will
   be wrong. Expected sounds assume Hafs at a moderate pace with 4-count madd; a reciter using 2 or 6 counts for
   munfasil will be told it is off.
-- Journey covers Juz Amma only. Grading of real recitation has only been tested with silence on the
+- Lessons before Juz Amma are split by length, not by meaning. A teacher would sometimes divide them elsewhere.
+- The translations were chosen from what Al Quran Cloud offers and have not been reviewed by speakers of each
+  language.
+- Grading of real recitation has only been tested with silence on the
   simulator, which has no microphone input; it needs checking on a phone. The word-by-word data folds particles
   into the word beside them, so meaning questions skip those words and a few pairings are looser than a teacher
   would make them.
-- Plans screen is a preview; nothing is charged.
+- The Membership screen is a preview; nothing is charged.
 - Ask the Quran is not hosted; release builds hide it unless a service URL is given.
 - On iOS simulators with Xcode 27.x, build with `xcodebuild` rather than `flutter build ios --simulator`.
 

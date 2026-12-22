@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/models/vocabulary_models.dart';
 import '../../core/theme/app_theme.dart';
+import '../../providers/service_providers.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/vocabulary_provider.dart';
 
@@ -14,7 +15,8 @@ class FlashcardGameScreen extends ConsumerStatefulWidget {
 }
 
 class _FlashcardGameScreenState extends ConsumerState<FlashcardGameScreen> with SingleTickerProviderStateMixin {
-  late List<VocabularyWord> _queue;
+  List<VocabularyWord> _queue = const [];
+  bool _loading = true;
   int _currentIndex = 0;
   bool _isFlipped = false;
   late AnimationController _flipController;
@@ -27,9 +29,7 @@ class _FlashcardGameScreenState extends ConsumerState<FlashcardGameScreen> with 
   void initState() {
     super.initState();
     final vocabState = ref.read(vocabularyProvider);
-    _queue = List<VocabularyWord>.from(vocabState.filteredWords);
-    _queue.shuffle();
-    if (_queue.length > 50) _queue = _queue.sublist(0, 50);
+    _open(([...vocabState.filteredWords]..shuffle()).take(30).toList());
 
     _flipController = AnimationController(
       vsync: this,
@@ -38,6 +38,20 @@ class _FlashcardGameScreenState extends ConsumerState<FlashcardGameScreen> with 
     _flipAnimation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _flipController, curve: Curves.easeInOut),
     );
+  }
+
+  Future<void> _open(List<VocabularyWord> words) async {
+    var cards = const <VocabularyWord>[];
+    try {
+      cards = await ref.read(meaningsServiceProvider).translateVocabulary(words, ref.read(settingsProvider).language);
+    } catch (_) {
+      // Offline, with these surahs not yet kept: said on screen.
+    }
+    if (!mounted) return;
+    setState(() {
+      _queue = cards;
+      _loading = false;
+    });
   }
 
   void _flipCard() {
@@ -86,6 +100,18 @@ class _FlashcardGameScreenState extends ConsumerState<FlashcardGameScreen> with 
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
     final colors = AppColors.fromMode(settings.theme);
+
+    if (_queue.isEmpty) {
+      return Scaffold(
+        backgroundColor: colors.background,
+        appBar: AppBar(title: const Text('Flashcards')),
+        body: Center(
+          child: _loading
+              ? const CircularProgressIndicator()
+              : Text('Connect once to fetch these meanings.', style: TextStyle(color: colors.muted)),
+        ),
+      );
+    }
 
     final isFinished = _currentIndex >= _queue.length;
 
@@ -216,7 +242,7 @@ class _FlashcardGameScreenState extends ConsumerState<FlashcardGameScreen> with 
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
                                               Text(
-                                                _queue[_currentIndex].malayalam,
+                                                _queue[_currentIndex].meaning,
                                                 textAlign: TextAlign.center,
                                                 style: TextStyle(
                                                   fontSize: 22,

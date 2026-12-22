@@ -208,9 +208,7 @@ class _ReportTimingDialogState extends ConsumerState<ReportTimingDialog> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: isSelected
-                          ? colors.accent.withValues(alpha: 0.15)
-                          : colors.background,
+                      color: isSelected ? colors.accent.withValues(alpha: 0.15) : colors.background,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: isSelected ? colors.accent : colors.border,

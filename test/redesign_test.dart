@@ -6,7 +6,11 @@ import 'package:quran_easy_native/core/services/local_storage_service.dart';
 import 'package:quran_easy_native/core/theme/app_theme.dart';
 import 'package:quran_easy_native/providers/reading_progress_provider.dart';
 import 'package:quran_easy_native/providers/service_providers.dart';
+import 'package:quran_easy_native/ui/journey/journey_screen.dart';
+import 'package:quran_easy_native/ui/onboarding/welcome_screen.dart';
+import 'package:quran_easy_native/ui/practice/plan_screen.dart';
 import 'package:quran_easy_native/ui/practice/practice_screen.dart';
+import 'package:quran_easy_native/ui/settings/language_screen.dart';
 import 'package:quran_easy_native/ui/profile/profile_screen.dart';
 import 'package:quran_easy_native/ui/shell/floating_tab_bar.dart';
 import 'package:quran_easy_native/providers/app_tab_provider.dart';
@@ -82,7 +86,15 @@ void main() {
     }
 
     await show(const PracticeScreen());
-    expect(find.text('Continue'), findsOneWidget);
+    expect(find.text('Start training'), findsOneWidget);
+    await show(const PlanScreen());
+    expect(find.text('Start this plan'), findsOneWidget);
+    await show(const JourneyScreen());
+    expect(find.text('Learning path'), findsOneWidget);
+    await show(const LanguageScreen());
+    expect(find.text('English'), findsOneWidget);
+    await show(const WelcomeScreen());
+    expect(find.text('Make my plan'), findsOneWidget);
     await show(const ProfileScreen());
     expect(find.text('You'), findsOneWidget);
     await show(FloatingTabBar(
@@ -91,6 +103,6 @@ void main() {
       selected: AppTab.mushaf,
       onSelected: (_) {},
     ));
-    expect(find.text('Practice'), findsOneWidget);
+    expect(find.text('Hifz'), findsOneWidget);
   });
 }

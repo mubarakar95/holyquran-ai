@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/services/local_storage_service.dart';
+import '../core/services/meanings_service.dart';
 import '../core/services/quran_data_service.dart';
 import '../core/services/qcf4_font_service.dart';
 import '../core/services/qvp_page_service.dart';
@@ -17,6 +18,10 @@ final localStorageServiceProvider = Provider<LocalStorageService>((ref) {
 
 final quranDataServiceProvider = Provider<QuranDataService>((ref) {
   return QuranDataService();
+});
+
+final meaningsServiceProvider = Provider<MeaningsService>((ref) {
+  return MeaningsService(ref.watch(quranDataServiceProvider));
 });
 
 final qcf4FontServiceProvider = Provider<Qcf4FontService>((ref) {

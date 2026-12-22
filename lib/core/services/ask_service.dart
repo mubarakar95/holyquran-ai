@@ -30,11 +30,11 @@ class AskService {
   final http.Client _client;
 
   /// Emits what the service is searching for, then one [AskAnswer].
-  Stream<AskEvent> ask(String question, String apiKey) async* {
+  Stream<AskEvent> ask(String question, String apiKey, {String language = 'auto'}) async* {
     final request = http.Request('POST', Uri.parse('$baseUrl/ask/stream'))
       ..headers['content-type'] = 'application/json'
       ..headers['x-gemini-key'] = apiKey
-      ..body = jsonEncode({'question': question});
+      ..body = jsonEncode({'question': question, 'language': language});
 
     final http.StreamedResponse response;
     try {
