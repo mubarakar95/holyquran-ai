@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark in one colour, for themed icons. Drawn by brand/source/build.py. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.11813"
+        android:scaleY="0.11813"
+        android:translateX="52.629"
+        android:translateY="52.629">
+        <path
+            android:fillColor="#000000"
+            android:fillType="evenOdd"
+            android:pathData="M182.59 81.6A200 200 0 1 0 81.6 182.59A4 4 0 0 0 83.39 176.86A68 68 0 0 1 176.86 83.39A4 4 0 0 0 182.59 81.6ZM-183.35 18.18A137.41 137.41 0 1 1 91.47 18.18A137.41 137.41 0 1 1 -183.35 18.18Z" />
+        <path
+            android:fillColor="#000000"
+            android:pathData="M91.42,141.42a50,50 0 1,0 100,0a50,50 0 1,0 -100,0Z" />
+    </group>
+</vector>

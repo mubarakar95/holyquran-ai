@@ -100,6 +100,7 @@ void main() {
     await show(const LanguageScreen());
     expect(find.text('English'), findsOneWidget);
     await show(const WelcomeScreen());
+    expect(find.bySemanticsLabel('HolyQuran AI'), findsOneWidget);
     expect(find.text('Make my plan'), findsOneWidget);
     await show(const ProfileScreen());
     expect(find.text('You'), findsOneWidget);

@@ -1,11 +1,11 @@
 {
-    "name": "quran_easy_native",
-    "short_name": "quran_easy_native",
+    "name": "HolyQuran AI",
+    "short_name": "HolyQuran AI",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#2a0730",
+    "theme_color": "#2a0730",
+    "description": "Memorise the Quran at your own pace",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

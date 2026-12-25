@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../providers/app_tab_provider.dart';
@@ -51,6 +52,15 @@ class WelcomeScreen extends ConsumerWidget {
                 child: ListView(
               padding: EdgeInsets.fromLTRB(20, padding.top + 20, 20, 12),
               children: Reveal.all([
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: SvgPicture.asset(
+                    'assets/images/logo-${colors.brightness == Brightness.dark ? 'dark' : 'light'}.svg',
+                    height: 46,
+                    alignment: Alignment.centerLeft,
+                    semanticsLabel: 'HolyQuran AI',
+                  ),
+                ),
                 AuraCard(
                   aura: Aura.orchid,
                   core: const AuraInset(44),
