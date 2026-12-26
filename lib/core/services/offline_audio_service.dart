@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
 import '../models/meaning_language.dart';
 import '../models/quran_types.dart';
+import 'platform.dart';
 
 const List<int> SURAH_AYAH_COUNTS = [
   7, 286, 200, 176, 120, 165, 206, 75, 129, 109,
@@ -64,6 +65,8 @@ class SurahDownloadInfo {
   double get progress => totalAyahs > 0 ? (downloadedCount / totalAyahs).clamp(0.0, 1.0) : 0.0;
 }
 
+/// Keeps recitations on the device. A browser has nowhere to keep them, so
+/// there nothing is kept and everything is streamed.
 class OfflineAudioService {
   final Dio _dio;
   Directory? _baseDir;
@@ -87,6 +90,7 @@ class OfflineAudioService {
   }
 
   Future<String?> getLocalAudioPathIfExists(String reciterId, int surahNumber, int ayahNumber) async {
+    if (kIsWeb) return null;
     final file = await getAudioFile(reciterId, surahNumber, ayahNumber);
     if (await file.exists() && (await file.length()) > 0) {
       return file.path;
@@ -103,6 +107,7 @@ class OfflineAudioService {
     required int ayahNumber,
     required TranslationAudio? translation,
   }) async {
+    if (kIsWeb) return;
     final file = await getAudioFile(reciterKey, surahNumber, ayahNumber);
     if (await file.exists() && (await file.length()) > 0) {
       return; // Already cached
@@ -119,7 +124,7 @@ class OfflineAudioService {
         url,
         tmpFile.path,
         options: Options(
-          headers: {"User-Agent": "HolyQuranAI/1.0"},
+          headers: clientHeaders,
           sendTimeout: const Duration(seconds: 15),
           receiveTimeout: const Duration(seconds: 30),
         ),
@@ -137,6 +142,7 @@ class OfflineAudioService {
   }
 
   Future<bool> isAyahDownloaded(String reciterId, int surahNumber, int ayahNumber) async {
+    if (kIsWeb) return false;
     final file = await getAudioFile(reciterId, surahNumber, ayahNumber);
     return (await file.exists()) && (await file.length()) > 0;
   }
@@ -158,7 +164,7 @@ class OfflineAudioService {
   }
 
   Future<SurahDownloadInfo> getSurahDownloadInfo(String reciterKey, int surahNumber) async {
-    if (surahNumber < 1 || surahNumber > 114) {
+    if (kIsWeb || surahNumber < 1 || surahNumber > 114) {
       return SurahDownloadInfo(
         surahNumber: surahNumber,
         downloadedCount: 0,
@@ -208,8 +214,6 @@ class OfflineAudioService {
 
   Future<Map<int, SurahDownloadInfo>> getAllSurahsDownloadInfo(String reciterKey) async {
     final result = <int, SurahDownloadInfo>{};
-    final baseDir = await _getAudioDirectory();
-    final reciterDir = Directory('${baseDir.path}/$reciterKey');
 
     for (int s = 1; s <= 114; s++) {
       result[s] = SurahDownloadInfo(
@@ -220,6 +224,9 @@ class OfflineAudioService {
       );
     }
 
+    if (kIsWeb) return result;
+    final baseDir = await _getAudioDirectory();
+    final reciterDir = Directory('${baseDir.path}/$reciterKey');
     if (!await reciterDir.exists()) {
       return result;
     }
@@ -355,7 +362,7 @@ class OfflineAudioService {
           tmpFile.path,
           cancelToken: cancelToken,
           options: Options(
-            headers: {"User-Agent": "HolyQuranAI/1.0"},
+            headers: clientHeaders,
             sendTimeout: const Duration(seconds: 15),
             receiveTimeout: const Duration(seconds: 25),
           ),
@@ -398,6 +405,7 @@ class OfflineAudioService {
   }
 
   Future<int> getReciterStorageBytes(String reciterKey) async {
+    if (kIsWeb) return 0;
     final dir = await _getAudioDirectory();
     final reciterDir = Directory('${dir.path}/$reciterKey');
     if (!await reciterDir.exists()) return 0;
@@ -411,6 +419,7 @@ class OfflineAudioService {
   }
 
   Future<int> getTotalStorageBytes() async {
+    if (kIsWeb) return 0;
     final dir = await _getAudioDirectory();
     if (!await dir.exists()) return 0;
     int total = 0;

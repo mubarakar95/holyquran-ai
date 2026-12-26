@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
 import '../models/qvp_models.dart';
+import 'platform.dart';
 
 class QvpPageService {
   final Dio _dio;
@@ -55,17 +56,20 @@ class QvpPageService {
     final padded = pageNumber.toString().padLeft(3, '0');
     Uint8List? bytes;
 
-    // 1. Try bundled asset directly (zero flash duplication, 100% offline from APK)
-    try {
-      final assetData = await rootBundle.load('assets/data/qvp/$padded.qvp');
-      bytes = assetData.buffer.asUint8List();
-    } catch (_) {
-      // Not bundled, proceed to check local file cache or CDN
+    // 1. Try bundled asset directly (zero flash duplication, 100% offline from APK).
+    // The web build leaves the pages out and fetches them one by one.
+    if (!kIsWeb) {
+      try {
+        final assetData = await rootBundle.load('assets/data/qvp/$padded.qvp');
+        bytes = assetData.buffer.asUint8List();
+      } catch (_) {
+        // Not bundled, proceed to check local file cache or CDN
+      }
     }
 
     // 2. Try local disk cache if not bundled
     File? localFile;
-    if (bytes == null || bytes.isEmpty) {
+    if (!kIsWeb && (bytes == null || bytes.isEmpty)) {
       final pagesDir = await _getPagesDir();
       localFile = File('${pagesDir.path}/$padded.qvp');
       if (await localFile.exists()) {
@@ -90,7 +94,7 @@ class QvpPageService {
             url,
             options: Options(
               responseType: ResponseType.bytes,
-              headers: {"User-Agent": "HolyQuranAI/1.0"},
+              headers: clientHeaders,
               sendTimeout: const Duration(seconds: 10),
               receiveTimeout: const Duration(seconds: 15),
             ),

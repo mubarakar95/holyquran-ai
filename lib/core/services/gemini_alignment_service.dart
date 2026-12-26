@@ -9,6 +9,7 @@ import '../models/quran_types.dart';
 import 'ar_ml_alignments_service.dart';
 import 'offline_audio_service.dart';
 import 'quran_data_service.dart';
+import 'platform.dart';
 
 const List<String> GEMINI_MODELS = [
   'gemini-3.8-flash',
@@ -67,7 +68,7 @@ class GeminiAlignmentService {
     try {
       final res = await _dio.get(
         'https://api.alquran.cloud/v1/ayah/$vk/ml.karakunnu',
-        options: Options(headers: {"User-Agent": "HolyQuranAI/1.0"}),
+        options: Options(headers: clientHeaders),
       );
       if (res.statusCode == 200 && res.data != null) {
         mlText = res.data['data']?['text'] ?? '';
@@ -210,7 +211,7 @@ Rules:
     try {
       final res = await _dio.get(
         'https://api.alquran.cloud/v1/ayah/$vk/ml.karakunnu',
-        options: Options(headers: {"User-Agent": "HolyQuranAI/1.0"}),
+        options: Options(headers: clientHeaders),
       );
       if (res.statusCode == 200 && res.data != null) {
         mlText = res.data['data']?['text'] ?? '';
@@ -234,7 +235,7 @@ Rules:
           url,
           options: Options(
             responseType: ResponseType.bytes,
-            headers: {"User-Agent": "HolyQuranAI/1.0"},
+            headers: clientHeaders,
           ),
         );
         if (res.statusCode == 200 && res.data != null) {

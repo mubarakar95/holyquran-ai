@@ -399,7 +399,8 @@ class _QvpSectionReader {
 
   int zigzag() {
     final value = varint();
-    return (value >>> 1) ^ -(value & 1);
+    // Not with ^: in a browser it gives 32 bits without a sign.
+    return value.isEven ? value ~/ 2 : -(value ~/ 2) - 1;
   }
 
   double float() {

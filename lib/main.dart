@@ -12,6 +12,7 @@ import 'ui/common/light.dart';
 import 'ui/onboarding/welcome_screen.dart';
 import 'ui/recite/recite_host.dart';
 import 'ui/shell/app_shell.dart';
+import 'ui/shell/demo_frame.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -52,6 +53,8 @@ void main() async {
   );
 }
 
+final _navigator = GlobalKey<NavigatorState>();
+
 class QuranEasyApp extends ConsumerWidget {
   const QuranEasyApp({super.key});
 
@@ -60,6 +63,7 @@ class QuranEasyApp extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
 
     return MaterialApp(
+      navigatorKey: _navigator,
       title: 'HolyQuran AI',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.getTheme(settings.theme),
@@ -69,7 +73,7 @@ class QuranEasyApp extends ConsumerWidget {
       builder: (context, child) => Stack(
         children: [
           const Positioned(left: 0, top: 0, child: ReciteHost()),
-          if (child != null) Positioned.fill(child: child),
+          if (child != null) Positioned.fill(child: DemoFrame(navigator: _navigator, child: child)),
         ],
       ),
       home: ref.watch(welcomedProvider) ? const AppShell() : const WelcomeScreen(),

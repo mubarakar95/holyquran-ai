@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import '../models/quran_types.dart';
 import '../models/vocabulary_models.dart';
 import '../models/mushtabihat_models.dart';
+import 'platform.dart';
 
 class QuranDataService {
   final Dio _dio;
@@ -113,7 +114,7 @@ class QuranDataService {
       final res = await _dio.get(
         'https://api.alquran.cloud/v1/page/$page/quran-uthmani',
         options: Options(
-          headers: {"User-Agent": "HolyQuranAI/1.0"},
+          headers: clientHeaders,
           sendTimeout: const Duration(seconds: 5),
           receiveTimeout: const Duration(seconds: 5),
         ),

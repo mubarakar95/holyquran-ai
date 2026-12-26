@@ -1,9 +1,8 @@
-import 'dart:io';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/access/free_access.dart';
+import '../core/services/platform.dart';
 import 'service_providers.dart';
 
 const _declaredKey = 'free-access-declared';
@@ -25,7 +24,7 @@ class FreeAccessNotifier extends StateNotifier<FreeAccessReason> {
 }
 
 /// The device's region, read in good faith from its locale, as the licence allows.
-final deviceRegionProvider = Provider<String?>((ref) => regionOf(Platform.localeName));
+final deviceRegionProvider = Provider<String?>((ref) => regionOf(deviceLocale));
 
 final freeAccessProvider = StateNotifierProvider<FreeAccessNotifier, FreeAccessReason>((ref) {
   return FreeAccessNotifier(

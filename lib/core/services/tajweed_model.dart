@@ -47,6 +47,7 @@ class TajweedModel {
   /// True when every file is in place at its expected size. The checksum is
   /// checked once, when the file is downloaded.
   static Future<bool> installed() async {
+    if (kIsWeb) return false;
     for (final f in files) {
       final file = await TajweedModel.file(f.name);
       if (file == null || await file.length() != f.bytes) return false;
@@ -56,6 +57,7 @@ class TajweedModel {
 
   /// Downloads whatever is missing. [progress] gets the share done, 0 to 1.
   static Future<void> download({required void Function(double) progress, CancelToken? cancel}) async {
+    if (kIsWeb) throw const TajweedDownloadError('Tajweed hints need an iPhone or Android phone.');
     final dir = await directory();
     await dir.create(recursive: true);
     final dio = Dio();

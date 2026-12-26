@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
 import '../models/qcf4_models.dart';
+import 'platform.dart';
 
 class Qcf4FontService {
   final Dio _dio;
@@ -37,12 +38,11 @@ class Qcf4FontService {
     }
 
     final padded = page.toString().padLeft(3, '0');
-    final pagesDir = await _getPagesDir();
-    final localFile = File('${pagesDir.path}/$padded.json');
+    final localFile = kIsWeb ? null : File('${(await _getPagesDir()).path}/$padded.json');
 
     Map<String, dynamic>? jsonMap;
 
-    if (await localFile.exists()) {
+    if (localFile != null && await localFile.exists()) {
       try {
         final text = await localFile.readAsString();
         jsonMap = jsonDecode(text) as Map<String, dynamic>;
@@ -61,12 +61,12 @@ class Qcf4FontService {
             url,
             options: Options(
               responseType: ResponseType.plain,
-              headers: {"User-Agent": "HolyQuranAI/1.0"},
+              headers: clientHeaders,
             ),
           );
           if (res.data != null && res.statusCode == 200) {
             jsonMap = jsonDecode(res.data!) as Map<String, dynamic>;
-            await localFile.writeAsString(res.data!);
+            await localFile?.writeAsString(res.data!);
             break;
           }
         } catch (e) {
@@ -125,14 +125,13 @@ class Qcf4FontService {
   }
 
   Future<void> _loadFontInternal(String fontName) async {
-    final fontsDir = await _getFontsDir();
     final suffix = fontName == 'QCF4_QBSML' ? '' : '_W';
     final fileName = '$fontName$suffix.ttf';
-    final fontFile = File('${fontsDir.path}/$fileName');
+    final fontFile = kIsWeb ? null : File('${(await _getFontsDir()).path}/$fileName');
 
     Uint8List? fontBytes;
 
-    if (await fontFile.exists()) {
+    if (fontFile != null && await fontFile.exists()) {
       try {
         fontBytes = await fontFile.readAsBytes();
       } catch (_) {}
@@ -150,12 +149,12 @@ class Qcf4FontService {
             url,
             options: Options(
               responseType: ResponseType.bytes,
-              headers: {"User-Agent": "HolyQuranAI/1.0"},
+              headers: clientHeaders,
             ),
           );
           if (res.data != null && res.statusCode == 200) {
             fontBytes = Uint8List.fromList(res.data!);
-            await fontFile.writeAsBytes(fontBytes);
+            await fontFile?.writeAsBytes(fontBytes);
             break;
           }
         } catch (_) {}
@@ -186,6 +185,7 @@ class Qcf4FontService {
   bool isFontLoaded(String fontName) => _loadedFonts.contains(fontName);
 
   Future<bool> hasPageData(int page) async {
+    if (kIsWeb) return _pageCache.containsKey(page);
     final padded = page.toString().padLeft(3, '0');
     final pagesDir = await _getPagesDir();
     final localFile = File('${pagesDir.path}/$padded.json');

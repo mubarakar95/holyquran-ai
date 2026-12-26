@@ -1,9 +1,8 @@
-import 'dart:io';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/models/meaning_language.dart';
 import '../core/theme/app_theme.dart';
+import '../core/services/platform.dart';
 import 'service_providers.dart';
 
 class SettingsState {
@@ -70,7 +69,7 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
       : super(SettingsState(
           language: switch (_ref.read(localStorageServiceProvider).language) {
             final code? => MeaningLanguage.byCode(code),
-            null => MeaningLanguage.forLocale(Platform.localeName),
+            null => MeaningLanguage.forLocale(deviceLocale),
           },
           theme: AppThemeMode.fromString(_ref.read(localStorageServiceProvider).theme),
           arFontSize: _ref.read(localStorageServiceProvider).arFontSize,

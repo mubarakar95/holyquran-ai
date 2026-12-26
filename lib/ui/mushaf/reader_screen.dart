@@ -29,6 +29,7 @@ import '../common/qalam.dart';
 import '../explore/ayah_card.dart';
 import '../explore/surah_browser.dart';
 import '../recite/recite_panel.dart';
+import '../shell/demo_frame.dart';
 import 'book_page.dart';
 import 'mushaf_page_view.dart';
 import 'page_ayahs.dart';
@@ -285,7 +286,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     // The device's own insets, from the window: the tab bar takes the lower one
     // out of the page's, and the page would move when it goes. Then those plus
     // the tab bar.
-    final device = MediaQueryData.fromView(View.of(context)).viewPadding;
+    final device = deviceInsets(context);
     final padding = MediaQuery.paddingOf(context);
 
     _timePage(page, twoPages);
